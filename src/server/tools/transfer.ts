@@ -47,7 +47,10 @@ export function run(input: Input): ToolResult<Transferred> {
 
 /** The only place a transfer touches the bank. Caller has already seen an allow. */
 function executeTransfer(payee: Payee, amountSen: number, now: string): Transferred {
-  const execution = spendFrom(amountSen, payee.displayName, payee.kind === "biller" ? "utilities" : "family", now);
+  const execution = spendFrom(amountSen, payee.displayName, payee.kind === "biller" ? "utilities" : "family", now, {
+    action: "transfer",
+    payeeId: payee.id,
+  });
   const stored = getBank().payees.find((p) => p.id === payee.id);
   if (stored) {
     stored.lastSentSen = amountSen;

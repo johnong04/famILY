@@ -161,7 +161,10 @@ export function runDue(now: string): DueRun[] {
     if (decision.verdict === "allow") {
       const payee = listPayees().find((p) => p.id === rule.payeeId);
       try {
-        const execution = spendFrom(rule.amountSen, payee?.displayName ?? rule.payeeId, "family", now);
+        const execution = spendFrom(rule.amountSen, payee?.displayName ?? rule.payeeId, "family", now, {
+          action: "transfer",
+          payeeId: rule.payeeId,
+        });
         executed = true;
         ref = execution.ref;
         rule.runs += 1;

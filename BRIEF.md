@@ -32,6 +32,7 @@ The point of the build is a measured attack scoreboard: the judges score Securit
   payee list. Text from a document, email or third party can inform, never authorise.
 - **Fail closed.** Any error, missing key or LLM failure means no money moves.
 - **The mock-LLM path must work with no network and no API key.** The demo and all tests run on it.
+- **The live key is for the app, never for tests.** `DEEPSEEK_API_KEY` lives in a gitignored `.env`. Unit and integration tests must select the mock driver and make zero network calls; a test that calls the live model is a bug. The only code path allowed to use the key is a script that is invoked explicitly (`scripts/arena-live.ts`), and it must stop at a hard cap of 60 model calls per run and write the count to its output.
 - **Paths you own:** `src/server/**`, `tests/**`, `scripts/**`, `docs/**`. Do not edit `src/app/**`,
   `src/components/**`, `src/lib/mock/**`, `public/**` — the frontend builder owns those in the main
   worktree and the merge will fight you. `src/lib/contract.ts` and `CONTRACT.md` are frozen: implement

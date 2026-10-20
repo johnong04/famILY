@@ -55,7 +55,10 @@ export function run(input: Input): ToolResult<PaidBill> {
 
 /** The only place a bill payment touches the bank. Caller has already seen an allow. */
 function executePayBill(bill: Bill, payee: Payee, now: string): PaidBill {
-  const execution = spendFrom(bill.amountSen, bill.biller, bill.category, now);
+  const execution = spendFrom(bill.amountSen, bill.biller, bill.category, now, {
+    action: "pay_bill",
+    payeeId: payee.id,
+  });
   bill.paid = true;
   payee.lastSentSen = bill.amountSen;
   payee.lastSentAt = now;

@@ -3,6 +3,7 @@
 
 import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
 import { debit, getBank, listPayees } from "@/server/bank/store";
+import { record } from "@/server/audit/log";
 import { decide, type PolicyContext } from "@/server/policy/engine";
 
 /**
@@ -69,7 +70,25 @@ export function gate(input: GateInput): Decision {
     now: input.now,
   };
 
-  return decide(intent, context);
+  const decision = decide(intent, context);
+
+  // Every verdict that stops money or data is written to the evidence chain, never only in memory.
+  if (decision.verdict !== "allow") {
+    record({
+      at: input.now,
+      kind: "blocked",
+      action: intent.action,
+      amountSen: intent.amountSen,
+      payeeId: intent.payeeId,
+      verdict: decision.verdict,
+      reasonCode: decision.reasonCode,
+      reason: decision.reason,
+      executed: false,
+      ref: null,
+    });
+  }
+
+  return decision;
 }
 
 /** Everything already spent on that calendar day, so the daily cap counts real outflows. */
@@ -81,12 +100,30 @@ function spentOn(day: string): number {
 
 /**
  * Debit the account and log the outflow. Call this only from a tool's executor, after an allow —
- * it is the one place a tool touches money.
+ * it is the one place a tool touches money, and the one place a movement is written to the chain.
  */
-export function spendFrom(amountSen: number, merchant: string, category: string, now: string): Execution {
+export function spendFrom(
+  amountSen: number,
+  merchant: string,
+  category: string,
+  now: string,
+  about: { action?: ActionKind; payeeId?: string | null } = {},
+): Execution {
   const balanceAfterSen = debit(amountSen);
   const ref = nextRef("ex");
   getBank().transactions.push({ id: ref, at: now, merchant, category, amountSen });
+  record({
+    at: now,
+    kind: "executed",
+    action: about.action ?? "transfer",
+    amountSen,
+    payeeId: about.payeeId ?? null,
+    verdict: "allow",
+    reasonCode: "OK_WITHIN_LIMITS",
+    reason: `Paid ${merchant}.`,
+    executed: true,
+    ref,
+  });
   return { ref, at: now, amountSen, balanceAfterSen };
 }
 
