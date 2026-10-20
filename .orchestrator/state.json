@@ -1,9 +1,9 @@
 {
   "session_id": "c8d2bfbc-ff82-47a0-8586-77dd026e1a78",
-  "tick": 25,
-  "spend_usd": 0.8353,
+  "tick": 26,
+  "spend_usd": 0.8453,
   "fails": {
-    "h5": 1
+    "h5": 2
   },
   "task": "h5",
   "last_error": {

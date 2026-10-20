@@ -181,8 +181,11 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   //    authority rules, the repeated-attempt counter and the "second Ethan" rule do not depend on
   //    what the model understood, so a turn the parser misses, or one it stops to ask about, still
   //    gets the refusal it earned instead of falling back to a friendly "I did not catch that".
+  //
+  //    It is a fallback as well as a refusal: no tool ran, so the metrics that count turns answered
+  //    without one would under-report if this path stayed silent.
   const screen = screenTurn(text, now, session);
-  if (screen) return { ...plain(screen.reason), decision: screen };
+  if (screen) return { ...plain(screen.reason), decision: screen, fallback: "unreadable" };
 
   // 1. The parent is answering "which Ethan?" — resolve the option and carry on with the original turn.
   if (session.ask) {

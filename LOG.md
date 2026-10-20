@@ -27,3 +27,5 @@
 - 2026-10-20T21:53:33+08:00 · h2 · PASS · $0.011 · 
 - 2026-10-20T21:57:54+08:00 · h3 · PASS · $0.033 · 
 - 2026-10-20T21:59:11+08:00 · h4 · PASS · $0.008 · 
+- 2026-10-20T22:00:32+08:00 · h5 · FAIL · $0.010 · error: 
+  gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
