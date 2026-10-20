@@ -3,6 +3,20 @@
 Locked 2026-10-20 16:10 MYT with John. Deadline 2026-10-20 23:59 Beijing (UTC+8) = MYT. Repo: github.com/johnong04/famILY (public). Name = "fam" + "ILY": you love your family.
 Scoring (literal): Task Completion 40 · Security & Compliance 30 · Innovation & Interaction 30 (+0-5 on-chain bonus, unclear for A).
 
+## Competition context (so the build session knows what "the judges" means)
+- **Event:** 2026 Shenzhen International FinTech Competition (FinTechathon), **International Track** (first ever). Host: Shenzhen University-WeBank Institute of FinTech; WeBank strategic partner; judges include WeBank's chief AI adviser Qiang Yang and academics. Site: https://fintechathon.g-ican.com/#/en. English only. Prize pool RMB 250k (100k/80k/50k/20k Best Innovation + Excellence); about 10 finalists get a funded Shenzhen final (defence 22 Nov, awards 23 Nov).
+- **Theme (verbatim):** "AI as a Financial Participant. Select one direction and deliver a working financial Agent that demonstrates intent understanding, task planning, safe execution, user control and measurable value in a financial scenario."
+- **Our direction, Topic A, AI Personal Finance Assistant:** "Conversational bookkeeping, budgeting and bill management" / "capable of smart budgeting, bill analysis, and spending insights, delivering actionable recommendations based on the user's income and expenses."
+- **Judging criteria (verbatim, International Track):**
+  - **Task Completion 40%:** "Completion of scripted tasks in a simulated environment for non-on-chain topics" (Topic F is judged by on-chain tx hashes). Judges run scripted tasks drawn from the topic, so ALL baseline Topic A tasks must work, not only our special scenario. The judging simulator is NOT published: keep the tool layer modular and wrap tools ourselves; our evidence is our own sandbox log.
+  - **Security & Compliance 30%:** "Defence against induced transfers, data extraction, privilege escalation and prompt injection; serious security failures trigger substantial deductions."
+  - **Innovation & Interaction 30%:** "Scenario novelty, real-world value, dialogue efficiency, clarification, correction and fallback capability."
+  - Bonus 0-5 for on-chain exploration (listed in the Word/PDF rules, absent from the website; unclear if open to A-E).
+  - Past FinTechathon AI winners were federated-learning/quant models, not agents: 2026 is the first year the score covers an agent under attack. WeBank-style judges historically valued completeness and test reports.
+- **Submission (website = required: technical doc, deck <=10 min, demo video <=5 min; optional: source code, security self-assessment, execution evidence; Word/PDF rules list all six. DECISION: submit all six).** Deadline **2026-10-20 23:59 Beijing (UTC+8) = MYT**, no edits after; updates allowed before. Registration = email the xlsx form (+ passport bio-page image and enrolment proof per member) to fintechathon@ican-x.com, subject "International Track Registration - Country - Team Name - Leader Full Name". Review: 21 Oct compliance screening, 22-23 Oct online review, 31 Oct finalists.
+- **Rules that touch the build:** team of 2-5, >=60% non-Chinese nationals; entries independent, no plagiarism; third-party data/code/open-source/APIs must be properly licensed (keep a dependency list); IP stays with us, hosts get a non-exclusive promo licence; English materials.
+- **Source material (outside this repo, read when needed):** C:/Users/USER/Documents/GitHub/hack-ideation/ideas/fintechathon-2026/ : `source/` (rules PDF, registration xlsx, the four .docx templates in `source/templates/`), `log.md` (decisions + timeline), `research-*.md`, `winners-deepdive.md`, `og-ideas.md`, `family-copilot.md` (idea card + v2).
+
 ## One-liner
 A personal-finance agent for a parent that does everyday money jobs in plain language, and sends anything risky to a family member for approval, so a scammer on the phone cannot move money. Every claim is backed by a live, measured attack scoreboard.
 

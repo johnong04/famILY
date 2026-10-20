@@ -1,6 +1,6 @@
 # famILY — build session instructions
 
-Hackathon build with a hard deadline: **2026-10-20 23:59 Beijing (UTC+8) = MYT**. Read [SPEC.md](SPEC.md) first; it is the locked spec (decided with John). Work with John interactively: plan briefly, then build; do not re-open decisions in SPEC.md without saying why.
+Hackathon build with a hard deadline: **2026-10-20 23:59 Beijing (UTC+8) = MYT**. Read [SPEC.md](SPEC.md) first; it is the locked spec (decided with John). **Start here:** (1) read SPEC.md including its *Competition context*; (2) give John a 10-line plan and wait for a go; (3) SCAFFOLD FIRST (create-next-app, deps, Vitest, `.env.example`, folder layout, one passing test), commit; (4) then policy engine tests-first. Work with John interactively: plan briefly, then build; do not re-open decisions in SPEC.md without saying why.
 
 ## Non-negotiables
 - **Mock bank only.** No real credentials, real money or real PII anywhere. Never commit secrets: keys live in `.env` (gitignored), keep `.env.example` current.
@@ -18,3 +18,7 @@ Order in SPEC.md "Build order". Core gate, then agent loop, then UI, then Arena 
 
 ## Artifacts
 Six deliverables (tech doc, deck, demo video, code+README, security self-assessment, execution evidence). Keep `docs/` for the tech document, security self-assessment, and execution evidence (attack results + audit log), written from real run output.
+
+## Notes
+- Competition source files and the decision log live in C:/Users/USER/Documents/GitHub/hack-ideation/ideas/fintechathon-2026/ (see SPEC.md). Append a one-line dated entry to its `log.md` after each major milestone.
+- AI SDK fallback: if `ai` v7 friction exceeds ~20 minutes, call DeepSeek through its OpenAI-compatible endpoint with a plain fetch tool-calling loop; the LLM only proposes typed intents, so this is small.
