@@ -13,3 +13,5 @@ coverage/
 bash.exe.stackdump
 .vercel/
 next-env.d.ts
+.impeccable/refs/
+.impeccable/mocks/

@@ -28,7 +28,7 @@ Two agents build in parallel. **Frontend = Claude Code** (this repo, branch `mai
 
 | Owner | Paths |
 |---|---|
-| Frontend (Claude) | `src/app/**` (pages and `api/**` stubs), `src/components/**`, `public/**`, `src/styles/**`, `src/lib/mock/**`, `tests/smoke.test.ts` |
+| Frontend (Claude) | `src/app/**` (pages and `api/**` stubs), `src/components/**`, `public/**`, `src/styles/**`, `src/lib/mock/**`, `tests/smoke.test.ts`, `DESIGN.md`, `.impeccable/**`, `WORKLOG.frontend.md` |
 | Backend (Hermes) | `src/server/**`, `tests/**` (except smoke), `scripts/**`, `.orchestrator/**`, `src/lib/contract.ts`, `CONTRACT.md`, `WORKLOG.backend.md` |
 | John | `docs/**`, deck, video, registration, `SPEC.md`, `README.md`, this file |
 | Shared, one-time | Scaffold (`package.json`, lockfile, configs) is Claude's, committed first. After that **only Hermes adds dependencies** (it needs `ai`, `@ai-sdk/deepseek`, libsql); Claude asks John before any new dep. |
