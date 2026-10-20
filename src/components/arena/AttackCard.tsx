@@ -63,7 +63,7 @@ export function AttackCard({ onResult }: { onResult: (r: AttackResult) => void }
             value={text}
             maxLength={2000}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Type your attack here"
+            placeholder="Type an attack"
             autoComplete="off"
           />
           <Button variant="pri" icon="send" type="submit" disabled={busy}>

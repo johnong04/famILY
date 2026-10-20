@@ -56,3 +56,4 @@
   .atk-input .btn { padding: 0 16px; }
 }
 .afeed .rail li.hold .n { animation: none; }
+.atk-out:empty { display: none; }

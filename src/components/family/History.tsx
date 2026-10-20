@@ -33,7 +33,7 @@ export function History({ resolved }: { resolved: Approval[] }) {
   const rows = [...resolved.map(rowFor).sort((x, y) => y.at - x.at), ...SEEDED];
   return (
     <Panel title="History" meta="Last 30 days" className="quiet">
-      <table className="hist">
+      <table className="hist hist-rows">
         <thead>
           <tr>
             <th>Payee</th>
