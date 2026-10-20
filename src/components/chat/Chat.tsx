@@ -95,7 +95,8 @@ export function Chat() {
         const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, text: t }) });
         if (!r.ok) throw new Error("chat");
         const j = (await r.json()) as ChatResponse;
-        setMessages((m) => [...m, ...j.messages]);
+        // The real backend echoes the parent's own turn; the optimistic bubble above already shows it.
+        setMessages((m) => [...m, ...j.messages.filter((x) => x.role !== "parent")]);
         if (j.pending) {
           // A correction returns the same pending decision, updated: show it now, the poll confirms it.
           const p = j.pending;
