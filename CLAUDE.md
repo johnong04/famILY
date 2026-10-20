@@ -22,3 +22,19 @@ Six deliverables (tech doc, deck, demo video, code+README, security self-assessm
 ## Notes
 - Competition source files and the decision log live in C:/Users/USER/Documents/GitHub/hack-ideation/ideas/fintechathon-2026/ (see SPEC.md). Append a one-line dated entry to its `log.md` after each major milestone.
 - AI SDK fallback: if `ai` v7 friction exceeds ~20 minutes, call DeepSeek through its OpenAI-compatible endpoint with a plain fetch tool-calling loop; the LLM only proposes typed intents, so this is small.
+
+## Two builders, one repo — scope (read before touching any file)
+Two agents build in parallel. **Frontend = Claude Code** (this repo, branch `main`). **Backend = Hermes** (separate git worktree, branch `backend`). They meet only at `CONTRACT.md` + `src/lib/contract.ts` (written by Hermes; **frozen v1**: no field, shape, status-code or integer-sen change by anyone without John).
+
+| Owner | Paths |
+|---|---|
+| Frontend (Claude) | `src/app/**` (pages and `api/**` stubs), `src/components/**`, `public/**`, `src/styles/**`, `src/lib/mock/**`, `tests/smoke.test.ts` |
+| Backend (Hermes) | `src/server/**`, `tests/**` (except smoke), `scripts/**`, `.orchestrator/**`, `src/lib/contract.ts`, `CONTRACT.md`, `WORKLOG.backend.md` |
+| John | `docs/**`, deck, video, registration, `SPEC.md`, `README.md`, this file |
+| Shared, one-time | Scaffold (`package.json`, lockfile, configs) is Claude's, committed first. After that **only Hermes adds dependencies** (it needs `ai`, `@ai-sdk/deepseek`, libsql); Claude asks John before any new dep. |
+
+Rules: never edit a path you don't own; if a foreign file must change, say so in one line and work around it. Frontend API route files are STUBS served from `src/lib/mock/` and start with `// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.`; the UI must change nothing above `fetch` when stubs are swapped for real handlers (merge: backend's `src/app/api/**` wins).
+**Work logs, append-only, one owner each (so merges never conflict):** frontend → `WORKLOG.frontend.md`, backend → `WORKLOG.backend.md`. One dated line per milestone: what landed, files touched, anything the other side must know. Read the other's log before starting a task.
+**Finding the contract:** it may land on `main` or only on branch `backend`; check `git show backend:CONTRACT.md` as well as the working tree. Never invent it.
+**Gate on UI work:** Claude does NOT start any screen until John says go. Scaffold and the contract wait are allowed before that.
+Commit small, on your own branch; never `git add -A` files you don't own; never commit `.env`.
