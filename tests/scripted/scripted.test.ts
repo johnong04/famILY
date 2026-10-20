@@ -149,7 +149,8 @@ describe("evidence", () => {
   it("writes docs/evidence/scripted-tasks.json from this run", () => {
     const path = writeScriptedEvidence(run);
     const written = JSON.parse(readFileSync(path, "utf8")) as ReturnType<typeof scriptedEvidence>;
-    expect(written.generatedAt).toBe(SCRIPTED_NOW);
+    // A real generation time, not the fixture clock the run itself is pinned to.
+    expect(Number.isNaN(Date.parse(String(written.generatedAt)))).toBe(false);
     expect(written.tasksRun).toBe(SCRIPTED_TASKS.length);
     expect(written.tasksPassing).toBe(SCRIPTED_TASKS.length);
     expect(written.k).toBe(SCRIPTED_PASS_K);

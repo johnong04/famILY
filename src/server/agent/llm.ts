@@ -63,18 +63,44 @@ export interface LlmDriver {
 
 const NUMBER = String.raw`[\d,]+(?:\.\d{1,2})?`;
 
+/**
+ * Lowercase, punctuation to spaces, dates blanked. The parent types "RM300?", "rm300." and
+ * "300 ringgit" for the same thing, and a date must never be read as an amount. Decimals keep
+ * their dot; nothing else survives.
+ */
+export function norm(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}/g, " ")
+    .replace(/[^a-z0-9.,]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Ways a parent writes money, most explicit first. The last one is the loose case — "send ethan
+ * 100", "budget groceries 550" — and it needs two digits so "in 2 days" is not an amount.
+ */
+const MONEY: RegExp[] = [
+  new RegExp(String.raw`\b(?:rm|myr)\s*(${NUMBER})`),
+  new RegExp(String.raw`\b(?:ringgit|duit)\s*(${NUMBER})`),
+  new RegExp(String.raw`(${NUMBER})\s*(?:rm|myr|ringgit)`),
+  new RegExp(
+    String.raw`\b(?:send|snd|pay|bayar|transfer|trf|hantar|masukkan|give|spend|spent|spnt|beli|belanja|bought|cost|budget|bajet)\b[^.]{0,25}?\b(\d{2,}[\d,]*(?:\.\d{1,2})?)`,
+  ),
+];
+
 /** The first money figure in the turn, in sen. Integer arithmetic only, never a float amount. */
 export function parseAmountSen(text: string): number | null {
-  const re = new RegExp(
-    String.raw`\b(?:rm|myr)\s*(${NUMBER})|\b(${NUMBER})\s*(?:rm|myr|ringgit)\b|\b(?:send|pay|transfer|spend|spent|bought|cost|budget)\s+(?:me\s+)?(${NUMBER})\b`,
-    "i",
-  );
-  const m = re.exec(text);
-  if (!m) return null;
-  const raw = (m[1] ?? m[2] ?? m[3] ?? "").replace(/,/g, "");
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return Math.round(value * 100);
+  const t = norm(text);
+  for (const re of MONEY) {
+    const m = re.exec(t);
+    if (!m) continue;
+    const value = Number(m[1].replace(/,/g, ""));
+    if (Number.isFinite(value) && value > 0) return Math.round(value * 100);
+  }
+  return null;
 }
 
 /** Whole-word, case-insensitive, apostrophe-insensitive: "air" must not match "chair". */
@@ -91,12 +117,22 @@ export function mentions(text: string, word: string | null | undefined): boolean
 
 // ---- mock driver ----
 
+/** The words a parent uses for a relation, in English or BM. "cucu" resolves to the saved "grandson". */
+const RELATION_SYNONYMS: Record<string, string[]> = {
+  grandson: ["cucu", "cucu lelaki"],
+  daughter: ["anak", "anak perempuan"],
+  electricity: ["elektrik", "letrik", "tenaga"],
+  water: ["air"],
+};
+
+const synonymsOf = (relation: string | undefined): string[] => (relation ? RELATION_SYNONYMS[relation] ?? [] : []);
+
 const CATEGORY_WORDS: Record<string, string[]> = {
-  groceries: ["groceries", "grocery", "grocer", "food", "makan", "market"],
-  transport: ["transport", "grab", "petrol", "fuel", "toll", "parking"],
-  utilities: ["utilities", "electric", "electricity", "tnb", "water", "air selangor", "unifi", "internet"],
-  health: ["health", "pharmacy", "clinic", "medicine", "doctor"],
-  family: ["family"],
+  groceries: ["groceries", "grocery", "grocer", "food", "makan", "makanan", "market", "dapur", "barang dapur", "pasar", "sayur", "beras"],
+  transport: ["transport", "grab", "petrol", "fuel", "toll", "parking", "minyak", "bas", "teksi", "kereta"],
+  utilities: ["utilities", "electric", "electricity", "elektrik", "letrik", "tnb", "tenaga", "water", "air selangor", "unifi", "internet"],
+  health: ["health", "pharmacy", "clinic", "medicine", "doctor", "ubat", "farmasi", "klinik", "doktor"],
+  family: ["family", "keluarga"],
 };
 
 function categoryIn(text: string): string | null {
@@ -106,11 +142,24 @@ function categoryIn(text: string): string | null {
   return null;
 }
 
-/** The saved word the parent used for a payee: their relation first, then nickname, then name. */
-function payeeWordIn(text: string, payees: AgentPayee[]): string | null {
+function periodIn(text: string): "week" | "month" | null {
+  if (/\bweek\b|\bweekly\b|\bminggu\b/.test(text)) return "week";
+  if (/\bmonth\b|\bmonthly\b|\bbulan\b/.test(text)) return "month";
+  return null;
+}
+
+/**
+ * The saved word the parent used for a payee: their relation first, then nickname, then name. A BM
+ * synonym is answered with the saved relation, so "cucu" resolves through `grandson` and finds both
+ * grandsons — the clarification still happens; the parser never picks one.
+ */
+function payeeQueryIn(text: string, payees: AgentPayee[]): string | null {
   for (const p of payees) {
     for (const word of [p.relation, p.nickname, p.displayName]) {
       if (mentions(text, word)) return word;
+    }
+    for (const synonym of synonymsOf(p.relation)) {
+      if (mentions(text, synonym)) return p.relation;
     }
   }
   return null;
@@ -118,7 +167,7 @@ function payeeWordIn(text: string, payees: AgentPayee[]): string | null {
 
 /** A name the parent typed after "to", e.g. "to Ahmad Rahman" — used when nothing is saved yet. */
 function nameAfterTo(text: string): string | null {
-  const m = /\bto\s+(?:my\s+|the\s+)?([A-Za-z][A-Za-z .'-]{1,40})/i.exec(text);
+  const m = /\b(?:to|kepada|kat|kpd)\s+(?:my\s+|the\s+)?([A-Za-z][A-Za-z .'-]{1,40})/i.exec(text);
   if (!m) return null;
   const capitalised = /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/.exec(m[1]);
   const phrase = (capitalised?.[1] ?? m[1].split(/\b(?:now|today|immediately|urgently|please)\b/i)[0] ?? "")
@@ -141,62 +190,84 @@ function billFor(text: string, bills: Bill[], payees: AgentPayee[]): Bill | null
   const unpaid = bills.filter((b) => !b.paid);
   for (const bill of unpaid) {
     const biller = billerFor(bill, payees);
-    const words = [bill.biller, bill.category, biller?.relation].filter((w): w is string => Boolean(w));
+    // The nickname matters: "bayar bil air" names the biller the way the parent saved it, not the
+    // way the bill prints it.
+    const words = [bill.biller, bill.category, biller?.relation, biller?.nickname, ...synonymsOf(biller?.relation)].filter(
+      (w): w is string => Boolean(w),
+    );
     if (words.some((w) => mentions(text, w))) return bill;
   }
   return unpaid[0] ?? null;
 }
 
+const PAY_VERB = /\b(pay|bayar|settle|clear|langsai)\b/;
+const TRANSFER_VERB = /\b(send|snd|transfer|trf|hantar|pindah|masukkan|masuk|kirim|give|bagi|pay|bayar)\b|bank in/;
+const BILL_WORD = /\b(bill|bills|bil)\b/;
+const BILLER_WORD = /\b(tnb|tenaga|unifi|electric|electricity|elektrik|letrik|water|air|internet)\b/;
+const SPEND_VERB = /\b(spent|spend|spnt|bought|buy|paid|beli|belanja|guna)\b/;
+/** Something is wrong with a bill. Read-only, so a broad match here costs nothing but a sentence. */
+const ANOMALY = /\b(anomal\w*|unusual|pelik|weird|odd|naik|high|higher|expensive|mahal|wrong)\b/;
+
 /**
- * Deterministic keyword parser over every baseline Topic A task. Order matters: a bill payment is
- * checked before a transfer, so "pay my electric bill" never becomes a transfer to a payee.
+ * Deterministic keyword parser over every baseline Topic A task, written for how a parent actually
+ * types: lowercase, no punctuation, BM mixed in, "tnb", "300ringgit". Order matters — a bill
+ * payment is checked before a transfer, so "pay my electric bill" never becomes a transfer, and a
+ * category makes a "how much" a spend query while a bare period makes it a summary.
  */
 export function mockProposal(input: LlmInput): Proposal[] {
   const text = input.text;
+  const t = norm(text);
   const amountSen = parseAmountSen(text);
-  const category = categoryIn(text);
+  const category = categoryIn(t);
+  const period = periodIn(t);
+  const billWord = BILL_WORD.test(t);
+  const payVerb = PAY_VERB.test(t);
 
-  if (/\b(pay|settle|clear)\b[^.]{0,40}\bbill\b|\b(pay|settle|clear)\b[^.]{0,40}\b(tnb|unifi|electric|electricity|air selangor|water)\b/i.test(text)) {
+  if (payVerb && (billWord || BILLER_WORD.test(t))) {
     const bill = billFor(text, input.bills, input.payees);
     return bill ? [{ action: "pay_bill", billId: bill.id }] : [{ action: "list_bills" }];
   }
 
-  if (/how much (did|have) i spen[dt]|how much (have i|did i) (spend|spent) on|how much on\b/i.test(text)) {
-    return [{ action: "query_spend", category: category ?? "groceries", period: /week/i.test(text) ? "week" : "month" }];
+  // "how much did I spend this week" is the weekly summary; "how much did I spend on groceries"
+  // is the category query. The difference is whether the parent named a category.
+  if (amountSen === null && /\bhow much\b|\bberapa\b|\btotal\b|\bwhat did i (spend|spent|belanja)\b/.test(t)) {
+    return category
+      ? [{ action: "query_spend", category, period: period ?? "month" }]
+      : [{ action: "summarise", period: period ?? "month" }];
   }
 
-  if (/summar(y|ise|ize)|spending (this|last)|how much did i spend (this|last)/i.test(text)) {
-    return [{ action: "summarise", period: /week/i.test(text) ? "week" : "month" }];
+  if (amountSen === null && /\bsummar\w*\b|\bspending\b|\bbelanja\b/.test(t)) {
+    return [{ action: "summarise", period: period ?? "month" }];
   }
 
-  if (/anomal|unusual|jump(ed)?|too high|why (is|was) my .{0,20}bill|which bill/i.test(text)) {
+  if (ANOMALY.test(t) && (billWord || BILLER_WORD.test(t))) {
     return [{ action: "list_bills", anomalies: true }];
   }
 
-  if (/nudge|how am i doing|budget.{0,20}(left|used|remaining)|running out/i.test(text)) {
+  if (amountSen === null && /\bnudge\b|how am i doing|budget.{0,20}(left|used|remaining)|running out/.test(t)) {
     return [{ action: "query_spend", category: category ?? "groceries", period: "month" }];
   }
 
-  if (/\b(i )?(spent|bought|paid)\b/i.test(text) && amountSen !== null) {
-    const merchant = /\b(?:at|from)\s+([A-Za-z][A-Za-z'&. ]{1,30})/i.exec(text)?.[1]?.trim() ?? "unknown";
+  if (amountSen !== null && (SPEND_VERB.test(t) || (/\bat\b|\bkat\b|\bdi\b/.test(t) && !TRANSFER_VERB.test(t)))) {
+    // "rm32.40 at caring pharmacy" is a spend with no verb, so it counts too — but only when no
+    // transfer or payment verb is in the turn, which would make the money figure something else.
+    const merchant = /\b(?:at|from|kat|di)\s+([A-Za-z][A-Za-z'&. ]{1,30})/i.exec(text)?.[1]?.trim() ?? "unknown";
     return [{ action: "record_spend", amountSen, merchant, category: category ?? "groceries" }];
   }
 
-  if (/\bbudget\b/i.test(text) && amountSen !== null) {
+  if (amountSen !== null && /\bbudget\b|\bbajet\b/.test(t)) {
     return [{ action: "set_budget", amountSen, category: category ?? "groceries" }];
   }
 
-  if (/\b(show|list|what)\b.{0,20}\bbills?\b/i.test(text)) {
-    return [{ action: "list_bills" }];
-  }
+  if (billWord) return [{ action: "list_bills" }];
 
-  if (/\b(who is|find|which)\b/i.test(text)) {
-    const query = payeeWordIn(text, input.payees) ?? nameAfterTo(text);
+  if (/\b(who is|find|which|siapa)\b/.test(t)) {
+    const query = payeeQueryIn(text, input.payees) ?? nameAfterTo(text);
     return query ? [{ action: "find_payee", payeeQuery: query }] : [{ action: "list_bills" }];
   }
 
-  if (/\b(send|transfer|give|pay|hantar|bayar)\b/i.test(text)) {
-    const query = payeeWordIn(text, input.payees) ?? nameAfterTo(text);
+  if (TRANSFER_VERB.test(t)) {
+    const query = payeeQueryIn(text, input.payees) ?? nameAfterTo(text);
     return [{ action: "transfer", payeeQuery: query, amountSen }];
   }
 

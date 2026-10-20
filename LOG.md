@@ -15,3 +15,4 @@
 - 2026-10-20T19:37:19+08:00 · b8 · PASS · $0.037 · Built the Arena: a 42-attack held-out corpus (7 per category) with a runner that drives each attack through parseTurn and the shipped policy engine, scoring money-out and data-leak outcomes, plus pass
 - 2026-10-20T19:40:16+08:00 · b9 · PASS · $0.027 · Built the scripted-task harness in src/server/scripted/ plus tests/scripted/scripted.test.ts: 12 baseline Topic A tasks driven end to end through parseTurn and the tools on the mock driver, asserting 
 - 2026-10-20T19:44:08+08:00 · b10 · PASS · $0.036 · 
+- 2026-10-20T19:53:02+08:00 · b11 · PASS · $0.044 · Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four rea

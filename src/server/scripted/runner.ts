@@ -214,7 +214,7 @@ export async function runScriptedSuite(
 /** The evidence file, written from the run the assertions looked at. */
 export function scriptedEvidence(run: ScriptedRun): Record<string, unknown> {
   return {
-    generatedAt: run.clock,
+    generatedAt: new Date().toISOString(), // real generation time; run.clock is the fixed fixture clock
     driver: "mock",
     k: run.k,
     tasksRun: run.tasksRun,
