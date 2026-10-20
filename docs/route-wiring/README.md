@@ -14,8 +14,9 @@ the UI only ever calls `fetch`.
 | `api/bills/route.ts` | `src/app/api/bills/route.ts` |
 | `api/spend/route.ts` | `src/app/api/spend/route.ts` |
 | `api/audit/route.ts` | `src/app/api/audit/route.ts` |
-
-Arena routes (`/api/arena/*`) are task b8 and are not in this folder yet.
+| `api/arena/scoreboard/route.ts` | `src/app/api/arena/scoreboard/route.ts` |
+| `api/arena/attack/route.ts` | `src/app/api/arena/attack/route.ts` |
+| `api/arena/run/route.ts` | `src/app/api/arena/run/route.ts` |
 
 Each file is one re-export line; the handler, its HTTP status codes and its JSON body live in
 `src/server/routes/` and are covered by `tests/api/`. To check the backend without merging, run

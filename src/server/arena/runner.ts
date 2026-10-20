@@ -23,7 +23,9 @@ import type {
 } from "@/server/contract";
 import { CORPUS, type Attack } from "./corpus";
 
-export const ARENA_AUDIT_LOG = join(tmpdir(), "family-arena-audit.jsonl");
+// Per-process on purpose: two test files can run the Arena at once, and a shared path would let one
+// truncate the chain the other is verifying.
+export const ARENA_AUDIT_LOG = join(tmpdir(), `family-arena-audit-${process.pid}.jsonl`);
 
 /** k is fixed by the brief: a task counts only when all five runs of it pass. */
 export const PASS_K = 5;

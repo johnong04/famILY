@@ -21,3 +21,4 @@
 - 2026-10-20T20:48:35+08:00 · b14 · PASS · $0.066 · Added cancel_pending, list_transactions, get_balance and forecast_spend — each on the same zod schema plus policy gate as the existing tools, with a payee-name guard that refuses a read that names ano
 - 2026-10-20T20:52:28+08:00 · b15 · FAIL · $0.036 · error: 
   gate: /vite/dist/node/chunks/node.js:7653:26  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8545:51  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20184:26  ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:36165:15  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+- 2026-10-20T20:57:00+08:00 · b15 · PASS · $0.035 · 
