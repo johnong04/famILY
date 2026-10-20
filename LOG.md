@@ -33,3 +33,4 @@
   gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 - 2026-10-20T22:04:33+08:00 · h6 · FAIL · $0.019 · error: 
   gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-10-20T22:05:26+08:00 · h6 · PASS · $0.004 · The h3 turn screen was answering the ambiguous-payee turn before payee resolution ran, so 'send RM250 to the second Ethan' was held with no options instead of asking. agent.ts now defers the CONFIRM_N
