@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-10-20T11:15:22.821Z",
+        "reason": "Inter is mandated by John's brief and DESIGN.md (Inter or system stack); not an unexamined default"
+      }
+    ]
+  }
+}
