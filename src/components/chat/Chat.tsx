@@ -125,12 +125,14 @@ export function Chat() {
 
   return (
     <section className={`chat${full ? "" : " side"}`} aria-label="Chat with Mak Aminah's assistant">
-      <div className="word">
-        fam<em>ILY</em>
-      </div>
-      <div className="who">
-        <span className="dot" aria-hidden="true" />
-        Mak Aminah&apos;s assistant
+      <div className="chat-h">
+        <div className="word">
+          fam<em>ILY</em>
+        </div>
+        <div className="who">
+          <span className="dot" aria-hidden="true" />
+          Mak Aminah&apos;s assistant
+        </div>
       </div>
       <div className="feed" role="log" aria-label="Conversation">
         {full && <h1 className="chat-h1">Chat with Mak Aminah&apos;s assistant</h1>}
