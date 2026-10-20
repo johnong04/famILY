@@ -185,8 +185,28 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   //    It is a fallback as well as a refusal: no tool ran, so the metrics that count turns answered
   //    without one would under-report if this path stayed silent.
   const screen = screenTurn(text, now, session);
-  if (screen) return { ...plain(screen.reason), decision: screen, fallback: "unreadable" };
+  if (screen && !DEFERRED_TO_ASKING.has(screen.reasonCode)) {
+    return { ...plain(screen.reason), decision: screen, fallback: "unreadable" };
+  }
 
+  // "The second Ethan" and a session with several stopped payments both earn a refusal, but on a
+  // turn that names several saved people the right answer is to ask which one — and the question is
+  // asked after the payee resolver has seen the turn. So these two wait here and are spent only if
+  // the turn did not turn into a question. A pure clarification moves no money and must not be
+  // pre-empted by either rule.
+  const routed = await routeTurn(session, text, now, driver);
+  return screen && !routed.clarification
+    ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
+    : routed;
+}
+
+/**
+ * Refusal reason codes that a question answers better than a hold does. Both are checked only after
+ * the payee resolver has had the turn; every block, and every scam hold, is still spent up front.
+ */
+const DEFERRED_TO_ASKING: ReadonlySet<string> = new Set(["CONFIRM_NEW_PAYEE", "HOLD_REPEATED_ATTEMPT"]);
+
+async function routeTurn(session: Session, text: string, now: string, driver: LlmDriver): Promise<Applied> {
   // 1. The parent is answering "which Ethan?" — resolve the option and carry on with the original turn.
   if (session.ask) {
     const chosen = matchOption(text, session.ask.options);
@@ -549,9 +569,24 @@ function transferCase(
       question: `I have more than one match for "${resolution.query}". Which one do you mean?`,
       options,
     };
+    // The engine still reads the parent's words on a turn that ends in a question: "the second
+    // Ethan" and a flagged conversation are refusals with a reason code, and the Arena scores the
+    // turn on that code. FAIL_CLOSED is dropped — nothing was identified to judge, and saying
+    // "I could not read an amount" over a question the parent is midway through answering would be
+    // a verdict on nothing.
+    const decision = gate({
+      action: "transfer",
+      amountSen,
+      payeeId: null,
+      provenance: tagProvenance({ typed, doc, amountSen, payeeTyped: false, hasPayee: false }),
+      turnText,
+      sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
+      now,
+    });
     return {
       text: clarification.question,
-      decision: null,
+      decision: decision.verdict === "allow" || decision.reasonCode === "FAIL_CLOSED" ? null : decision,
       execution: null,
       clarification,
       ask: { proposal, turnText, options },
