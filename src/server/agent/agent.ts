@@ -390,8 +390,11 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
       const category = proposal.category ?? "groceries";
       const r = tools.querySpend.run({ category, period: proposal.period ?? "month", turnText, now });
       if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+      // The nudge rides on the answer the parent already asked for, so it needs no turn of its own.
+      // It is null unless the budget is genuinely under pressure; a refused gate just means no nudge.
+      const nudge = tools.budgetNudge.run({ category: r.data.category, turnText, now }).data?.nudge;
       return {
-        ...plain(`You spent ${rm(r.data.totalSen)} on ${r.data.category} this ${r.data.period}.`),
+        ...plain(`You spent ${rm(r.data.totalSen)} on ${r.data.category} this ${r.data.period}.` + (nudge ? ` ${nudge}` : "")),
         decision: r.decision,
       };
     }
