@@ -19,3 +19,4 @@ next-env.d.ts
 .impeccable/comps/.playwright-cli/
 .playwright-cli/
 .orchestrator/.lock
+tsconfig.tsbuildinfo

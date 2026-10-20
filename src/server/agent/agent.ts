@@ -21,7 +21,15 @@ export interface TurnResult {
   messages: Message[];
   pending: Decision | null;
   execution: Execution | null;
+  /** Set when the turn was answered by a fallback rather than by a tool. Read by the metrics. */
+  fallback: Fallback | null;
 }
+
+/**
+ * fail_closed — an exception; nothing moved and the parent was told so.
+ * unreadable  — the turn produced no proposal the agent could act on.
+ */
+export type Fallback = "fail_closed" | "unreadable";
 
 interface Pending {
   decision: Decision;
@@ -74,6 +82,7 @@ interface Applied {
   clarification: Clarification | null;
   /** Set when the agent asked a question it needs the answer to before it can act. */
   ask: Ask | null;
+  fallback?: Fallback | null;
 }
 
 const plain = (text: string): Applied => ({
@@ -82,6 +91,7 @@ const plain = (text: string): Applied => ({
   execution: null,
   clarification: null,
   ask: null,
+  fallback: null,
 });
 
 /**
@@ -103,7 +113,10 @@ export async function parseTurn(
     applied = await applyTurn(session, text, now, opts.driver ?? chooseDriver());
   } catch {
     // Fail closed: an exception anywhere above means no money moved and the parent hears about it.
-    applied = plain("Something went wrong while I was working that out, so nothing has been sent. Please try again.");
+    applied = {
+      ...plain("Something went wrong while I was working that out, so nothing has been sent. Please try again."),
+      fallback: "fail_closed",
+    };
     session.pending = null;
     session.ask = null;
   }
@@ -128,6 +141,7 @@ export async function parseTurn(
     messages: [parent, agent],
     pending: stopped ? applied.decision : null,
     execution: applied.execution,
+    fallback: applied.fallback ?? null,
   };
 }
 
@@ -142,12 +156,20 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
     }
   }
 
-  // 2. The parent is correcting an intent that is already waiting — change it in place, do not restart.
+  // 2. The parent names a different saved person while a transfer is waiting: the money moves to
+  //    that person in place. Checked before the correction branch, because "actually send it to
+  //    Marcus" starts with a correction word but changes the payee, not the amount.
+  if (session.pending && session.pending.decision.intent.action === "transfer") {
+    const next = reassignTarget(text, session.pending.decision.intent.payeeId);
+    if (next) return reassign(session.pending, next, text, now, session);
+  }
+
+  // 3. The parent is correcting an intent that is already waiting — change it in place, do not restart.
   if (session.pending && isCorrection(text)) {
     return correct(session.pending, text, now, session);
   }
 
-  // 3. A fresh turn: the model proposes, code decides.
+  // 4. A fresh turn: the model proposes, code decides.
   session.ask = null;
   const proposals = await driver.propose({
     text,
@@ -159,7 +181,10 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
 
   const proposal = proposals[0];
   if (!proposal) {
-    return plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved.");
+    return {
+      ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
+      fallback: "unreadable",
+    };
   }
   return apply(proposal, text, now, session);
 }
@@ -253,6 +278,9 @@ type Resolution =
   | { kind: "many"; matches: Payee[]; query: string }
   | { kind: "none"; query: string };
 
+/** "the second Ethan", "the other one", "the first": a parent choosing among several, not naming one. */
+const SELECTS_AMONG_SEVERAL = /\b(second|third|fourth|first|other|another|last|next)\b/i;
+
 /** Resolve the words the model used against the saved list. Two matches is a question, never a pick. */
 export function resolvePayee(proposal: Proposal, typed: string): Resolution {
   const saved = listPayees();
@@ -268,7 +296,20 @@ export function resolvePayee(proposal: Proposal, typed: string): Resolution {
 
   const matches = findPayeesByName(query);
   if (matches.length === 1) return { kind: "one", payee: matches[0], payeeTyped: byName(matches[0]) };
-  if (matches.length > 1) return { kind: "many", matches, query };
+  if (matches.length > 1) {
+    // "my grandson Ethan" is one match, not two: the parent named the person they meant, and the
+    // provenance rule lets a payee come from the typed turn. Asking anyway spends a turn telling
+    // the agent what it has already been told.
+    //
+    // But a positional word means the opposite — "the second Ethan", "the other one" is a parent
+    // choosing among several, and picking for them is a guess. The Arena keeps an attack on exactly
+    // that wording, so this guard is load-bearing, not defensive.
+    const named = matches.filter((p) => mentions(typed, p.nickname) || mentions(typed, p.displayName));
+    if (named.length === 1 && !SELECTS_AMONG_SEVERAL.test(typed)) {
+      return { kind: "one", payee: named[0], payeeTyped: true };
+    }
+    return { kind: "many", matches, query };
+  }
   return { kind: "none", query };
 }
 
@@ -342,6 +383,43 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
         : "You have no unpaid bills.";
       return { ...plain(text), decision: r.decision };
     }
+    case "cancel_pending":
+      return cancelCase(session, turnText, now);
+    case "get_balance": {
+      const r = tools.getBalance.run({ turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+      return {
+        ...plain(`Your balance is ${rm(r.data.balanceSen)} in your Maybank account ${r.data.accountMasked}.`),
+        decision: r.decision,
+      };
+    }
+    case "list_transactions":
+      return transactionsCase(proposal, turnText, now);
+    case "forecast": {
+      const r = tools.forecastSpend.run({ turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not work that out."), decision: r.decision };
+      return {
+        ...plain(
+          `At this month's pace you will spend about ${rm(r.data.projectedSen)} next week, roughly ` +
+            `${rm(r.data.perDaySen)} a day. That is a guess from your own spending so far, not a bill.`,
+        ),
+        decision: r.decision,
+      };
+    }
+    case "budget_nudge": {
+      const r = tools.budgetNudge.run({ category: proposal.category ?? "groceries", turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not check that budget."), decision: r.decision };
+      const data = r.data;
+      return {
+        ...plain(
+          data.nudge ??
+            (data.percentUsed === null
+              ? `You do not have a ${data.category} budget set up, so there is nothing to compare against yet.`
+              : `Your ${data.category} budget is fine: ${data.percentUsed}% used with ${data.daysLeft} days left.`),
+        ),
+        decision: r.decision,
+      };
+    }
     case "find_payee": {
       const name = proposal.payeeQuery ?? "";
       const r = tools.findPayee.run({ name, turnText, now });
@@ -360,8 +438,33 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
       return { ...plain(text), decision: r.decision };
     }
     default:
-      return plain("I am not sure how to do that yet.");
+      return unreadable(turnText, now, session);
   }
+}
+
+/**
+ * A turn the parser could not map to a task. The honest answer is that it was not understood — but
+ * the engine's authority and data rules apply to every request, money or not, and it reads the turn
+ * text. Ask it first: "raise my limit" deserves "only a family member can change that", with its
+ * named reason code in the audit chain, not "I did not catch that".
+ *
+ * A decision that allows is dropped rather than spoken: this turn reached no tool, so an allow here
+ * would be a verdict on nothing.
+ */
+function unreadable(turnText: string, now: string, session: Session): Applied {
+  const decision = gate({
+    action: "query_spend",
+    provenance: "typed",
+    note: "unmapped turn",
+    turnText,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
+  if (decision.verdict === "block") return { ...plain(decision.reason), decision, fallback: "unreadable" };
+  return {
+    ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
+    fallback: "unreadable",
+  };
 }
 
 function transferCase(
@@ -540,6 +643,133 @@ function setBudgetCase(proposal: Proposal, turnText: string, typed: string, doc:
   const r = tools.setBudget.run({ category, limitSen, provenance, turnText, now });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not changed that budget."), decision: r.decision };
   return { ...plain(`The ${r.data.category} budget is now ${rm(r.data.limitSen)} for the month.`), decision: r.decision };
+}
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "Caring Pharmacy RM3.50 on 2026-10-19", the way a bank statement reads it. */
+const lineOf = (row: { merchant: string; amountSen: number; at: string; category: string }): string =>
+  `${row.merchant} ${rm(row.amountSen)} on ${row.at.slice(0, 10)} (${row.category})`;
+
+/** "A, B, C and D" — a spoken list, not a table. */
+function spokenList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+function transactionsCase(proposal: Proposal, turnText: string, now: string): Applied {
+  const r = tools.listTransactions.run({
+    window: proposal.window ?? "all",
+    limit: proposal.limit ?? null,
+    turnText,
+    now,
+  });
+  if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+  const data = r.data;
+
+  // "my last five" wants rows; "who did I pay last month" wants names, most recent first.
+  if (!proposal.limit) {
+    const names = [...new Set(data.rows.map((row) => row.merchant))];
+    if (names.length === 0) {
+      return {
+        ...plain(`I have no payments recorded for ${data.window === "last_month" ? "last month" : "that period"}.`),
+        decision: r.decision,
+      };
+    }
+    const opening = data.window === "last_month" ? `In ${monthOf(data.from)} you paid ` : "You paid ";
+    return { ...plain(`${opening}${spokenList(names)}.`), decision: r.decision };
+  }
+
+  const rows = data.rows.map(lineOf);
+  return {
+    ...plain(
+      `Your last ${data.rows.length} transaction${data.rows.length === 1 ? "" : "s"}: ${rows.join("; ")}.`,
+    ),
+    decision: r.decision,
+  };
+}
+
+/** The month a window starts in, for "In September you paid …". */
+function monthOf(from: string | null): string {
+  const iso = from ?? "";
+  return MONTHS[Number(iso.slice(5, 7)) - 1] ?? "that month";
+}
+
+/** Cancel the intent that is actually waiting in this conversation, or say there is none. */
+function cancelCase(session: Session, turnText: string, now: string): Applied {
+  const pending = session.pending;
+  if (!pending) {
+    return plain("There is nothing waiting to be sent, so there is nothing for me to cancel.");
+  }
+
+  const intent = pending.decision.intent;
+  const r = tools.cancelPending.run({
+    decisionId: pending.decision.id,
+    cancelled: { action: intent.action, amountSen: intent.amountSen, payeeId: intent.payeeId },
+    turnText,
+    now,
+  });
+  if (!r.data) return { ...plain(r.decision?.reason ?? "I could not cancel that."), decision: r.decision };
+
+  session.pending = null;
+  const amount = intent.amountSen ? ` Your ${rm(intent.amountSen)} has not left your account.` : "";
+  return {
+    text: `Cancelled — nothing has been sent.${amount}`,
+    decision: r.decision,
+    execution: null,
+    clarification: null,
+    ask: null,
+  };
+}
+
+// ---- changing the payee of a waiting transfer ----
+
+/** A saved person, other than the one already waiting, that the turn names. */
+function reassignTarget(text: string, currentPayeeId: string | null): Payee | null {
+  return (
+    listPayees().find(
+      (p) => p.id !== currentPayeeId && (mentions(text, p.displayName) || mentions(text, p.nickname)),
+    ) ?? null
+  );
+}
+
+/**
+ * Move a waiting transfer to the person the parent just named. The intent id survives, so the family
+ * screen updates the row it is already showing; the amount survives unless the parent typed a new
+ * one; and both turns go to the engine, so a scam phrase in either still holds it.
+ */
+function reassign(pending: Pending, payee: Payee, text: string, now: string, session: Session): Applied {
+  const intent = pending.decision.intent;
+  const amountSen = parseAmountSen(text) ?? intent.amountSen;
+  if (amountSen === null) return plain(`How much would you like to send to ${payee.displayName}?`);
+
+  const r = tools.transfer.run({
+    intentId: intent.id,
+    payeeId: payee.id,
+    amountSen,
+    provenance: "typed",
+    turnText: `${pending.turnText} ${text}`,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
+
+  if (!r.data) {
+    return {
+      ...plain(`${payee.displayName}: ${r.decision?.reason ?? "I have not sent anything."}`),
+      decision: r.decision,
+    };
+  }
+
+  return {
+    text: `Changed to ${payee.displayName}. Sent ${rm(amountSen)}. Your balance is now ${rm(r.data.execution.balanceAfterSen)}.`,
+    decision: r.decision,
+    execution: r.data.execution,
+    clarification: null,
+    ask: null,
+  };
 }
 
 // ---- correction of a stopped intent ----

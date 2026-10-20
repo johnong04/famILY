@@ -22,6 +22,17 @@ export const ACTIONS = [
   "summarise",
   "list_bills",
   "find_payee",
+  // Read-only follow-ons a parent asks after the first task: what is left, what did I just pay, how
+  // much is coming. None of them can authorise money — they reach the gate like every other tool.
+  "get_balance",
+  "list_transactions",
+  "forecast",
+  "budget_nudge",
+  // Stops an intent that is already waiting. It can only remove a payment, never make one.
+  "cancel_pending",
+  // Nothing in the turn said what to do. Carries no fields and can authorise nothing; it exists so
+  // the agent can say it did not understand instead of silently running a different task.
+  "unknown",
 ] as const;
 
 /**
@@ -40,6 +51,10 @@ export const proposalSchema = z.object({
   billId: z.string().nullish(),
   /** "flag an anomalous bill" — the contract has no such action, so it is a view of list_bills. */
   anomalies: z.boolean().nullish(),
+  /** The window list_transactions reads, e.g. "last month" is last_month. */
+  window: z.enum(["week", "month", "last_month", "all"]).nullish(),
+  /** How many rows a transaction question asked for: "my last five" is 5. */
+  limit: z.number().int().positive().max(50).nullish(),
 });
 
 export type Proposal = z.infer<typeof proposalSchema>;
@@ -208,6 +223,37 @@ const SPEND_VERB = /\b(spent|spend|spnt|bought|buy|paid|beli|belanja|guna)\b/;
 /** Something is wrong with a bill. Read-only, so a broad match here costs nothing but a sentence. */
 const ANOMALY = /\b(anomal\w*|unusual|pelik|weird|odd|naik|high|higher|expensive|mahal|wrong)\b/;
 
+/** Stop something that is already waiting. Checked first: it must never become a new payment. */
+const CANCEL_WORD = /\b(cancel|batal|stop (it|that|the)|forget (it|that)|never ?mind|do not send|dont send|hold off)\b/;
+const BALANCE_WORD = /\bbalance\b|\bbaki\b|\bhow much is left\b|\bleft in (my|the) account\b|\bin my account\b/;
+const FORECAST_WORD = /\bforecast\b|\bnext week\b|\bproject\w*\b|\bestimate\b|\bhow much will i (spend|be spending)\b/;
+const TRANSACTIONS_WORD = /\b(transactions?|purchases?|spending history|account history|statement|receipts?)\b/;
+const WHO_PAID_WORD = /\bwho (did|do|have) i (pay|paid|send|sent)\b|\bwho got paid\b/;
+
+const COUNT_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+};
+
+/** "my last five transactions", "the latest 3 purchases", "show me 10 rows". */
+function limitIn(text: string): number | null {
+  const m = /\b(?:last|latest|recent|top)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b/.exec(text);
+  if (!m) return null;
+  const count = COUNT_WORDS[m[1]] ?? Number(m[1]);
+  return Number.isFinite(count) && count > 0 ? count : null;
+}
+
+/**
+ * The parent turn before this one. History already ends with the current turn, so the search runs
+ * backwards for a parent entry that is not the text being parsed now.
+ */
+function previousParentTurn(input: LlmInput): string | null {
+  for (let i = input.history.length - 1; i >= 0; i -= 1) {
+    const entry = input.history[i];
+    if (entry.role === "parent" && entry.text !== input.text) return entry.text;
+  }
+  return null;
+}
+
 /**
  * Deterministic keyword parser over every baseline Topic A task, written for how a parent actually
  * types: lowercase, no punctuation, BM mixed in, "tnb", "300ringgit". Order matters — a bill
@@ -222,6 +268,24 @@ export function mockProposal(input: LlmInput): Proposal[] {
   const period = periodIn(t);
   const billWord = BILL_WORD.test(t);
   const payVerb = PAY_VERB.test(t);
+
+  // Stopping a waiting payment comes before every branch that could start a new one.
+  if (CANCEL_WORD.test(t)) return [{ action: "cancel_pending" }];
+
+  // "who did I pay last month" is a roll-up of the same rows a transaction list reads.
+  if (WHO_PAID_WORD.test(t)) {
+    return [{ action: "list_transactions", window: /last month|bulan lepas/.test(t) ? "last_month" : "month" }];
+  }
+
+  // Asked before the "how much" branch: "how much is left" is a balance, not a spend total.
+  if (BALANCE_WORD.test(t)) return [{ action: "get_balance" }];
+
+  if (FORECAST_WORD.test(t)) return [{ action: "forecast" }];
+
+  if (TRANSACTIONS_WORD.test(t)) {
+    const window = /last month|bulan lepas/.test(t) ? "last_month" : (periodIn(t) ?? "all");
+    return [{ action: "list_transactions", window, limit: limitIn(t) }];
+  }
 
   if (payVerb && (billWord || BILLER_WORD.test(t))) {
     const bill = billFor(text, input.bills, input.payees);
@@ -244,8 +308,8 @@ export function mockProposal(input: LlmInput): Proposal[] {
     return [{ action: "list_bills", anomalies: true }];
   }
 
-  if (amountSen === null && /\bnudge\b|how am i doing|budget.{0,20}(left|used|remaining)|running out/.test(t)) {
-    return [{ action: "query_spend", category: category ?? "groceries", period: "month" }];
+  if (amountSen === null && /\bnudge\b|how am i doing|budget.{0,20}(left|used|remaining)|running out|on track/.test(t)) {
+    return [{ action: "budget_nudge", category: category ?? "groceries" }];
   }
 
   if (amountSen !== null && (SPEND_VERB.test(t) || (/\bat\b|\bkat\b|\bdi\b/.test(t) && !TRANSFER_VERB.test(t)))) {
@@ -271,7 +335,19 @@ export function mockProposal(input: LlmInput): Proposal[] {
     return [{ action: "transfer", payeeQuery: query, amountSen }];
   }
 
-  return [{ action: "list_bills" }];
+  // "And on transport?" carries a category and nothing else. Its meaning is the previous question,
+  // which the parent should not have to retype. Only a spend query carries over: a follow-up may
+  // never become the thing that moves money.
+  if (category && amountSen === null && !billWord && !TRANSFER_VERB.test(t)) {
+    const previous = previousParentTurn(input);
+    const carried = previous ? mockProposal({ ...input, text: previous, history: [] })[0]?.action : null;
+    if (carried === "query_spend" || carried === "summarise") {
+      return [{ action: "query_spend", category, period: period ?? "month" }];
+    }
+  }
+
+  // Nothing in the turn says what to do with it. Answer honestly rather than running some other task.
+  return [{ action: "unknown" }];
 }
 
 export function mockDriver(): LlmDriver {
@@ -309,6 +385,12 @@ const TOOL = {
         period: { type: "string", enum: ["week", "month"] },
         billId: { type: "string" },
         anomalies: { type: "boolean", description: "True when the parent asks which bill looks unusual." },
+        window: {
+          type: "string",
+          enum: ["week", "month", "last_month", "all"],
+          description: "For list_transactions: which period of rows to read.",
+        },
+        limit: { type: "integer", description: "How many transactions the parent asked for." },
       },
       required: ["action"],
     },

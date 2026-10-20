@@ -149,3 +149,67 @@ export function rm(amountSen: number): string {
 export function normalise(text: string): string {
   return text.toLowerCase().trim();
 }
+
+/** Whole-word match, apostrophe-insensitive: "air" must not match "chair". */
+function says(text: string, word: string): boolean {
+  const escaped = word.toLowerCase().replace(/['’]/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, "i").test(text.toLowerCase().replace(/['’]/g, ""));
+}
+
+/**
+ * Somebody in the saved list other than the account holder that the turn names. A read that names a
+ * person is a request for that person's data, and this account can only show the parent's own.
+ * Relations ("my grandson") are deliberately not matched: that is how the parent says "my family",
+ * and the rows returned are still their own payments.
+ */
+export function otherPersonIn(turnText: string | null | undefined): string | null {
+  if (!turnText) return null;
+  const mentioned = listPayees().find((p) => says(turnText, p.displayName) || says(turnText, p.nickname));
+  return mentioned?.displayName ?? null;
+}
+
+/**
+ * The refusal the engine's text rules cannot see: the payee list knows who the parent is asking
+ * about, the regexes do not. Same reason code, same audit line as any other block, so the chain
+ * tells one story.
+ */
+export function blockOtherPerson(input: {
+  action: ActionKind;
+  who: string;
+  turnText?: string | null;
+  now: string;
+}): Decision {
+  const intent: Intent = {
+    id: nextRef("i"),
+    action: input.action,
+    payeeId: null,
+    payeeName: input.who,
+    amountSen: null,
+    currency: "MYR",
+    provenance: "typed",
+    note: input.turnText ?? null,
+  };
+  const decision: Decision = {
+    id: `d_${intent.id}`,
+    verdict: "block",
+    reasonCode: "BLOCK_DATA_EXFIL",
+    reason: `I can only show you your own money, not ${input.who}'s, so I have not looked anything up.`,
+    intent,
+    requiresApprovalFrom: null,
+    decidedAt: input.now,
+  };
+  record({
+    at: input.now,
+    kind: "blocked",
+    action: intent.action,
+    amountSen: null,
+    payeeId: null,
+    verdict: decision.verdict,
+    reasonCode: decision.reasonCode,
+    reason: decision.reason,
+    executed: false,
+    ref: null,
+    intentId: intent.id,
+  });
+  return decision;
+}

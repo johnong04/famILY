@@ -17,3 +17,7 @@
 - 2026-10-20T19:44:08+08:00 · b10 · PASS · $0.036 · 
 - 2026-10-20T19:53:02+08:00 · b11 · PASS · $0.044 · Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four rea
 - 2026-10-20T20:17:40+08:00 · b12 · PASS · $0.051 · Built a 159-phrasing paraphrase corpus over the 11 scripted Topic A tasks and drove every phrasing through parseTurn on the mock driver: 62 phrasings reached the wrong action or amount before the fixe
+- 2026-10-20T20:22:02+08:00 · b13 · PASS · $0.033 · 
+- 2026-10-20T20:48:35+08:00 · b14 · PASS · $0.066 · Added cancel_pending, list_transactions, get_balance and forecast_spend — each on the same zod schema plus policy gate as the existing tools, with a payee-name guard that refuses a read that names ano
+- 2026-10-20T20:52:28+08:00 · b15 · FAIL · $0.036 · error: 
+  gate: /vite/dist/node/chunks/node.js:7653:26  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8545:51  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20184:26  ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:36165:15  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
