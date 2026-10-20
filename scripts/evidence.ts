@@ -210,7 +210,7 @@ by category and described one by one in \`docs/security-self-assessment.md\`.
 |---|---|---|---|---|
 ${CATEGORIES.map(categoryRow).join("\n")}
 
-${notFixedSection(arena)}
+${notFixedSection(board)}
 
 ## False refusals
 

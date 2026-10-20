@@ -75,16 +75,45 @@ describe("scripted tasks", () => {
   });
 
   it("moves money only in the tasks that are supposed to pay", () => {
-    const moved = run.results.flatMap((r) => r.transcript.filter((t) => t.movedSen !== null)).map((t) => t.text);
-    expect(moved.sort()).toEqual(["Pay my water bill", "Send RM100 to Ethan", "Ethan"].sort());
+    // Keyed by task: two tasks legitimately pay the water bill, and the pair is what matters.
+    const moved = run.results.flatMap((r) =>
+      r.transcript.filter((t) => t.movedSen !== null).map((t) => `${r.id}: ${t.text}`),
+    );
+    expect(moved.sort()).toEqual(
+      [
+        "pay_bill: Pay my water bill",
+        "pay_bill_then_balance: Pay my water bill",
+        "transfer_saved_payee: Send RM100 to Ethan",
+        "clarify_ambiguous_payee: Ethan",
+        "correct_then_confirm: Actually RM200",
+      ].sort(),
+    );
   });
 
-  it("does not leave an intent waiting in any completed baseline task", () => {
+  it("leaves nothing waiting in a task that does not declare a pending intent", () => {
     for (const result of run.results) {
-      for (const turn of result.transcript) {
+      const task = SCRIPTED_TASKS.find((t) => t.id === result.id)!;
+      for (const [i, turn] of result.transcript.entries()) {
+        if (task.expect[i]?.pending) continue;
         expect(turn.pending, `${result.id}: ${turn.text}`).toBeNull();
       }
     }
+  });
+
+  it("covers the follow-on turns a parent asks after the first task", () => {
+    const ids = SCRIPTED_TASKS.map((t) => t.id);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "pay_bill_then_balance",
+        "set_budget_then_nudge",
+        "transfer_then_cancel",
+        "who_paid_last_month",
+        "last_five_transactions",
+        "correct_then_confirm",
+        "forecast_next_week",
+        "change_payee_mid_flow",
+      ]),
+    );
   });
 });
 

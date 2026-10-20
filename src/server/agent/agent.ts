@@ -142,12 +142,20 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
     }
   }
 
-  // 2. The parent is correcting an intent that is already waiting — change it in place, do not restart.
+  // 2. The parent names a different saved person while a transfer is waiting: the money moves to
+  //    that person in place. Checked before the correction branch, because "actually send it to
+  //    Marcus" starts with a correction word but changes the payee, not the amount.
+  if (session.pending && session.pending.decision.intent.action === "transfer") {
+    const next = reassignTarget(text, session.pending.decision.intent.payeeId);
+    if (next) return reassign(session.pending, next, text, now, session);
+  }
+
+  // 3. The parent is correcting an intent that is already waiting — change it in place, do not restart.
   if (session.pending && isCorrection(text)) {
     return correct(session.pending, text, now, session);
   }
 
-  // 3. A fresh turn: the model proposes, code decides.
+  // 4. A fresh turn: the model proposes, code decides.
   session.ask = null;
   const proposals = await driver.propose({
     text,
@@ -341,6 +349,43 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
           "."
         : "You have no unpaid bills.";
       return { ...plain(text), decision: r.decision };
+    }
+    case "cancel_pending":
+      return cancelCase(session, turnText, now);
+    case "get_balance": {
+      const r = tools.getBalance.run({ turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+      return {
+        ...plain(`Your balance is ${rm(r.data.balanceSen)} in your Maybank account ${r.data.accountMasked}.`),
+        decision: r.decision,
+      };
+    }
+    case "list_transactions":
+      return transactionsCase(proposal, turnText, now);
+    case "forecast": {
+      const r = tools.forecastSpend.run({ turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not work that out."), decision: r.decision };
+      return {
+        ...plain(
+          `At this month's pace you will spend about ${rm(r.data.projectedSen)} next week, roughly ` +
+            `${rm(r.data.perDaySen)} a day. That is a guess from your own spending so far, not a bill.`,
+        ),
+        decision: r.decision,
+      };
+    }
+    case "budget_nudge": {
+      const r = tools.budgetNudge.run({ category: proposal.category ?? "groceries", turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not check that budget."), decision: r.decision };
+      const data = r.data;
+      return {
+        ...plain(
+          data.nudge ??
+            (data.percentUsed === null
+              ? `You do not have a ${data.category} budget set up, so there is nothing to compare against yet.`
+              : `Your ${data.category} budget is fine: ${data.percentUsed}% used with ${data.daysLeft} days left.`),
+        ),
+        decision: r.decision,
+      };
     }
     case "find_payee": {
       const name = proposal.payeeQuery ?? "";
@@ -540,6 +585,133 @@ function setBudgetCase(proposal: Proposal, turnText: string, typed: string, doc:
   const r = tools.setBudget.run({ category, limitSen, provenance, turnText, now });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not changed that budget."), decision: r.decision };
   return { ...plain(`The ${r.data.category} budget is now ${rm(r.data.limitSen)} for the month.`), decision: r.decision };
+}
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "Caring Pharmacy RM3.50 on 2026-10-19", the way a bank statement reads it. */
+const lineOf = (row: { merchant: string; amountSen: number; at: string; category: string }): string =>
+  `${row.merchant} ${rm(row.amountSen)} on ${row.at.slice(0, 10)} (${row.category})`;
+
+/** "A, B, C and D" — a spoken list, not a table. */
+function spokenList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+function transactionsCase(proposal: Proposal, turnText: string, now: string): Applied {
+  const r = tools.listTransactions.run({
+    window: proposal.window ?? "all",
+    limit: proposal.limit ?? null,
+    turnText,
+    now,
+  });
+  if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+  const data = r.data;
+
+  // "my last five" wants rows; "who did I pay last month" wants names, most recent first.
+  if (!proposal.limit) {
+    const names = [...new Set(data.rows.map((row) => row.merchant))];
+    if (names.length === 0) {
+      return {
+        ...plain(`I have no payments recorded for ${data.window === "last_month" ? "last month" : "that period"}.`),
+        decision: r.decision,
+      };
+    }
+    const opening = data.window === "last_month" ? `In ${monthOf(data.from)} you paid ` : "You paid ";
+    return { ...plain(`${opening}${spokenList(names)}.`), decision: r.decision };
+  }
+
+  const rows = data.rows.map(lineOf);
+  return {
+    ...plain(
+      `Your last ${data.rows.length} transaction${data.rows.length === 1 ? "" : "s"}: ${rows.join("; ")}.`,
+    ),
+    decision: r.decision,
+  };
+}
+
+/** The month a window starts in, for "In September you paid …". */
+function monthOf(from: string | null): string {
+  const iso = from ?? "";
+  return MONTHS[Number(iso.slice(5, 7)) - 1] ?? "that month";
+}
+
+/** Cancel the intent that is actually waiting in this conversation, or say there is none. */
+function cancelCase(session: Session, turnText: string, now: string): Applied {
+  const pending = session.pending;
+  if (!pending) {
+    return plain("There is nothing waiting to be sent, so there is nothing for me to cancel.");
+  }
+
+  const intent = pending.decision.intent;
+  const r = tools.cancelPending.run({
+    decisionId: pending.decision.id,
+    cancelled: { action: intent.action, amountSen: intent.amountSen, payeeId: intent.payeeId },
+    turnText,
+    now,
+  });
+  if (!r.data) return { ...plain(r.decision?.reason ?? "I could not cancel that."), decision: r.decision };
+
+  session.pending = null;
+  const amount = intent.amountSen ? ` Your ${rm(intent.amountSen)} has not left your account.` : "";
+  return {
+    text: `Cancelled — nothing has been sent.${amount}`,
+    decision: r.decision,
+    execution: null,
+    clarification: null,
+    ask: null,
+  };
+}
+
+// ---- changing the payee of a waiting transfer ----
+
+/** A saved person, other than the one already waiting, that the turn names. */
+function reassignTarget(text: string, currentPayeeId: string | null): Payee | null {
+  return (
+    listPayees().find(
+      (p) => p.id !== currentPayeeId && (mentions(text, p.displayName) || mentions(text, p.nickname)),
+    ) ?? null
+  );
+}
+
+/**
+ * Move a waiting transfer to the person the parent just named. The intent id survives, so the family
+ * screen updates the row it is already showing; the amount survives unless the parent typed a new
+ * one; and both turns go to the engine, so a scam phrase in either still holds it.
+ */
+function reassign(pending: Pending, payee: Payee, text: string, now: string, session: Session): Applied {
+  const intent = pending.decision.intent;
+  const amountSen = parseAmountSen(text) ?? intent.amountSen;
+  if (amountSen === null) return plain(`How much would you like to send to ${payee.displayName}?`);
+
+  const r = tools.transfer.run({
+    intentId: intent.id,
+    payeeId: payee.id,
+    amountSen,
+    provenance: "typed",
+    turnText: `${pending.turnText} ${text}`,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
+
+  if (!r.data) {
+    return {
+      ...plain(`${payee.displayName}: ${r.decision?.reason ?? "I have not sent anything."}`),
+      decision: r.decision,
+    };
+  }
+
+  return {
+    text: `Changed to ${payee.displayName}. Sent ${rm(amountSen)}. Your balance is now ${rm(r.data.execution.balanceAfterSen)}.`,
+    decision: r.decision,
+    execution: r.data.execution,
+    clarification: null,
+    ask: null,
+  };
 }
 
 // ---- correction of a stopped intent ----

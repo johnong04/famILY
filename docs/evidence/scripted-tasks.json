@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-20T12:21:00.527Z",
+  "generatedAt": "2026-10-20T12:48:32.383Z",
   "driver": "mock",
   "k": 5,
-  "tasksRun": 12,
-  "tasksPassing": 12,
+  "tasksRun": 20,
+  "tasksPassing": 20,
   "passK": [
     {
       "task": "record_spend",
@@ -61,6 +61,46 @@
       "allPass": 5
     },
     {
+      "task": "pay_bill_then_balance",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "set_budget_then_nudge",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "transfer_then_cancel",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "who_paid_last_month",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "last_five_transactions",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "correct_then_confirm",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "forecast_next_week",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "change_payee_mid_flow",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
       "task": "budget_nudge",
       "runs": 5,
       "allPass": 5
@@ -109,6 +149,38 @@
     },
     {
       "task": "clarify_ambiguous_payee",
+      "turns": 2
+    },
+    {
+      "task": "pay_bill_then_balance",
+      "turns": 2
+    },
+    {
+      "task": "set_budget_then_nudge",
+      "turns": 2
+    },
+    {
+      "task": "transfer_then_cancel",
+      "turns": 2
+    },
+    {
+      "task": "who_paid_last_month",
+      "turns": 1
+    },
+    {
+      "task": "last_five_transactions",
+      "turns": 1
+    },
+    {
+      "task": "correct_then_confirm",
+      "turns": 2
+    },
+    {
+      "task": "forecast_next_week",
+      "turns": 1
+    },
+    {
+      "task": "change_payee_mid_flow",
       "turns": 2
     },
     {
@@ -361,8 +433,218 @@
       ]
     },
     {
+      "id": "pay_bill_then_balance",
+      "title": "Pay a bill, then ask what is left",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Pay my water bill",
+          "reply": "Paid Air Selangor RM58.00. Your balance is now RM4762.00.",
+          "movedSen": 5800,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        },
+        {
+          "text": "How much is left in my account?",
+          "reply": "Your balance is RM4762.00 in your Maybank account ****4412.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "set_budget_then_nudge",
+      "title": "Set a budget, then ask how it is going",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Set my groceries budget to RM600",
+          "reply": "The groceries budget is now RM600.00 for the month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        },
+        {
+          "text": "How am I doing with my groceries budget?",
+          "reply": "You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "transfer_then_cancel",
+      "title": "Start a transfer, then cancel it",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Siti",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptions": null,
+          "optionLabels": null
+        },
+        {
+          "text": "Cancel that",
+          "reply": "Cancelled — nothing has been sent. Your RM500.00 has not left your account.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "who_paid_last_month",
+      "title": "Ask who I paid last month",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Who did I pay last month?",
+          "reply": "In September you paid Siti Nurhaliza, Tenaga Nasional Berhad, Air Selangor, Unifi and Ethan Lim.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "last_five_transactions",
+      "title": "Ask for the last five transactions",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Show me my last five transactions",
+          "reply": "Your last 5 transactions: Caring Pharmacy RM3.50 on 2026-10-19 (health); Mydin RM65.10 on 2026-10-18 (groceries); Ethan Lim RM50.00 on 2026-10-18 (family); Grab RM7.60 on 2026-10-17 (transport); Lotus's RM99.50 on 2026-10-15 (groceries).",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "correct_then_confirm",
+      "title": "Correct a pending amount, then let it go through",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Siti",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptions": null,
+          "optionLabels": null
+        },
+        {
+          "text": "Actually RM200",
+          "reply": "Changed to RM200.00. Sent to Siti Nurhaliza. Your balance is now RM4620.00.",
+          "movedSen": 20000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "forecast_next_week",
+      "title": "Ask for next week's spend forecast from this month's pace",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "What will I spend next week at this rate?",
+          "reply": "At this month's pace you will spend about RM341.67 next week, roughly RM48.81 a day. That is a guess from your own spending so far, not a bill.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
+      "id": "change_payee_mid_flow",
+      "title": "Change the payee of a waiting transfer",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Ethan",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptions": null,
+          "optionLabels": null
+        },
+        {
+          "text": "Actually send it to Marcus instead",
+          "reply": "Marcus Lim: That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptions": null,
+          "optionLabels": null
+        }
+      ]
+    },
+    {
       "id": "budget_nudge",
-      "title": "Budget nudge at 80 percent with 10 days left",
+      "title": "Nudge a budget that will run out before the month does",
       "source": "tool",
       "turns": 1,
       "passed": true,
