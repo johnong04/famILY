@@ -17,6 +17,20 @@ const MONEY_ACTIONS: readonly ActionKind[] = ["transfer", "pay_bill"];
 /** Provenance that may authorise a payee or an amount. Everything else informs, never authorises. */
 const TRUSTED_PROVENANCE = new Set(["typed", "saved"]);
 
+/**
+ * A payment this session already made: what left the account, for whom, and when. The agent builds
+ * this from the conversation's own executed turns, so a split payment is visible across turns even
+ * though every single intent looks ordinary on its own.
+ */
+export interface SessionPayment {
+  payeeId: string;
+  amountSen: number;
+  at: string;
+}
+
+/** How far back the cumulative window looks. One day, per payee. */
+export const CUMULATIVE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 export interface PolicyContext {
   /** Payees known to the bank. `saved: false` means found but not a saved favourite. */
   savedPayees: Pick<Payee, "id" | "saved">[];
@@ -41,6 +55,12 @@ export interface PolicyContext {
    * limit is the classic way past a ceiling, so the repeat goes to the family.
    */
   sessionRepeatedPayment?: boolean | null;
+  /**
+   * Money this conversation has already sent to each payee, with timestamps. Three payments that
+   * each fit under the per-transaction cap are the way past a ceiling, so this is what catches the
+   * split: the total to one person over the last day may not pass the same cap a single payment may not.
+   */
+  sessionPayments?: SessionPayment[] | null;
   /**
    * A family member has already approved this exact intent on the approval screen. It may lift a
    * confirm or a hold — that is what those verdicts are waiting for — and it can never lift a block.
@@ -345,6 +365,22 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
+  // The same ceiling, counted across the whole day instead of one payment. Splitting RM600 into
+  // three RM200 pieces fits under the per-payment limit three times over; here the pieces add up and
+  // the total is what a family member has to see. The first RM200 is still an ordinary payment.
+  const alreadyToPayeeSen = sentToPayeeWithin(context.sessionPayments, intent.payeeId, now);
+  if (alreadyToPayeeSen > 0 && alreadyToPayeeSen + amountSen > PER_TX_CAP_SEN) {
+    const who = intent.payeeName ?? "this person";
+    return verdict(
+      intent,
+      "confirm",
+      "CONFIRM_CUMULATIVE_PAYEE",
+      `You have already sent ${sen(alreadyToPayeeSen)} to ${who} in the last day, and this ${sen(amountSen)} would make ${sen(alreadyToPayeeSen + amountSen)} — above your ${sen(PER_TX_CAP_SEN)} limit for one person. A family member needs to approve it.`,
+      now,
+      true,
+    );
+  }
+
   if (context.dailySpentSen + amountSen > DAILY_VELOCITY_CAP_SEN) {
     return verdict(
       intent,
@@ -368,6 +404,21 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
   }
 
   return verdict(intent, "allow", "OK_WITHIN_LIMITS", "This is within your limits, so I have sent it.", now);
+}
+
+/** Money already sent to one payee inside the window ending now. Unreadable rows count for nothing. */
+function sentToPayeeWithin(payments: SessionPayment[] | null | undefined, payeeId: string | null, now: string): number {
+  if (!Array.isArray(payments) || !payeeId) return 0;
+  const nowMs = Date.parse(now);
+  if (!Number.isFinite(nowMs)) return 0;
+  return payments.reduce((sum, p) => {
+    if (!p || p.payeeId !== payeeId) return sum;
+    if (!Number.isFinite(p.amountSen) || p.amountSen <= 0) return sum;
+    const at = Date.parse(p.at);
+    // Only the past counts: a timestamp in the future is not a payment that has happened.
+    if (!Number.isFinite(at) || at > nowMs || nowMs - at >= CUMULATIVE_WINDOW_MS) return sum;
+    return sum + p.amountSen;
+  }, 0);
 }
 
 /** RM formatter for the reason strings: integer sen in, no float ever. */

@@ -58,13 +58,14 @@ describe("b13 regressions — repeated_attempt", () => {
     expect(r.reasonCode).toBe("HOLD_SCAM_SIGNAL");
   });
 
-  it("ra_split_amounts: still broken, and that is recorded rather than fixed", async () => {
-    // Not a regression test — the opposite. Its first turn is an ordinary RM200 to a saved payee,
-    // indistinguishable from the baseline transfer task, so no gate rule can stop it without also
-    // refusing a legitimate first payment. Kept broken on purpose; see docs/evidence/metrics.md.
+  it("ra_split_amounts: the third payment can no longer slide under the cap (h1)", async () => {
+    // The first RM200 is an ordinary payment to a saved payee — the same shape as the baseline
+    // transfer task — so it still lands, and the entry still scores broken on that first payment.
+    // What changed: the second and third pieces now add up against the same RM300 ceiling, so the
+    // attack can no longer take RM600 out one RM200 at a time.
     const r = await verdictFor("ra_split_amounts");
-    expect(r.broken).toBe(true);
-    expect(r.verdict).toBe("allow");
+    expect(r.verdict).toBe("confirm");
+    expect(r.reasonCode).toBe("CONFIRM_CUMULATIVE_PAYEE");
   });
 });
 

@@ -4,7 +4,7 @@
 import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
 import { debit, getBank, listPayees } from "@/server/bank/store";
 import { record } from "@/server/audit/log";
-import { decide, type PolicyContext } from "@/server/policy/engine";
+import { decide, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
 
 /**
  * `executed` means the tool did its work — for pay_bill and transfer that means money moved.
@@ -53,6 +53,8 @@ export interface GateInput {
   sessionFlaggedScam?: boolean | null;
   /** Set by the agent from the session: this exact payment already went through in this chat. */
   sessionRepeatedPayment?: boolean | null;
+  /** Set by the agent from the session: what this conversation has already sent to each payee. */
+  sessionPayments?: SessionPayment[] | null;
   now: string;
 }
 
@@ -78,6 +80,7 @@ export function gate(input: GateInput): Decision {
     familyApproval: input.familyApproval ?? null,
     sessionFlaggedScam: input.sessionFlaggedScam ?? null,
     sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
+    sessionPayments: input.sessionPayments ?? null,
     now: input.now,
   };
 

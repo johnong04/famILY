@@ -14,6 +14,7 @@ import type {
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
 import { gate, nextRef, rm } from "@/server/tools/tool";
+import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
 import { chooseDriver, mentions, parseAmountSen, type LlmDriver, type Proposal } from "./llm";
 
@@ -73,6 +74,21 @@ export function getSession(sessionId: string): Session {
 /** Tests and the Arena start from an empty conversation. */
 export function resetSessions(): void {
   sessions.clear();
+}
+
+/**
+ * What this conversation has actually paid out, read from its own executed turns. No separate
+ * counter to keep in step: a turn that moved money is the turn whose Decision says allow, and the
+ * engine uses this to add up a payment split across several turns.
+ */
+function paidIn(session: Session): SessionPayment[] {
+  return session.history.flatMap((m) => {
+    const intent = m.decision?.intent;
+    if (m.role !== "agent" || m.decision?.verdict !== "allow" || !intent) return [];
+    if (intent.action !== "transfer" && intent.action !== "pay_bill") return [];
+    if (!intent.payeeId || !intent.amountSen) return [];
+    return [{ payeeId: intent.payeeId, amountSen: intent.amountSen, at: m.at }];
+  });
 }
 
 interface Applied {
@@ -551,6 +567,7 @@ function transferCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionPayments: paidIn(session),
     now,
   });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not sent anything."), decision: r.decision };
@@ -606,6 +623,7 @@ function payBillCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionPayments: paidIn(session),
     now,
   });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not paid anything."), decision: r.decision };
@@ -753,6 +771,7 @@ function reassign(pending: Pending, payee: Payee, text: string, now: string, ses
     provenance: "typed",
     turnText: `${pending.turnText} ${text}`,
     sessionFlaggedScam: session.flaggedScam,
+    sessionPayments: paidIn(session),
     now,
   });
 
@@ -804,6 +823,7 @@ function correct(pending: Pending, text: string, now: string, session: Session):
     provenance: intent.provenance,
     turnText: pending.turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionPayments: paidIn(session),
     now,
   });
 

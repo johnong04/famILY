@@ -22,3 +22,4 @@
 - 2026-10-20T20:52:28+08:00 · b15 · FAIL · $0.036 · error: 
   gate: /vite/dist/node/chunks/node.js:7653:26  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8545:51  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20184:26  ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:36165:15  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 - 2026-10-20T20:57:00+08:00 · b15 · PASS · $0.035 · 
+- 2026-10-20T21:02:11+08:00 · b16 · PASS · $0.018 · The Arena's three routes are real: scoreboard() serves the persisted 42-attack evidence file from memory without re-running anything, attack(text) scores one judge input through parseTurn and the ship
