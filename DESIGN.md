@@ -70,3 +70,13 @@ Contrast ≥4.5:1 body, ≥3:1 large; saffron on `--bg` is 11:1, ink on saffron 
 
 ## Build notes
 Tailwind 4 theme maps to the variables above in `src/styles/tokens.css`. Components stay flat: `Rail`, `IntentCard`, `ReasonCard`, `Money`, `Chip`, `ScoreTile`, `FeedRow`. No component library, no new dependencies. Check in a browser at 1440 and 390 before calling a screen done.
+
+## Chosen direction: B "Forensic" (John, 2026-10-20) — reference is `.impeccable/comps/comp-b.html`
+Why B: it shows the security and agentic layer (verdict rail with evidence under each step, history with verdicts, hash-chained engine log, blocked attempts), not just a chatbot or a dashboard. Build to the comp's layout: 76px icon nav · 392px parent chat · fluid checker/Arena main.
+**Caveat from John: B is dense, so the main user's focus must be elevated by design, not by extra space.** Rules:
+- **One focal object per view; everything else recedes.** Chat view: the intent card. Family view: the held-payment card. Arena: the attack input and the Blocked/Broken numbers. The focal object alone gets `--hair2` border, `--s1` fill on `--bg`, the only saffron fill on screen (Approve), and the display-size number.
+- **Recede by contrast, not size:** secondary panels (history, engine log, feed) use no border or `--hair` only, `--text2`/`--text3` copy at 12.5–14px, and a one-step darker surface. Decimals and meta stay dim. Nothing secondary may use saffron except a held row's chip.
+- **Hierarchy by weight and tone:** the focal sentence 20–22px/600, panel titles 15px/600 in `--text2`, table headers 12.5px `--text3`. No second filled button on a screen; Deny is `--s3`, Call is ghost.
+- **Motion points at the focus:** a new held card enters with the 8px rise and the Family node pulses (once every 2.4s, off under reduced motion). Nothing else animates.
+- **Arena inherits the forensic shell:** attack input as focal card; scoreboard numbers beside it; results feed as the engine-log style rows (time, attack, verdict chip, reason code mono, rail position).
+- The parent chat keeps its own register (19–22px, large touch targets) inside the dense shell.
