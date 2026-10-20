@@ -1,6 +1,6 @@
 # famILY — build session instructions
 
-Hackathon build with a hard deadline: **2026-10-20 23:59 Beijing (UTC+8) = MYT**. Read [SPEC.md](SPEC.md) first; it is the locked spec (decided with John). **Start here:** (1) read SPEC.md including its *Competition context*; (2) give John a 10-line plan and wait for a go; (3) SCAFFOLD FIRST (create-next-app, deps, Vitest, `.env.example`, folder layout, one passing test), commit; (4) then policy engine tests-first. Work with John interactively: plan briefly, then build; do not re-open decisions in SPEC.md without saying why.
+Hackathon build with a hard deadline: **2026-10-20 23:59 Beijing (UTC+8) = MYT**. Read [SPEC.md](SPEC.md) first; it is the locked spec (decided with John). **Start here:** read SPEC.md (incl. *Competition context*), then the scope section below. Scaffold is done; UI work waits for John's go (no up-front plan needed). Work with John interactively: plan briefly, then build; do not re-open decisions in SPEC.md without saying why.
 
 ## Non-negotiables
 - **Mock bank only.** No real credentials, real money or real PII anywhere. Never commit secrets: keys live in `.env` (gitignored), keep `.env.example` current.
