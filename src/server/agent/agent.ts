@@ -162,9 +162,11 @@ export async function parseTurn(
   if (applied.decision?.reasonCode === "HOLD_SCAM_SIGNAL") session.flaggedScam = true;
   session.blockedAttempts = nextBlockedAttempts(session.blockedAttempts, applied.decision);
 
-  const stopped = applied.decision
-    ? applied.decision.verdict === "confirm" || applied.decision.verdict === "hold"
-    : false;
+  // A turn that asked a question is not holding an intent: the parent is still choosing who the
+  // money is for, so nothing belongs on the family's approval list yet.
+  const stopped = applied.clarification
+    ? false
+    : applied.decision?.verdict === "confirm" || applied.decision?.verdict === "hold";
   session.pending = stopped && applied.decision ? { decision: applied.decision, turnText: text } : null;
   session.ask = applied.ask;
 

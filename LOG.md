@@ -31,3 +31,5 @@
   gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 - 2026-10-20T22:02:27+08:00 · h5 · FAIL · $0.010 · error: 
   gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-10-20T22:04:33+08:00 · h6 · FAIL · $0.019 · error: 
+  gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
