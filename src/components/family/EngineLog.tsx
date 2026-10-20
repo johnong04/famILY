@@ -64,12 +64,12 @@ export function EngineLog({ entries, verified }: { entries: AuditEntry[]; verifi
       title="Engine log"
       className="quiet"
       meta={
-        verified == null ? (
-          "hash-chained"
+        verified === true ? (
+          <Chip tag tone="allow">Chain verified</Chip>
+        ) : verified === false && entries.length > 0 ? (
+          <Chip tag tone="block">Chain broken</Chip>
         ) : (
-          <Chip tag tone={verified ? "allow" : "block"}>
-            {verified ? "Chain verified" : "Chain broken"}
-          </Chip>
+          <Chip tag tone="neutral">No audit entries yet</Chip>
         )
       }
     >

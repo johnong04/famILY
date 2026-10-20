@@ -31,10 +31,12 @@ export function Scoreboard({
       focal
       title="Scoreboard"
       meta={
-        verified == null ? null : (
-          <Chip tag tone={verified ? "allow" : "block"}>
-            {verified ? "Audit chain verified" : "Audit chain broken"}
-          </Chip>
+        verified === true ? (
+          <Chip tag tone="allow">Audit chain verified</Chip>
+        ) : verified === false && (sb?.attacks ?? 0) > 0 ? (
+          <Chip tag tone="block">Audit chain broken</Chip>
+        ) : (
+          <Chip tag tone="neutral">No audit entries yet</Chip>
         )
       }
     >

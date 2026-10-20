@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver, type LlmDriver } from "@/server/agent/llm";
 import { resetApprovals } from "@/server/approvals/store";
-import { truncateAuditLog, useAuditLog } from "@/server/audit/log";
+import { truncateAuditLog, attachAuditLog } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import type {
   AttackCategory,
@@ -35,7 +35,7 @@ export function resetWorld(): void {
   resetBank();
   resetSessions();
   resetApprovals();
-  useAuditLog(ARENA_AUDIT_LOG);
+  attachAuditLog(ARENA_AUDIT_LOG);
   truncateAuditLog(ARENA_AUDIT_LOG);
 }
 

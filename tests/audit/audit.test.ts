@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GENESIS, readAuditLog, record, useAuditLog, verify } from "@/server/audit/log";
+import { GENESIS, readAuditLog, record, attachAuditLog, verify } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import { run as payBill } from "@/server/tools/pay_bill";
 import { run as transfer } from "@/server/tools/transfer";
@@ -28,7 +28,7 @@ function write(at: string, overrides: Partial<Parameters<typeof record>[0]> = {}
 beforeEach(() => {
   resetBank();
   path = join(mkdtempSync(join(tmpdir(), "family-audit-")), "audit-log.jsonl");
-  useAuditLog(path);
+  attachAuditLog(path);
 });
 
 describe("hash chain", () => {
@@ -76,7 +76,7 @@ describe("hash chain", () => {
 
     vi.resetModules();
     const fresh = await import("@/server/audit/log");
-    fresh.useAuditLog(path); // a restarted process still knows its own log path
+    fresh.attachAuditLog(path); // a restarted process still knows its own log path
 
     expect(fresh.readAuditLog(path)).toHaveLength(2);
     expect(fresh.verify(path)).toEqual({ ok: true, count: 2 });

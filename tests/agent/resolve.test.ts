@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useAuditLog } from "@/server/audit/log";
+import { attachAuditLog } from "@/server/audit/log";
 import { balance, resetBank } from "@/server/bank/store";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import type { LlmDriver, Proposal } from "@/server/agent/llm";
@@ -29,7 +29,7 @@ function turn(text: string, proposal: Proposal) {
 beforeEach(() => {
   resetBank();
   resetSessions();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-resolve-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-resolve-")), "audit-log.jsonl"));
 });
 
 describe("payee resolution before the model's answer is trusted", () => {

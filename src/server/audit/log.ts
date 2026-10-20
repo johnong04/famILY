@@ -18,7 +18,7 @@ export function auditLogPath(): string {
 }
 
 /** Point the log at another file (tests use a temp path). */
-export function useAuditLog(path: string): void {
+export function attachAuditLog(path: string): void {
   file = path;
 }
 

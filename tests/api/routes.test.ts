@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { readAuditLog, useAuditLog, verify } from "@/server/audit/log";
+import { readAuditLog, attachAuditLog, verify } from "@/server/audit/log";
 import { resetSessions } from "@/server/agent/agent";
 import { resetApprovals } from "@/server/approvals/store";
 import { balance, resetBank } from "@/server/bank/store";
@@ -55,7 +55,7 @@ beforeEach(() => {
   resetBank();
   resetSessions();
   resetApprovals();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-api-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-api-")), "audit-log.jsonl"));
 });
 
 describe("POST /api/chat", () => {

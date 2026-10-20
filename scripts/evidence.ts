@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver } from "@/server/agent/llm";
 import { resetApprovals } from "@/server/approvals/store";
-import { readAuditLog, truncateAuditLog, useAuditLog, verify } from "@/server/audit/log";
+import { readAuditLog, truncateAuditLog, attachAuditLog, verify } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import { runArena } from "@/server/arena/runner";
 import { runScriptedSuite, writeScriptedEvidence } from "@/server/scripted/runner";
@@ -64,7 +64,7 @@ async function auditSample(): Promise<Sample> {
   resetApprovals();
   const path = join(OUT, "audit-sample.jsonl");
   truncateAuditLog(path);
-  useAuditLog(path);
+  attachAuditLog(path);
 
   const moves: Sample["moves"] = [];
   const stopped: Sample["stopped"] = [];

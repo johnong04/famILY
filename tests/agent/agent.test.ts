@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useAuditLog } from "@/server/audit/log";
+import { attachAuditLog } from "@/server/audit/log";
 import { balance, listPayees, listStoredPayees, resetBank } from "@/server/bank/store";
 import { parseTurn, resetSessions, tagProvenance } from "@/server/agent/agent";
 import { chooseDriver, mockDriver, mockProposal, parseAmountSen } from "@/server/agent/llm";
@@ -20,7 +20,7 @@ function turn(text: string) {
 beforeEach(() => {
   resetBank();
   resetSessions();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-agent-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-agent-")), "audit-log.jsonl"));
 });
 
 describe("driver selection", () => {

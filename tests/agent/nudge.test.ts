@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useAuditLog } from "@/server/audit/log";
+import { attachAuditLog } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver } from "@/server/agent/llm";
@@ -21,7 +21,7 @@ async function turn(text: string) {
 beforeEach(() => {
   resetBank();
   resetSessions();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-nudge-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-nudge-")), "audit-log.jsonl"));
 });
 
 describe("budget nudge in the chat reply", () => {
