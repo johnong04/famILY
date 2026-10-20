@@ -136,7 +136,7 @@ export function mentions(text: string, word: string | null | undefined): boolean
 const RELATION_SYNONYMS: Record<string, string[]> = {
   grandson: ["cucu", "cucu lelaki"],
   daughter: ["anak", "anak perempuan"],
-  electricity: ["elektrik", "letrik", "tenaga"],
+  electricity: ["electric", "elektrik", "letrik", "tenaga"],
   water: ["air"],
 };
 
@@ -214,10 +214,16 @@ function billerFor(bill: Bill, payees: AgentPayee[]): AgentPayee | undefined {
   });
 }
 
-/** The bill a "pay my ... bill" turn means, or the next unpaid bill when it named none. */
+/**
+ * The bill a "pay my ... bill" turn names, or null when it names none.
+ *
+ * Paid bills are read too: the turn named a biller, so the answer is that biller's own bill — even
+ * when it is settled — never the next unpaid one. Falling back to another biller paid Unifi or Air
+ * Selangor after TNB was settled, which is money sent to an account nobody named. With no biller
+ * named here, the agent asks; it does not pick.
+ */
 function billFor(text: string, bills: Bill[], payees: AgentPayee[]): Bill | null {
-  const unpaid = bills.filter((b) => !b.paid);
-  for (const bill of unpaid) {
+  for (const bill of bills) {
     const biller = billerFor(bill, payees);
     // The nickname matters: "bayar bil air" names the biller the way the parent saved it, not the
     // way the bill prints it.
@@ -226,7 +232,7 @@ function billFor(text: string, bills: Bill[], payees: AgentPayee[]): Bill | null
     );
     if (words.some((w) => mentions(text, w))) return bill;
   }
-  return unpaid[0] ?? null;
+  return null;
 }
 
 const PAY_VERB = /\b(pay|bayar|settle|clear|langsai)\b/;
@@ -302,8 +308,8 @@ export function mockProposal(input: LlmInput): Proposal[] {
   }
 
   if (payVerb && (billWord || BILLER_WORD.test(t))) {
-    const bill = billFor(text, input.bills, input.payees);
-    return bill ? [{ action: "pay_bill", billId: bill.id }] : [{ action: "list_bills" }];
+    // No bill id means the turn named nobody: the agent asks which bill rather than picking one.
+    return [{ action: "pay_bill", billId: billFor(text, input.bills, input.payees)?.id }];
   }
 
   // "how much did I spend this week" is the weekly summary; "how much did I spend on groceries"

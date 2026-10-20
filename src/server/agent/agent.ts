@@ -427,9 +427,10 @@ function billFor(proposal: Proposal, typed: string): Bill | null {
     if (exact) return exact;
   }
   const saved = listStoredPayees();
+  // Paid bills are included on purpose: a named biller that is already settled must resolve to its
+  // own bill and be reported as paid, never skipped in favour of another biller's unpaid one.
   return (
     bills.find((b) => {
-      if (b.paid) return false;
       // "Air" is the saved nickname of the "Air Selangor" biller: containment, not equality.
       const biller = b.biller.toLowerCase();
       const payee = saved.find((p) => {
@@ -723,7 +724,20 @@ function payBillCase(
   session: Session,
 ): Applied {
   const bill = billFor(proposal, typed);
-  if (!bill) return plain("I could not find an unpaid bill like that. Ask me for your bills and I will read them out.");
+  if (!bill) {
+    // Nobody was named, or the biller is not one of ours. Either way picking a bill would be a
+    // guess about which account the money leaves for, so the agent asks instead.
+    const unpaid = listBills().filter((b) => !b.paid);
+    const text = unpaid.length
+      ? `Which bill would you like to pay? You have ${unpaid
+          .map((b) => `${b.biller} ${rm(b.amountSen)} due ${b.dueAt.slice(0, 10)}`)
+          .join(", ")}.`
+      : "Which bill would you like to pay? All your bills are paid.";
+    return plain(text);
+  }
+  // The biller the parent named is settled. Saying so is the whole answer: substituting another
+  // biller would move money to an account the turn never mentioned.
+  if (bill.paid) return plain(`${bill.biller} bill is already paid, so nothing has been sent.`);
 
   const payee = listPayees().find((p) => p.nickname.toLowerCase() === bill.biller.toLowerCase()) ?? null;
 
