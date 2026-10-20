@@ -25,7 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav aria-label="Primary">
         <div className="mk" aria-hidden="true">f</div>
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined} aria-label={n.label} title={n.label}>
+          <Link key={n.href} href={n.href} className={n.href === "/chat" ? "nav-chat" : undefined} aria-current={pathname === n.href ? "page" : undefined} aria-label={n.label} title={n.label}>
             <Icon name={n.icon} />
             <span className="lbl">{n.label}</span>
           </Link>

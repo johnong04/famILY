@@ -25,6 +25,9 @@
 .app > nav a span.lbl { font-size: 12px; line-height: 1; }
 .app > nav a[aria-current="page"] { background: var(--s3); color: var(--text); }
 .app > nav a:hover { color: var(--text); }
+/* Chat is its own view only on narrow layouts; on desktop it is the always-visible left column. */
+.app > nav a.nav-chat { display: none; }
+.chat-page-h { display: none; }
 
 .chat {
   display: flex; flex-direction: column; padding: 24px; gap: 16px;
@@ -72,6 +75,7 @@
     border-right: 0; border-top: 1px solid var(--hair);
   }
   .app > nav .mk { display: none; }
+  .app > nav a.nav-chat { display: flex; }
   .app > nav a { width: auto; flex: 1; height: 56px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
   .app > nav a span.lbl { display: block; font-size: 16px; line-height: 1; }
   .chat { border-right: 0; flex: 1; padding: 16px; }
