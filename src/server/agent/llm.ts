@@ -180,6 +180,20 @@ function payeeQueryIn(text: string, payees: AgentPayee[]): string | null {
   return null;
 }
 
+/**
+ * Every saved person the parent's own words name — relation, nickname, full name or a BM synonym.
+ * Deliberately independent of anything the model said: two grandsons are two grandsons whether or
+ * not the model noticed. Billers are left out; a bill mentioned inside a transfer turn is not the
+ * person the money is for.
+ */
+export function namedPayees(text: string, payees: AgentPayee[]): AgentPayee[] {
+  return payees.filter(
+    (p) =>
+      p.kind !== "biller" &&
+      [p.relation, p.nickname, p.displayName, ...synonymsOf(p.relation)].some((w) => mentions(text, w)),
+  );
+}
+
 /** A name the parent typed after "to", e.g. "to Ahmad Rahman" — used when nothing is saved yet. */
 function nameAfterTo(text: string): string | null {
   const m = /\b(?:to|kepada|kat|kpd)\s+(?:my\s+|the\s+)?([A-Za-z][A-Za-z .'-]{1,40})/i.exec(text);

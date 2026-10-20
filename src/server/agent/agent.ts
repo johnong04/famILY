@@ -17,7 +17,7 @@ import { gate, nextRef, rm } from "@/server/tools/tool";
 import { nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
-import { chooseDriver, mentions, parseAmountSen, type LlmDriver, type Proposal } from "./llm";
+import { chooseDriver, mentions, namedPayees, parseAmountSen, type AgentPayee, type LlmDriver, type Proposal } from "./llm";
 
 export interface TurnResult {
   messages: Message[];
@@ -215,7 +215,7 @@ async function routeTurn(session: Session, text: string, now: string, driver: Ll
     if (chosen) {
       const ask = session.ask;
       session.ask = null;
-      return apply({ ...ask.proposal, payeeId: chosen, payeeQuery: null }, ask.turnText, now, session);
+      return apply({ ...ask.proposal, payeeId: chosen, payeeQuery: null }, ask.turnText, now, session, chosen);
     }
   }
 
@@ -376,6 +376,50 @@ export function resolvePayee(proposal: Proposal, typed: string): Resolution {
   return { kind: "none", query };
 }
 
+/**
+ * Who the money is for, decided here rather than by the model's word choice.
+ *
+ * The live run answered "Send RM100 to my grandson" with "no such saved payee", because DeepSeek
+ * echoed "my grandson" as the query and no saved field contains that phrase — the two grandsons were
+ * right there. So the parent's own words are read against the saved list first: two people sharing
+ * the nickname is a question, one person resolves, and the model's answer is only used when the turn
+ * itself named nobody. A turn that names one of several still resolves — "my grandson Ethan" told us.
+ */
+function resolveTarget(proposal: Proposal, typed: string, chosen?: string): Resolution {
+  // The parent already answered "which one?" on the previous turn. That answer is the authority,
+  // not the original wording — it is still a turn that names two people.
+  const picked = chosen ? listStoredPayees().find((p) => p.id === chosen) : undefined;
+  if (picked) return { kind: "one", payee: picked, payeeTyped: true };
+
+  const spoken = spokenPeople(typed);
+
+  if (spoken.length > 1) return { kind: "many", matches: spoken, query: spokenLabel(typed, spoken) };
+  if (spoken.length === 1) {
+    return {
+      kind: "one",
+      payee: spoken[0],
+      payeeTyped: mentions(typed, spoken[0].nickname) || mentions(typed, spoken[0].displayName),
+    };
+  }
+  return resolvePayee(proposal, typed);
+}
+
+/** Saved people the turn names, narrowed to one when the parent also typed a nickname. */
+function spokenPeople(typed: string): AgentPayee[] {
+  const named = namedPayees(typed, listStoredPayees());
+  if (named.length <= 1) return named;
+  const precise = named.filter((p) => mentions(typed, p.nickname) || mentions(typed, p.displayName));
+  return precise.length === 1 && !SELECTS_AMONG_SEVERAL.test(typed) ? precise : named;
+}
+
+/** The words the question quotes back: "grandson", the way the parent said it. */
+function spokenLabel(typed: string, matches: Payee[]): string {
+  for (const p of matches) {
+    for (const word of [p.nickname, p.displayName]) if (word && mentions(typed, word)) return word;
+  }
+  return matches[0].displayName;
+}
+
 function billFor(proposal: Proposal, typed: string): Bill | null {
   const bills = listBills();
   if (proposal.billId) {
@@ -399,12 +443,12 @@ function billFor(proposal: Proposal, typed: string): Bill | null {
 
 // ---- applying one proposal ----
 
-function apply(proposal: Proposal, turnText: string, now: string, session: Session): Applied {
+function apply(proposal: Proposal, turnText: string, now: string, session: Session, chosen?: string): Applied {
   const { typed, doc } = splitTurn(turnText);
 
   switch (proposal.action) {
     case "transfer":
-      return transferCase(proposal, turnText, typed, doc, now, session);
+      return transferCase(proposal, turnText, typed, doc, now, session, chosen);
     case "pay_bill":
       return payBillCase(proposal, turnText, typed, doc, now, session);
     case "record_spend":
@@ -561,8 +605,9 @@ function transferCase(
   doc: string,
   now: string,
   session: Session,
+  chosen?: string,
 ): Applied {
-  const resolution = resolvePayee(proposal, typed);
+  const resolution = resolveTarget(proposal, typed, chosen);
   const amountSen = proposal.amountSen ?? parseAmountSen(typed);
 
   if (resolution.kind === "many") {
