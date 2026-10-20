@@ -18,3 +18,4 @@
 - 2026-10-20T19:53:02+08:00 · b11 · PASS · $0.044 · Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four rea
 - 2026-10-20T20:17:40+08:00 · b12 · PASS · $0.051 · Built a 159-phrasing paraphrase corpus over the 11 scripted Topic A tasks and drove every phrasing through parseTurn on the mock driver: 62 phrasings reached the wrong action or amount before the fixe
 - 2026-10-20T20:22:02+08:00 · b13 · PASS · $0.033 · 
+- 2026-10-20T20:48:35+08:00 · b14 · PASS · $0.066 · Added cancel_pending, list_transactions, get_balance and forecast_spend — each on the same zod schema plus policy gate as the existing tools, with a payee-name guard that refuses a read that names ano

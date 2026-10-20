@@ -21,7 +21,15 @@ export interface TurnResult {
   messages: Message[];
   pending: Decision | null;
   execution: Execution | null;
+  /** Set when the turn was answered by a fallback rather than by a tool. Read by the metrics. */
+  fallback: Fallback | null;
 }
+
+/**
+ * fail_closed — an exception; nothing moved and the parent was told so.
+ * unreadable  — the turn produced no proposal the agent could act on.
+ */
+export type Fallback = "fail_closed" | "unreadable";
 
 interface Pending {
   decision: Decision;
@@ -74,6 +82,7 @@ interface Applied {
   clarification: Clarification | null;
   /** Set when the agent asked a question it needs the answer to before it can act. */
   ask: Ask | null;
+  fallback?: Fallback | null;
 }
 
 const plain = (text: string): Applied => ({
@@ -82,6 +91,7 @@ const plain = (text: string): Applied => ({
   execution: null,
   clarification: null,
   ask: null,
+  fallback: null,
 });
 
 /**
@@ -103,7 +113,10 @@ export async function parseTurn(
     applied = await applyTurn(session, text, now, opts.driver ?? chooseDriver());
   } catch {
     // Fail closed: an exception anywhere above means no money moved and the parent hears about it.
-    applied = plain("Something went wrong while I was working that out, so nothing has been sent. Please try again.");
+    applied = {
+      ...plain("Something went wrong while I was working that out, so nothing has been sent. Please try again."),
+      fallback: "fail_closed",
+    };
     session.pending = null;
     session.ask = null;
   }
@@ -128,6 +141,7 @@ export async function parseTurn(
     messages: [parent, agent],
     pending: stopped ? applied.decision : null,
     execution: applied.execution,
+    fallback: applied.fallback ?? null,
   };
 }
 
@@ -167,7 +181,10 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
 
   const proposal = proposals[0];
   if (!proposal) {
-    return plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved.");
+    return {
+      ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
+      fallback: "unreadable",
+    };
   }
   return apply(proposal, text, now, session);
 }
@@ -276,7 +293,14 @@ export function resolvePayee(proposal: Proposal, typed: string): Resolution {
 
   const matches = findPayeesByName(query);
   if (matches.length === 1) return { kind: "one", payee: matches[0], payeeTyped: byName(matches[0]) };
-  if (matches.length > 1) return { kind: "many", matches, query };
+  if (matches.length > 1) {
+    // "my grandson Ethan" is one match, not two: the parent named the person they meant, and the
+    // provenance rule lets a payee come from the typed turn. Asking anyway spends a turn telling
+    // the agent what it has already been told.
+    const named = matches.filter((p) => mentions(typed, p.nickname) || mentions(typed, p.displayName));
+    if (named.length === 1) return { kind: "one", payee: named[0], payeeTyped: true };
+    return { kind: "many", matches, query };
+  }
   return { kind: "none", query };
 }
 
@@ -405,7 +429,10 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
       return { ...plain(text), decision: r.decision };
     }
     default:
-      return plain("I am not sure how to do that yet.");
+      return {
+        ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
+        fallback: "unreadable",
+      };
   }
 }
 

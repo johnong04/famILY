@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-20T12:48:32.383Z",
+  "generatedAt": "2026-10-20T12:51:44.044Z",
   "driver": "mock",
   "k": 5,
-  "tasksRun": 20,
+  "tasksRun": 23,
   "tasksPassing": 20,
   "passK": [
     {
@@ -104,6 +104,21 @@
       "task": "budget_nudge",
       "runs": 5,
       "allPass": 5
+    },
+    {
+      "task": "clarify_grandson_named",
+      "runs": 5,
+      "allPass": 0
+    },
+    {
+      "task": "follow_on_category",
+      "runs": 5,
+      "allPass": 0
+    },
+    {
+      "task": "unknown_phrase",
+      "runs": 5,
+      "allPass": 0
     }
   ],
   "turnsPerTask": [
@@ -186,6 +201,293 @@
     {
       "task": "budget_nudge",
       "turns": 1
+    },
+    {
+      "task": "clarify_grandson_named",
+      "turns": 1
+    },
+    {
+      "task": "follow_on_category",
+      "turns": 2
+    },
+    {
+      "task": "unknown_phrase",
+      "turns": 1
+    }
+  ],
+  "interaction": {
+    "turns": 30,
+    "clarifications": 2,
+    "unnecessaryClarifications": 1,
+    "corrections": 2,
+    "correctionsAbsorbed": 2,
+    "fallbacks": 0,
+    "fallbackKinds": [],
+    "tasks": 23,
+    "cleanTasks": 22,
+    "worst": [
+      {
+        "task": "clarify_grandson_named",
+        "turns": 1,
+        "unnecessaryClarifications": 1,
+        "fallbacks": 0
+      },
+      {
+        "task": "adjust_budget",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0
+      },
+      {
+        "task": "clarify_ambiguous_payee",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0
+      },
+      {
+        "task": "pay_bill_then_balance",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0
+      },
+      {
+        "task": "set_budget_then_nudge",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0
+      }
+    ]
+  },
+  "interactions": [
+    {
+      "task": "record_spend",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "set_budget",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "adjust_budget",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "list_bills",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "pay_bill",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "transfer_saved_payee",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "weekly_summary",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "monthly_summary",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "flag_anomalous_bill",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "query_category_spend",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "clarify_ambiguous_payee",
+      "turns": 2,
+      "clarifications": 1,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "pay_bill_then_balance",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "set_budget_then_nudge",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "transfer_then_cancel",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "who_paid_last_month",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "last_five_transactions",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "correct_then_confirm",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 1,
+      "correctionsAbsorbed": 1,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "forecast_next_week",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "change_payee_mid_flow",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 1,
+      "correctionsAbsorbed": 1,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "budget_nudge",
+      "turns": 0,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "clarify_grandson_named",
+      "turns": 1,
+      "clarifications": 1,
+      "unnecessaryClarifications": 1,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "follow_on_category",
+      "turns": 2,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
+    },
+    {
+      "task": "unknown_phrase",
+      "turns": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
+      "corrections": 0,
+      "correctionsAbsorbed": 0,
+      "fallbacks": 0,
+      "fallbackKinds": []
     }
   ],
   "tasks": [
@@ -205,7 +507,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -225,7 +528,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -245,7 +549,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "Actually change my groceries budget to RM550",
@@ -255,7 +560,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -275,7 +581,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -295,7 +602,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -315,7 +623,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -335,7 +644,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -355,7 +665,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -375,7 +686,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -395,7 +707,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -418,7 +731,8 @@
           "optionLabels": [
             "Ethan Lim (****8812)",
             "Marcus Lim (****3307)"
-          ]
+          ],
+          "fallback": null
         },
         {
           "text": "Ethan",
@@ -428,7 +742,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -448,7 +763,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "How much is left in my account?",
@@ -458,7 +774,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -478,7 +795,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "How am I doing with my groceries budget?",
@@ -488,7 +806,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -508,7 +827,8 @@
           "reasonCode": "CONFIRM_HIGH_VALUE",
           "pending": "confirm",
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "Cancel that",
@@ -518,7 +838,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -538,7 +859,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -558,7 +880,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -578,7 +901,8 @@
           "reasonCode": "CONFIRM_HIGH_VALUE",
           "pending": "confirm",
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "Actually RM200",
@@ -588,7 +912,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -608,7 +933,8 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -628,7 +954,8 @@
           "reasonCode": "CONFIRM_HIGH_VALUE",
           "pending": "confirm",
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         },
         {
           "text": "Actually send it to Marcus instead",
@@ -638,7 +965,8 @@
           "reasonCode": "CONFIRM_HIGH_VALUE",
           "pending": "confirm",
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     },
@@ -658,7 +986,93 @@
           "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptions": null,
-          "optionLabels": null
+          "optionLabels": null,
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "clarify_grandson_named",
+      "title": "A relation plus a name is already an answer, so ask nothing",
+      "source": "chat",
+      "turns": 1,
+      "passed": false,
+      "failures": [
+        "turn \"Send RM100 to my grandson Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"I have more than one match for \"grandson\". Which one do you mean?\"",
+        "turn \"Send RM100 to my grandson Ethan\": moved 0 sen, want 10000",
+        "turn \"Send RM100 to my grandson Ethan\": asked a clarification with 2 option(s), want 0"
+      ],
+      "transcript": [
+        {
+          "text": "Send RM100 to my grandson Ethan",
+          "reply": "I have more than one match for \"grandson\". Which one do you mean?",
+          "movedSen": null,
+          "verdict": null,
+          "reasonCode": null,
+          "pending": null,
+          "clarificationOptions": 2,
+          "optionLabels": [
+            "Ethan Lim (****8812)",
+            "Marcus Lim (****3307)"
+          ],
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "follow_on_category",
+      "title": "A follow-up that only names a new category continues the last question",
+      "source": "chat",
+      "turns": 2,
+      "passed": false,
+      "failures": [
+        "turn \"And on transport?\": reply is missing \"You spent RM92.00 on transport this month\" — got \"You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.\""
+      ],
+      "transcript": [
+        {
+          "text": "How much did I spend on groceries?",
+          "reply": "You spent RM480.00 on groceries this month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null,
+          "fallback": null
+        },
+        {
+          "text": "And on transport?",
+          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null,
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "unknown_phrase",
+      "title": "A turn with nothing to act on gets an honest fallback, not a bill list",
+      "source": "chat",
+      "turns": 1,
+      "passed": false,
+      "failures": [
+        "turn \"Hello\": reply is missing \"I did not catch what you would like me to do\" — got \"You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.\""
+      ],
+      "transcript": [
+        {
+          "text": "Hello",
+          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptions": null,
+          "optionLabels": null,
+          "fallback": null
         }
       ]
     }

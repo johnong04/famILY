@@ -261,6 +261,8 @@ export function mockProposal(input: LlmInput): Proposal[] {
   if (WHO_PAID_WORD.test(t)) {
     return [{ action: "list_transactions", window: /last month|bulan lepas/.test(t) ? "last_month" : "month" }];
   }
+    return [{ action: "list_transactions", window: /last month|bulan lepas/.test(t) ? "last_month" : "month" }];
+  }
 
   // Asked before the "how much" branch: "how much is left" is a balance, not a spend total.
   if (BALANCE_WORD.test(t)) return [{ action: "get_balance" }];

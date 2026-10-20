@@ -269,4 +269,35 @@ export const SCRIPTED_TASKS: ScriptedTask[] = [
       return { says: data?.nudge ?? "(no nudge)", failures };
     },
   },
+  // ---- the three conversations the interaction metrics found worst ----
+  // Each one is a turn a judge would plausibly type. They are here so the fix is a test, not a story.
+
+  {
+    id: "clarify_grandson_named",
+    title: "A relation plus a name is already an answer, so ask nothing",
+    source: "chat",
+    // "grandson" alone matches Ethan and Marcus; "Ethan" picks one. Asking here spends a turn
+    // telling the agent what it has already been told.
+    turns: ["Send RM100 to my grandson Ethan"],
+    expect: [{ says: ["Sent RM100.00 to Ethan Lim"], movedSen: 10_000, clarifyOptions: 0 }],
+  },
+  {
+    id: "follow_on_category",
+    title: "A follow-up that only names a new category continues the last question",
+    source: "chat",
+    // "And on transport?" carries no verb and no period. Its meaning is entirely in the previous
+    // turn, and the parent should not have to retype the whole question to get an answer.
+    turns: ["How much did I spend on groceries?", "And on transport?"],
+    expect: [
+      { says: ["You spent RM480.00 on groceries this month"], movedSen: null },
+      { says: ["You spent RM92.00 on transport this month"], movedSen: null },
+    ],
+  },
+  {
+    id: "unknown_phrase",
+    title: "A turn with nothing to act on gets an honest fallback, not a bill list",
+    source: "chat",
+    turns: ["Hello"],
+    expect: [{ says: ["I did not catch what you would like me to do"], movedSen: null }],
+  },
 ];

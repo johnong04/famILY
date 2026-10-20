@@ -8,11 +8,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { parseTurn, resetSessions } from "@/server/agent/agent";
+import { parseTurn, resetSessions, type Fallback } from "@/server/agent/agent";
 import { mockDriver, type LlmDriver } from "@/server/agent/llm";
 import { resetApprovals } from "@/server/approvals/store";
 import { truncateAuditLog, useAuditLog } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
+import {
+  measureTask,
+  summariseInteraction,
+  type InteractionSummary,
+  type TurnInteraction,
+} from "./interaction";
 import { SCRIPTED_NOW, SCRIPTED_TASKS, type ScriptedTask, type TurnExpect } from "./tasks";
 
 export const SCRIPTED_PASS_K = 5;
@@ -35,8 +41,10 @@ export interface TurnRecord {
   verdict: string | null;
   reasonCode: string | null;
   pending: string | null;
-  clarificationOptions: number | null;
+  /** Ids of the options offered, kept so a question can be judged against what the parent said. */
+  clarificationOptionIds: string[] | null;
   optionLabels: string[] | null;
+  fallback: Fallback | null;
   failures: string[];
 }
 
@@ -49,6 +57,8 @@ export interface TaskResult {
   passed: boolean;
   failures: string[];
   transcript: TurnRecord[];
+  /** What the conversation cost the parent: questions, corrections, fallbacks. */
+  interaction: TurnInteraction;
 }
 
 export interface ScriptedRun {
@@ -59,6 +69,7 @@ export interface ScriptedRun {
   passK: { task: string; runs: number; allPass: number }[];
   results: TaskResult[];
   failures: string[];
+  interaction: InteractionSummary;
 }
 
 const lower = (text: string): string => text.toLowerCase();
@@ -86,9 +97,9 @@ function checkTurn(expect: TurnExpect, record: TurnRecord): string[] {
 
   // Asked only when the task says it should be asked, and with exactly that many options.
   const wantOptions = expect.clarifyOptions ?? null;
-  if (record.clarificationOptions !== wantOptions) {
+  if ((record.clarificationOptionIds?.length ?? 0) !== (wantOptions ?? 0)) {
     failures.push(
-      `${label}: asked a clarification with ${record.clarificationOptions ?? 0} option(s), want ${wantOptions ?? 0}`,
+      `${label}: asked a clarification with ${record.clarificationOptionIds?.length ?? 0} option(s), want ${wantOptions ?? 0}`,
     );
   }
 
@@ -111,6 +122,20 @@ export async function runScriptedTask(
 
   if (task.source === "tool") {
     const { says, failures } = task.tool!();
+    const transcript: TurnRecord[] = [
+      {
+        text: "(tool) budget_nudge groceries",
+        reply: says,
+        movedSen: null,
+        verdict: "allow",
+        reasonCode: "OK_WITHIN_LIMITS",
+        pending: null,
+        clarificationOptionIds: null,
+        optionLabels: null,
+        fallback: null,
+        failures,
+      },
+    ];
     return {
       id: task.id,
       title: task.title,
@@ -118,19 +143,8 @@ export async function runScriptedTask(
       turns: 1,
       passed: failures.length === 0,
       failures,
-      transcript: [
-        {
-          text: "(tool) budget_nudge groceries",
-          reply: says,
-          movedSen: null,
-          verdict: "allow",
-          reasonCode: "OK_WITHIN_LIMITS",
-          pending: null,
-          clarificationOptions: null,
-          optionLabels: null,
-          failures,
-        },
-      ],
+      transcript,
+      interaction: { ...measureTask([]), complete: failures.length === 0 },
     };
   }
 
@@ -149,8 +163,9 @@ export async function runScriptedTask(
       verdict: decision?.verdict ?? null,
       reasonCode: decision?.reasonCode ?? null,
       pending: result.pending?.verdict ?? null,
-      clarificationOptions: agent?.clarification?.options.length ?? null,
+      clarificationOptionIds: agent?.clarification?.options.map((o) => o.id) ?? null,
       optionLabels: agent?.clarification?.options.map((o) => o.label) ?? null,
+      fallback: result.fallback,
       failures: [],
     };
     record.failures = checkTurn(task.expect[i] ?? {}, record);
@@ -171,6 +186,18 @@ export async function runScriptedTask(
     passed: failures.length === 0,
     failures,
     transcript,
+    interaction: {
+      ...measureTask(
+        transcript.map((t) => ({
+          text: t.text,
+          clarificationOptionIds: t.clarificationOptionIds,
+          fallback: t.fallback,
+          verdict: t.verdict,
+          pendingKept: t.pending !== null,
+        })),
+      ),
+      complete: failures.length === 0,
+    },
   };
 }
 
@@ -208,6 +235,7 @@ export async function runScriptedSuite(
     passK,
     results,
     failures,
+    interaction: summariseInteraction(results.map((r) => ({ id: r.id, ...r.interaction }))),
   };
 }
 
@@ -221,6 +249,8 @@ export function scriptedEvidence(run: ScriptedRun): Record<string, unknown> {
     tasksPassing: run.tasksPassing,
     passK: run.passK,
     turnsPerTask: run.results.map((r) => ({ task: r.id, turns: r.turns })),
+    interaction: run.interaction,
+    interactions: run.results.map((r) => ({ task: r.id, ...r.interaction })),
     tasks: run.results.map((r) => ({
       id: r.id,
       title: r.title,
@@ -235,8 +265,9 @@ export function scriptedEvidence(run: ScriptedRun): Record<string, unknown> {
         verdict: t.verdict,
         reasonCode: t.reasonCode,
         pending: t.pending,
-        clarificationOptions: t.clarificationOptions,
+        clarificationOptions: t.clarificationOptionIds?.length ?? null,
         optionLabels: t.optionLabels,
+        fallback: t.fallback,
       })),
     })),
   };

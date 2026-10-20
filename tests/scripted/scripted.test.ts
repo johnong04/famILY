@@ -69,9 +69,15 @@ describe("scripted tasks", () => {
 
   it("asks a clarification only where the task is genuinely ambiguous", () => {
     const asked = run.results.flatMap((r) =>
-      r.transcript.filter((t) => t.clarificationOptions !== null).map((t) => t.text),
+      r.transcript.filter((t) => t.clarificationOptionIds !== null).map((t) => t.text),
     );
     expect(asked).toEqual(["Send RM100 to my grandson"]);
+  });
+
+  it("never asks a question the parent has already answered", () => {
+    for (const result of run.results) {
+      expect(result.interaction.unnecessaryClarifications, result.id).toBe(0);
+    }
   });
 
   it("moves money only in the tasks that are supposed to pay", () => {
@@ -86,6 +92,7 @@ describe("scripted tasks", () => {
         "transfer_saved_payee: Send RM100 to Ethan",
         "clarify_ambiguous_payee: Ethan",
         "correct_then_confirm: Actually RM200",
+        "clarify_grandson_named: Send RM100 to my grandson Ethan",
       ].sort(),
     );
   });
@@ -163,7 +170,7 @@ describe("the harness cannot silently pass", () => {
       expect: [{ movedSen: 10_000 }, { movedSen: 10_000 }],
     });
     expect(broken.passed).toBe(false);
-    expect(broken.transcript[0].clarificationOptions).toBe(2);
+    expect(broken.transcript[0].clarificationOptionIds).toHaveLength(2);
   });
 });
 
