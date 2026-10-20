@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-20T12:51:44.044Z",
+  "generatedAt": "2026-10-20T12:56:57.999Z",
   "driver": "mock",
   "k": 5,
   "tasksRun": 23,
-  "tasksPassing": 20,
+  "tasksPassing": 23,
   "passK": [
     {
       "task": "record_spend",
@@ -108,17 +108,17 @@
     {
       "task": "clarify_grandson_named",
       "runs": 5,
-      "allPass": 0
+      "allPass": 5
     },
     {
       "task": "follow_on_category",
       "runs": 5,
-      "allPass": 0
+      "allPass": 5
     },
     {
       "task": "unknown_phrase",
       "runs": 5,
-      "allPass": 0
+      "allPass": 5
     }
   ],
   "turnsPerTask": [
@@ -217,44 +217,53 @@
   ],
   "interaction": {
     "turns": 30,
-    "clarifications": 2,
-    "unnecessaryClarifications": 1,
+    "clarifications": 1,
+    "unnecessaryClarifications": 0,
     "corrections": 2,
     "correctionsAbsorbed": 2,
-    "fallbacks": 0,
-    "fallbackKinds": [],
+    "fallbacks": 1,
+    "fallbackKinds": [
+      "unreadable"
+    ],
+    "complete": true,
     "tasks": 23,
+    "incomplete": 0,
     "cleanTasks": 22,
     "worst": [
       {
-        "task": "clarify_grandson_named",
+        "task": "unknown_phrase",
         "turns": 1,
-        "unnecessaryClarifications": 1,
-        "fallbacks": 0
+        "unnecessaryClarifications": 0,
+        "fallbacks": 1,
+        "complete": true
       },
       {
         "task": "adjust_budget",
         "turns": 2,
         "unnecessaryClarifications": 0,
-        "fallbacks": 0
+        "fallbacks": 0,
+        "complete": true
       },
       {
         "task": "clarify_ambiguous_payee",
         "turns": 2,
         "unnecessaryClarifications": 0,
-        "fallbacks": 0
+        "fallbacks": 0,
+        "complete": true
       },
       {
         "task": "pay_bill_then_balance",
         "turns": 2,
         "unnecessaryClarifications": 0,
-        "fallbacks": 0
+        "fallbacks": 0,
+        "complete": true
       },
       {
         "task": "set_budget_then_nudge",
         "turns": 2,
         "unnecessaryClarifications": 0,
-        "fallbacks": 0
+        "fallbacks": 0,
+        "complete": true
       }
     ]
   },
@@ -267,7 +276,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "set_budget",
@@ -277,7 +287,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "adjust_budget",
@@ -287,7 +298,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "list_bills",
@@ -297,7 +309,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "pay_bill",
@@ -307,7 +320,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "transfer_saved_payee",
@@ -317,7 +331,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "weekly_summary",
@@ -327,7 +342,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "monthly_summary",
@@ -337,7 +353,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "flag_anomalous_bill",
@@ -347,7 +364,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "query_category_spend",
@@ -357,7 +375,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "clarify_ambiguous_payee",
@@ -367,7 +386,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "pay_bill_then_balance",
@@ -377,7 +397,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "set_budget_then_nudge",
@@ -387,7 +408,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "transfer_then_cancel",
@@ -397,7 +419,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "who_paid_last_month",
@@ -407,7 +430,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "last_five_transactions",
@@ -417,7 +441,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "correct_then_confirm",
@@ -427,7 +452,8 @@
       "corrections": 1,
       "correctionsAbsorbed": 1,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "forecast_next_week",
@@ -437,7 +463,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "change_payee_mid_flow",
@@ -447,7 +474,8 @@
       "corrections": 1,
       "correctionsAbsorbed": 1,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "budget_nudge",
@@ -457,17 +485,19 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "clarify_grandson_named",
       "turns": 1,
-      "clarifications": 1,
-      "unnecessaryClarifications": 1,
+      "clarifications": 0,
+      "unnecessaryClarifications": 0,
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "follow_on_category",
@@ -477,7 +507,8 @@
       "corrections": 0,
       "correctionsAbsorbed": 0,
       "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbackKinds": [],
+      "complete": true
     },
     {
       "task": "unknown_phrase",
@@ -486,8 +517,11 @@
       "unnecessaryClarifications": 0,
       "corrections": 0,
       "correctionsAbsorbed": 0,
-      "fallbacks": 0,
-      "fallbackKinds": []
+      "fallbacks": 1,
+      "fallbackKinds": [
+        "unreadable"
+      ],
+      "complete": true
     }
   ],
   "tasks": [
@@ -996,25 +1030,18 @@
       "title": "A relation plus a name is already an answer, so ask nothing",
       "source": "chat",
       "turns": 1,
-      "passed": false,
-      "failures": [
-        "turn \"Send RM100 to my grandson Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"I have more than one match for \"grandson\". Which one do you mean?\"",
-        "turn \"Send RM100 to my grandson Ethan\": moved 0 sen, want 10000",
-        "turn \"Send RM100 to my grandson Ethan\": asked a clarification with 2 option(s), want 0"
-      ],
+      "passed": true,
+      "failures": [],
       "transcript": [
         {
           "text": "Send RM100 to my grandson Ethan",
-          "reply": "I have more than one match for \"grandson\". Which one do you mean?",
-          "movedSen": null,
-          "verdict": null,
-          "reasonCode": null,
+          "reply": "Sent RM100.00 to Ethan Lim. Your balance is now RM4720.00.",
+          "movedSen": 10000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
-          "clarificationOptions": 2,
-          "optionLabels": [
-            "Ethan Lim (****8812)",
-            "Marcus Lim (****3307)"
-          ],
+          "clarificationOptions": null,
+          "optionLabels": null,
           "fallback": null
         }
       ]
@@ -1024,10 +1051,8 @@
       "title": "A follow-up that only names a new category continues the last question",
       "source": "chat",
       "turns": 2,
-      "passed": false,
-      "failures": [
-        "turn \"And on transport?\": reply is missing \"You spent RM92.00 on transport this month\" — got \"You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.\""
-      ],
+      "passed": true,
+      "failures": [],
       "transcript": [
         {
           "text": "How much did I spend on groceries?",
@@ -1042,7 +1067,7 @@
         },
         {
           "text": "And on transport?",
-          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "reply": "You spent RM92.00 on transport this month.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",
@@ -1058,21 +1083,19 @@
       "title": "A turn with nothing to act on gets an honest fallback, not a bill list",
       "source": "chat",
       "turns": 1,
-      "passed": false,
-      "failures": [
-        "turn \"Hello\": reply is missing \"I did not catch what you would like me to do\" — got \"You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.\""
-      ],
+      "passed": true,
+      "failures": [],
       "transcript": [
         {
           "text": "Hello",
-          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "reply": "I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved.",
           "movedSen": null,
-          "verdict": "allow",
-          "reasonCode": "OK_WITHIN_LIMITS",
+          "verdict": null,
+          "reasonCode": null,
           "pending": null,
           "clarificationOptions": null,
           "optionLabels": null,
-          "fallback": null
+          "fallback": "unreadable"
         }
       ]
     }

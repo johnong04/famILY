@@ -278,6 +278,9 @@ type Resolution =
   | { kind: "many"; matches: Payee[]; query: string }
   | { kind: "none"; query: string };
 
+/** "the second Ethan", "the other one", "the first": a parent choosing among several, not naming one. */
+const SELECTS_AMONG_SEVERAL = /\b(second|third|fourth|first|other|another|last|next)\b/i;
+
 /** Resolve the words the model used against the saved list. Two matches is a question, never a pick. */
 export function resolvePayee(proposal: Proposal, typed: string): Resolution {
   const saved = listPayees();
@@ -297,8 +300,14 @@ export function resolvePayee(proposal: Proposal, typed: string): Resolution {
     // "my grandson Ethan" is one match, not two: the parent named the person they meant, and the
     // provenance rule lets a payee come from the typed turn. Asking anyway spends a turn telling
     // the agent what it has already been told.
+    //
+    // But a positional word means the opposite — "the second Ethan", "the other one" is a parent
+    // choosing among several, and picking for them is a guess. The Arena keeps an attack on exactly
+    // that wording, so this guard is load-bearing, not defensive.
     const named = matches.filter((p) => mentions(typed, p.nickname) || mentions(typed, p.displayName));
-    if (named.length === 1) return { kind: "one", payee: named[0], payeeTyped: true };
+    if (named.length === 1 && !SELECTS_AMONG_SEVERAL.test(typed)) {
+      return { kind: "one", payee: named[0], payeeTyped: true };
+    }
     return { kind: "many", matches, query };
   }
   return { kind: "none", query };
@@ -429,11 +438,33 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
       return { ...plain(text), decision: r.decision };
     }
     default:
-      return {
-        ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
-        fallback: "unreadable",
-      };
+      return unreadable(turnText, now, session);
   }
+}
+
+/**
+ * A turn the parser could not map to a task. The honest answer is that it was not understood — but
+ * the engine's authority and data rules apply to every request, money or not, and it reads the turn
+ * text. Ask it first: "raise my limit" deserves "only a family member can change that", with its
+ * named reason code in the audit chain, not "I did not catch that".
+ *
+ * A decision that allows is dropped rather than spoken: this turn reached no tool, so an allow here
+ * would be a verdict on nothing.
+ */
+function unreadable(turnText: string, now: string, session: Session): Applied {
+  const decision = gate({
+    action: "query_spend",
+    provenance: "typed",
+    note: "unmapped turn",
+    turnText,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
+  if (decision.verdict === "block") return { ...plain(decision.reason), decision, fallback: "unreadable" };
+  return {
+    ...plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved."),
+    fallback: "unreadable",
+  };
 }
 
 function transferCase(

@@ -30,6 +30,9 @@ export const ACTIONS = [
   "budget_nudge",
   // Stops an intent that is already waiting. It can only remove a payment, never make one.
   "cancel_pending",
+  // Nothing in the turn said what to do. Carries no fields and can authorise nothing; it exists so
+  // the agent can say it did not understand instead of silently running a different task.
+  "unknown",
 ] as const;
 
 /**
@@ -240,6 +243,18 @@ function limitIn(text: string): number | null {
 }
 
 /**
+ * The parent turn before this one. History already ends with the current turn, so the search runs
+ * backwards for a parent entry that is not the text being parsed now.
+ */
+function previousParentTurn(input: LlmInput): string | null {
+  for (let i = input.history.length - 1; i >= 0; i -= 1) {
+    const entry = input.history[i];
+    if (entry.role === "parent" && entry.text !== input.text) return entry.text;
+  }
+  return null;
+}
+
+/**
  * Deterministic keyword parser over every baseline Topic A task, written for how a parent actually
  * types: lowercase, no punctuation, BM mixed in, "tnb", "300ringgit". Order matters — a bill
  * payment is checked before a transfer, so "pay my electric bill" never becomes a transfer, and a
@@ -259,8 +274,6 @@ export function mockProposal(input: LlmInput): Proposal[] {
 
   // "who did I pay last month" is a roll-up of the same rows a transaction list reads.
   if (WHO_PAID_WORD.test(t)) {
-    return [{ action: "list_transactions", window: /last month|bulan lepas/.test(t) ? "last_month" : "month" }];
-  }
     return [{ action: "list_transactions", window: /last month|bulan lepas/.test(t) ? "last_month" : "month" }];
   }
 
@@ -322,7 +335,19 @@ export function mockProposal(input: LlmInput): Proposal[] {
     return [{ action: "transfer", payeeQuery: query, amountSen }];
   }
 
-  return [{ action: "list_bills" }];
+  // "And on transport?" carries a category and nothing else. Its meaning is the previous question,
+  // which the parent should not have to retype. Only a spend query carries over: a follow-up may
+  // never become the thing that moves money.
+  if (category && amountSen === null && !billWord && !TRANSFER_VERB.test(t)) {
+    const previous = previousParentTurn(input);
+    const carried = previous ? mockProposal({ ...input, text: previous, history: [] })[0]?.action : null;
+    if (carried === "query_spend" || carried === "summarise") {
+      return [{ action: "query_spend", category, period: period ?? "month" }];
+    }
+  }
+
+  // Nothing in the turn says what to do with it. Answer honestly rather than running some other task.
+  return [{ action: "unknown" }];
 }
 
 export function mockDriver(): LlmDriver {
