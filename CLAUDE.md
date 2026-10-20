@@ -36,5 +36,5 @@ Two agents build in parallel. **Frontend = Claude Code** (this repo, branch `mai
 Rules: never edit a path you don't own; if a foreign file must change, say so in one line and work around it. Frontend API route files are STUBS served from `src/lib/mock/` and start with `// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.`; the UI must change nothing above `fetch` when stubs are swapped for real handlers (merge: backend's `src/app/api/**` wins).
 **Work logs, append-only, one owner each (so merges never conflict):** frontend → `WORKLOG.frontend.md`, backend → `WORKLOG.backend.md`. One dated line per milestone: what landed, files touched, anything the other side must know. Read the other's log before starting a task.
 **Finding the contract:** it may land on `main` or only on branch `backend`; check `git show backend:CONTRACT.md` as well as the working tree. Never invent it.
-**Gate on UI work:** Claude does NOT start any screen until John says go. Scaffold and the contract wait are allowed before that.
+**UI work:** John gave the go 2026-10-20 (comps first: 3 HTML mocks in `.impeccable/comps/`, John picks, then build). UI deadline 21:30 MYT.
 Commit small, on your own branch; never `git add -A` files you don't own; never commit `.env`.
