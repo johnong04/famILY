@@ -1,0 +1,142 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { LedgerResponse } from "@/app/api/_shared/server";
+import type { ApiError, Approval, ApprovalsResponse, AuditEntry, AuditResponse, ResolveResponse } from "@/lib/contract";
+import { Money } from "../ui/Money";
+import { EngineLog } from "./EngineLog";
+import { useCountUp } from "../arena/useCountUp";
+import { EmptyHeld, HeldCard, PaidCard } from "./HeldCard";
+import { History } from "./History";
+
+const PAID_MS = 3000;
+
+/** Mounted only once the first ledger arrives, so it starts at the real balance and counts down on later changes. */
+function Balance({ sen }: { sen: number }) {
+  return <Money sen={useCountUp(sen)} />;
+}
+
+export function Family() {
+  const [pending, setPending] = useState<Approval[]>([]);
+  const [resolved, setResolved] = useState<Approval[]>([]);
+  const [entries, setEntries] = useState<AuditEntry[]>([]);
+  const [verified, setVerified] = useState<boolean | null>(null);
+  const [ledger, setLedger] = useState<LedgerResponse | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [now, setNow] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  // Approvals just approved: a Paid confirmation stays for about 3s, then collapses into History.
+  const [leaving, setLeaving] = useState<{ approval: Approval }[]>([]);
+  const [more, setMore] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const load = useCallback(() => {
+    Promise.all([
+      fetch("/api/approvals").then((r) => (r.ok ? (r.json() as Promise<ApprovalsResponse>) : null)),
+      fetch("/api/audit?limit=50").then((r) => (r.ok ? (r.json() as Promise<AuditResponse>) : null)),
+      fetch("/api/ledger").then((r) => (r.ok ? (r.json() as Promise<LedgerResponse>) : null)),
+    ])
+      .then(([ap, au, lg]) => {
+        if (lg) setLedger(lg);
+        if (ap) {
+          setPending(ap.pending);
+          setResolved(ap.resolved);
+        }
+        if (au) {
+          setEntries(au.entries);
+          setVerified(au.verified);
+        }
+        setNow(Date.now());
+        setLoaded(true);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 2000);
+    const pend = timers.current;
+    return () => {
+      clearInterval(t);
+      pend.forEach(clearTimeout);
+    };
+  }, [load]);
+
+  const resolve = useCallback(
+    async (id: string, decision: "approve" | "deny" | "call") => {
+      setBusy(id);
+      setErrors((e) => ({ ...e, [id]: "" }));
+      try {
+        const r = await fetch(`/api/approvals/${encodeURIComponent(id)}/resolve`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ decision, by: "Ethan" }),
+        });
+        if (!r.ok) {
+          const j = (await r.json().catch(() => null)) as ApiError | null;
+          setErrors((e) => ({ ...e, [id]: j?.error?.message ?? "That did not go through." }));
+        } else {
+          const { approval } = (await r.json()) as ResolveResponse;
+          if (decision === "approve") {
+            setLeaving((l) => [...l, { approval }]);
+            timers.current.push(setTimeout(() => setLeaving((l) => l.filter((x) => x.approval.decision.id !== id)), PAID_MS));
+          }
+          load();
+        }
+      } catch {
+        setErrors((e) => ({ ...e, [id]: "Could not reach the server." }));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [load],
+  );
+
+  const leavingIds = new Set(leaving.map((l) => l.approval.decision.id));
+  const held = pending
+    .filter((a) => !leavingIds.has(a.decision.id))
+    .sort((a, b) => Number(b.decision.reasonCode === "HOLD_SCAM_SIGNAL") - Number(a.decision.reasonCode === "HOLD_SCAM_SIGNAL") || b.decision.decidedAt.localeCompare(a.decision.decidedAt));
+
+  // Balance and History read only the real bank (/api/ledger); the count-up animates each drop.
+  const approvedBy = new Map<string, string>();
+  for (const a of resolved) if (a.status === "approved" && a.execution && a.resolvedBy) approvedBy.set(a.execution.ref, a.resolvedBy);
+  const [focal, ...older] = held;
+
+  return (
+    <>
+      <header>
+        <h1>Checking for Aminah</h1>
+        <div className="r">
+          <span>{loaded ? "Last checked just now" : "Checking"}</span>
+          {ledger ? <Balance sen={ledger.balanceSen} /> : <span aria-hidden="true">&nbsp;</span>}
+        </div>
+      </header>
+
+      {leaving.map((l) => (
+        <PaidCard key={l.approval.decision.id} approval={l.approval} />
+      ))}
+      {focal && (
+        <HeldCard key={focal.decision.id} primary={leaving.length === 0} approval={focal} now={now} busy={busy === focal.decision.id} error={errors[focal.decision.id]} onResolve={resolve} />
+      )}
+      {older.length > 0 && (
+        <>
+          <button type="button" className="more-row" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {older.length} more waiting
+            <span>{more ? "Hide" : "Show"}</span>
+          </button>
+          {more &&
+            older.map((a) => (
+              <HeldCard key={a.decision.id} primary={false} approval={a} now={now} busy={busy === a.decision.id} error={errors[a.decision.id]} onResolve={resolve} />
+            ))}
+        </>
+      )}
+      {loaded && held.length === 0 && leaving.length === 0 && <EmptyHeld />}
+
+      <div className="cols">
+        <History rows={ledger?.transactions ?? []} approvedBy={approvedBy} loaded={ledger !== null} />
+        <EngineLog entries={entries} verified={verified} />
+      </div>
+    </>
+  );
+}

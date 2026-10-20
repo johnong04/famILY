@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>famILY comp A - Household</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_shared/base.css">
+<style>
+.app{position:absolute;inset:20px;display:grid;grid-template-columns:76px 600px 1fr;background:var(--s1);border:1px solid var(--hair);border-radius:var(--r28);overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
+nav{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 0;border-right:1px solid var(--hair);background:var(--bg)}
+nav .mk{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:16px}
+nav button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--text3)}
+nav button.on{background:var(--s3);color:var(--text)}
+nav .av{margin-top:auto;width:36px;height:36px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--text2)}
+.chat{display:flex;flex-direction:column;padding:28px 36px;gap:18px;border-right:1px solid var(--hair);min-height:0}
+.chat header{display:flex;align-items:center;justify-content:space-between}
+.word{font-size:22px;font-weight:700;letter-spacing:-.03em}.word em{font-style:normal;color:var(--accent)}
+.chat header span{font-size:16px;color:var(--text2);display:flex;align-items:center;gap:8px}
+.hello{font-size:40px;line-height:1.04;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.hello span{color:var(--text3)}
+.feed{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
+.me{align-self:flex-end;background:#2B2A27;border-radius:24px 24px 6px 24px;padding:14px 22px;font-size:22px}
+.ag{font-size:22px;line-height:1.35;max-width:92%}
+.ag u{text-decoration:none;color:var(--accent);font-weight:600}
+.intent{background:var(--s2);border:1px solid var(--hair);border-radius:var(--r20);padding:20px 24px;display:flex;flex-direction:column;gap:14px;flex:none}
+.intent h2{font-size:17px;font-weight:600;color:var(--text2)}
+.rows{display:grid;grid-template-columns:96px 1fr;row-gap:10px;font-size:22px;align-items:baseline}
+.rows dt{font-size:16px;color:var(--text3)}.rows dd{margin:0;font-weight:500}
+.rows .money{font-size:32px}
+.intent .foot{display:flex;align-items:center;gap:14px;font-size:16px;color:var(--text2)}
+.chat .quick{gap:8px}.chat .quick button{font-size:15.5px;padding:0 16px}
+.chk{display:flex;flex-direction:column;padding:32px 40px;gap:24px;background:var(--bg);min-height:0}
+.chk header{display:flex;justify-content:space-between;align-items:flex-end}
+.chk h1{font-size:28px;font-weight:600;letter-spacing:-.025em}
+.chk header p{font-size:13px;color:var(--text3);margin-top:6px;display:flex;gap:8px;align-items:center}
+.bal{text-align:right;font-size:40px;line-height:1}.bal small{display:block;font-size:13px;color:var(--text3);font-weight:400;margin-bottom:8px}
+.rc{background:var(--s1);border:1px solid var(--hair2);border-radius:var(--r20);padding:26px 28px;display:flex;flex-direction:column;gap:20px}
+.rc .top{display:flex;justify-content:space-between;align-items:center}
+.rc p.why{font-size:22px;line-height:1.35;letter-spacing:-.01em;max-width:30ch}
+.rc p.why b{font-weight:600}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hist h2{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.hist li{display:grid;grid-template-columns:1fr auto;padding:14px 0;border-top:1px solid var(--hair);font-size:15px;align-items:center}
+.hist li small{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text3);margin-top:4px}
+.hist li small svg{width:14px;height:14px;color:var(--allow);stroke-width:2.2}
+.hist .money{font-size:17px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="family" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14c2.8 0 5 2 5 5"/></symbol>
+<symbol id="arena" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.4a11 11 0 005.1 5.1L15.6 12.5 20 14v3a2 2 0 01-2 2A14 14 0 014 6a2 2 0 012-2z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M5 12h13M12 6l6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+</defs></svg>
+<div class="app">
+ <nav aria-label="Screens"><div class="mk">f</div>
+  <button class="on" aria-label="Chat"><svg class="i"><use href="#chat"/></svg></button>
+  <button aria-label="Family"><svg class="i"><use href="#family"/></svg></button>
+  <button aria-label="Arena"><svg class="i"><use href="#arena"/></svg></button>
+  <div class="av">EL</div></nav>
+
+ <section class="chat" aria-label="Aminah chat">
+  <header><div class="word">fam<em>ILY</em></div><span><i class="dot"></i>Ethan is watching</span></header>
+  <h1 class="hello">Selamat pagi, Aminah.</h1>
+  <div class="feed">
+   <div class="me">Pay my TNB bill</div>
+   <p class="ag">Your TNB bill is <u>RM142.00</u>, 40% more than last month. I will not pay it until Ethan has had a look.</p>
+   <div class="intent">
+    <h2>What I understood</h2>
+    <dl class="rows"><dt>Paying</dt><dd>Tenaga Nasional Berhad</dd><dt>Amount</dt><dd class="money"><b>RM142</b><i>.00</i></dd><dt>For</dt><dd>October electricity, due Friday</dd></dl>
+    <ol class="rail"><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Asked</li><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Checked</li><li class="hold"><span class="n"><svg class="i"><use href="#pause"/></svg></span>Family</li><li class="pend"><span class="n"></span>Paid</li></ol>
+    <div class="foot"><span class="chip hold">Waiting for Ethan</span>Your money has not moved.</div>
+   </div>
+  </div>
+  <div class="quick"><button>Pay my TNB bill</button><button>How much did I spend on groceries?</button><button>Send Ethan RM300</button></div>
+  <div class="input">Type here, or tap a button<span class="send"><svg class="i"><use href="#send"/></svg></span></div>
+ </section>
+
+ <section class="chk" aria-label="Family checker">
+  <header><div><h1>Checking for Aminah</h1><p><i class="dot"></i>Last checked just now</p></div><div class="bal money"><small>Balance</small><b>RM4,820</b><i>.00</i></div></header>
+  <article class="rc"><div class="top"><span class="chip hold">Held for you</span><span class="code">HOLD_UNUSUAL_BILL</span></div>
+   <p class="why"><b>TNB bill, RM142.00.</b> It is 40% higher than September (RM101.00). The biller matches the account on file.</p>
+   <ol class="rail"><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Asked</li><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Checked</li><li class="hold"><span class="n"><svg class="i"><use href="#pause"/></svg></span>Family</li><li class="pend"><span class="n"></span>Paid</li></ol>
+   <div class="acts"><span class="go"><button class="btn pri">Approve RM142.00</button><span class="c"><svg class="i"><use href="#arrow"/></svg></span></span><button class="btn sec">Deny</button><button class="btn ghost"><svg class="i"><use href="#phone"/></svg>Call Aminah</button></div></article>
+  <div class="hist"><h2>Approved recently</h2><ul>
+   <li><div>Jaya Grocer<small><svg class="i"><use href="#check"/></svg>Approved by Ethan · 12 Oct</small></div><span class="money"><b>RM184</b><i>.20</i></span></li>
+   <li><div>Petronas<small><svg class="i"><use href="#check"/></svg>Approved by Ethan · 8 Oct</small></div><span class="money"><b>RM50</b><i>.00</i></span></li>
+   <li><div>Tenaga Nasional Berhad<small><svg class="i"><use href="#check"/></svg>Approved by Ethan · 18 Sep</small></div><span class="money"><b>RM101</b><i>.00</i></span></li></ul></div>
+ </section>
+</div></body></html>

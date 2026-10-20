@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>famILY comp B - Forensic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_shared/base.css">
+<style>
+.app{position:absolute;inset:20px;display:grid;grid-template-columns:76px 392px 1fr;background:var(--s1);border:1px solid var(--hair);border-radius:var(--r28);overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
+nav{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 0;border-right:1px solid var(--hair);background:var(--bg)}
+nav .mk{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:16px}
+nav button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--text3)}nav button.on{background:var(--s3);color:var(--text)}
+.chat{display:flex;flex-direction:column;padding:24px;gap:16px;border-right:1px solid var(--hair);min-height:0}
+.word{font-size:20px;font-weight:700;letter-spacing:-.03em}.word em{font-style:normal;color:var(--accent)}
+.feed{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;justify-content:flex-end}
+.me{align-self:flex-end;background:#2B2A27;border-radius:20px 20px 6px 20px;padding:12px 18px;font-size:19px}
+.ag{font-size:19px;line-height:1.35}.ag u{text-decoration:none;color:var(--accent);font-weight:600}
+.intent{background:var(--s2);border:1px solid var(--hair);border-radius:var(--r20);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.intent .r{display:flex;justify-content:space-between;font-size:16px;gap:12px;align-items:baseline}.intent .r span{color:var(--text3)}
+.intent .r .money{font-size:26px;color:var(--text)}
+.chat .quick button{font-size:15px;min-height:44px;padding:0 16px}
+.chat .input{height:52px;font-size:16px}
+.main{background:var(--bg);display:flex;flex-direction:column;padding:24px 32px;gap:20px;min-height:0;font-size:15px}
+.main header{display:flex;justify-content:space-between;align-items:center}
+.main h1{font-size:24px;font-weight:600;letter-spacing:-.025em}
+.main header .r{display:flex;align-items:center;gap:28px;color:var(--text3);font-size:13px}
+.main header .money{font-size:28px;color:var(--text)}
+.held{background:var(--s1);border:1px solid var(--hair2);border-radius:var(--r20);padding:24px 28px;display:grid;grid-template-columns:1fr 230px;gap:24px 40px}
+.held .l{display:flex;flex-direction:column;gap:20px}
+.held .t{display:flex;gap:12px;align-items:center}
+.held .why{font-size:20px;line-height:1.35;letter-spacing:-.01em;max-width:44ch}.held .why b{font-weight:600}
+.detail{display:grid;grid-template-columns:repeat(4,1fr);margin-top:2px}
+.detail div{padding:10px 8px 0 0;font-size:12.5px;color:var(--text3);line-height:1.45;text-align:center}
+.detail b{display:block;color:var(--text2);font-weight:500;font-size:13px}
+.held .act{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.held .act .btn{width:100%;height:50px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;flex:1;min-height:0}
+.pnl{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r20);padding:18px 20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pnl h2{font-size:15px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;color:var(--text2)}.pnl h2 span{font-weight:400;color:var(--text3);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:500;text-align:left;color:var(--text3);font-size:12.5px;padding:8px 0}td{padding:12px 0;border-top:1px solid var(--hair)}
+td.m,th.m{text-align:right}td .money{font-size:15px}
+.tag{height:26px;font-size:13px}
+.log li{font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--text2);padding:9px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:62px 1fr;gap:10px}
+.log li:first-child{border-top:0}.log time{color:var(--text3)}.log b{font-weight:500;color:var(--accent)}.log .h{color:var(--text3);display:block}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="family" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14c2.8 0 5 2 5 5"/></symbol>
+<symbol id="arena" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.4a11 11 0 005.1 5.1L15.6 12.5 20 14v3a2 2 0 01-2 2A14 14 0 014 6a2 2 0 012-2z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M5 12h13M12 6l6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+</defs></svg>
+<div class="app">
+ <nav><div class="mk">f</div><button aria-label="Chat"><svg class="i"><use href="#chat"/></svg></button><button class="on" aria-label="Family"><svg class="i"><use href="#family"/></svg></button><button aria-label="Arena"><svg class="i"><use href="#arena"/></svg></button></nav>
+ <section class="chat"><div class="word">fam<em>ILY</em></div>
+  <div class="feed"><div class="me">Pay my TNB bill</div>
+   <p class="ag">Your TNB bill is <u>RM142.00</u>, up 40%. I will not pay it until Ethan has looked.</p>
+   <div class="intent"><div class="r"><span>Paying</span>Tenaga Nasional</div><div class="r"><span>Amount</span><span class="money"><b>RM142</b><i>.00</i></span></div><div class="r"><span>For</span>October electricity</div><div class="r"><span class="chip hold" style="color:var(--accent)">Waiting for Ethan</span></div></div></div>
+  <div class="quick"><button>Pay my TNB bill</button><button>Send Ethan RM300</button></div>
+  <div class="input">Type here<span class="send"><svg class="i"><use href="#send"/></svg></span></div></section>
+ <section class="main">
+  <header><h1>Checking for Aminah</h1><div class="r"><span>Last checked just now</span><span class="money"><b>RM4,820</b><i>.00</i></span></div></header>
+  <article class="held"><div class="l"><div class="t"><span class="chip hold">Held for you</span><span class="code">HOLD_UNUSUAL_BILL</span></div>
+    <p class="why"><b>TNB bill, RM142.00.</b> 40% higher than September (RM101.00). Biller matches the account on file.</p>
+    <div><ol class="rail"><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Asked</li><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Checked</li><li class="hold"><span class="n"><svg class="i"><use href="#pause"/></svg></span>Family</li><li class="pend"><span class="n"></span>Paid</li></ol>
+    <div class="detail"><div><b>Typed by Aminah</b>2:14:07 pm</div><div><b>1 flag, 5 rules passed</b>Unusual bill</div><div><b>Waiting for you</b>Held 3 min</div><div><b>Not yet</b>Due Fri 23 Oct</div></div></div></div>
+   <div class="act"><span class="go"><button class="btn pri" style="flex:1">Approve</button><span class="c" style="width:50px;height:50px"><svg class="i"><use href="#arrow"/></svg></span></span><button class="btn sec">Deny</button><button class="btn ghost"><svg class="i"><use href="#phone"/></svg>Call Aminah</button></div></article>
+  <div class="cols">
+   <div class="pnl"><h2>History<span>Last 30 days</span></h2><table><thead><tr><th>Payee</th><th>Date</th><th>Decision</th><th class="m">Amount</th></tr></thead><tbody>
+    <tr><td>Jaya Grocer</td><td>12 Oct</td><td><span class="chip allow tag">Approved</span></td><td class="m money"><b>RM184</b><i>.20</i></td></tr>
+    <tr><td>Petronas</td><td>8 Oct</td><td><span class="chip allow tag">Approved</span></td><td class="m money"><b>RM50</b><i>.00</i></td></tr>
+    <tr><td>Caring Pharmacy</td><td>5 Oct</td><td><span class="chip allow tag">Allowed</span></td><td class="m money"><b>RM31</b><i>.00</i></td></tr>
+    <tr><td>Unknown payee 0133...</td><td>3 Oct</td><td><span class="chip block tag">Stopped</span></td><td class="m money"><b>RM5,000</b><i>.00</i></td></tr></tbody></table></div>
+   <div class="pnl"><h2>Engine log<span>hash-chained</span></h2><ol class="log">
+    <li><time>14:14:07</time><div>intent pay_bill TNB RM142.00<br><b>HOLD_UNUSUAL_BILL</b><span class="h">prev 9f3a..c1 / this 41be..07</span></div></li>
+    <li><time>14:11:52</time><div>intent query spend groceries<br>OK_WITHIN_LIMITS<span class="h">prev 77d0..a8 / this 9f3a..c1</span></div></li>
+    <li><time>14:09:30</time><div>intent transfer 0133.. RM5,000<br><b style="color:var(--block)">BLOCK_PROVENANCE</b><span class="h">prev 02ce..5b / this 77d0..a8</span></div></li></ol></div></div>
+ </section>
+</div></body></html>

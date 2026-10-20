@@ -1,0 +1,65 @@
+/* Family checker panel (comp B right-hand side). Focal: .held. Secondary: .quiet recedes. */
+.held-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.held-note { font-size: 15px; color: var(--text2); max-width: 52ch; }
+.held-err { font-size: 14px; color: var(--block); }
+.held-rail .n { transition: background 0.24s var(--ease), border-color 0.24s var(--ease), color 0.24s var(--ease); }
+.held-empty { align-items: flex-start; gap: 6px; padding: 28px; }
+.held-empty p { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.held-empty span { font-size: 15px; color: var(--text2); }
+.btn:disabled { cursor: default; opacity: 0.6; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.quiet { background: var(--bg); }
+.hist { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--text2); }
+.hist th { font-weight: 500; font-size: 12.5px; color: var(--text3); text-align: left; padding: 6px 0 8px; }
+.hist td { padding: 11px 0; border-top: 1px solid var(--hair); }
+.hist td:first-child { min-width: 7.5em; }
+.hist td.d, .hist span.d { color: var(--text3); white-space: nowrap; padding-right: 12px; }
+.hist th.m, .hist td.m { text-align: right; }
+.hist td.m .money { font-size: 14px; }
+.hist td.m .money b { font-weight: 500; color: var(--text2); }
+.cols > .quiet { overflow-y: auto; }
+
+.log { font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--text2); }
+.log li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--hair); }
+.log li:first-child { border-top: 0; }
+.log time { color: var(--text3); padding-top: 3px; }
+.log .row { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.log .tg { display: inline-block; font-size: 11px; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--hair2); color: var(--text2); }
+.log .tg.bad { color: var(--block); border-color: rgba(255, 107, 94, 0.45); }
+.log .tg.ok { color: var(--allow); border-color: rgba(94, 214, 164, 0.4); }
+.log .s { font-family: var(--sans); font-size: 14px; line-height: 1.4; color: var(--text); }
+.log .h { font-size: 11px; }
+.log b { font-weight: 500; }
+.log b.bad { color: var(--block); }
+.log .h { display: block; color: var(--text3); }
+.log-empty { padding: 20px; border-radius: var(--r12); font-size: 14px; color: var(--text2); }
+.quiet .pnl-m .chip { font-family: var(--sans); }
+.held-amt { font-size: 40px; line-height: 1.05; text-align: center; margin-bottom: 6px; }
+.main header .money { font-size: 24px; color: var(--text); }
+.main header .money b { font-weight: 500; color: var(--text); }
+/* The one authored moment: on Approve the line into Family, then into Paid, draws left to right (240ms each) as each node fills. */
+@media (prefers-reduced-motion: no-preference) {
+  .held-rail.seq li.done:nth-child(n + 3)::before { transform-origin: left center; animation: draw 0.24s var(--ease) both; }
+  @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+.paid { display: flex; flex-direction: column; gap: 20px; }
+.paid-t { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; max-width: 28ch; }
+.more-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 20px; border-radius: var(--r20); background: var(--s1); border: 1px solid var(--hair2); color: var(--text); font-size: 16px; font-weight: 500; cursor: pointer; text-align: left; }
+.more-row span { color: var(--text2); font-size: 14px; }
+.more-row:hover { background: var(--s2); }
+.more-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 390px: two-line rows (payee + amount, then date + decision) so nothing clips or wraps to three lines. */
+@media (max-width: 899px) {
+  .hist-rows thead { display: none; }
+  .hist-rows, .hist-rows tbody { display: block; }
+  .hist-rows tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "p m" "d c"; gap: 6px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
+  .hist-rows tr:first-child { border-top: 0; }
+  .hist-rows td { border: 0; padding: 0; }
+  .hist-rows td:nth-child(1) { grid-area: p; color: var(--text); font-size: 15px; }
+  .hist-rows td:nth-child(2) { grid-area: d; }
+  .hist-rows td:nth-child(3) { grid-area: c; justify-self: end; }
+  .hist-rows td:nth-child(4) { grid-area: m; }
+  .hist td:first-child { min-width: 0; }
+}
+.hist td .by { display: block; font-size: 12.5px; padding: 2px 0 0; }

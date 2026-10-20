@@ -1,0 +1,57 @@
+/* Money view (comp B shell). Focal: .bill-focal. Everything else is .quiet and recedes. */
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--s1); border: 1px solid var(--hair); }
+.seg button { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--text2); }
+.seg button[aria-pressed="true"] { background: var(--s3); color: var(--text); }
+
+.bill-focal { gap: 20px; }
+.bf-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bf-pct { font-size: 17px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.bf-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: end; }
+.bf-name { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; flex-wrap: wrap; }
+.bf-name span { font-size: 15px; font-weight: 400; color: var(--text2); }
+.bf-amt { display: block; font-size: 64px; line-height: 1.02; margin: 8px 0 4px; }
+.bf-prev { font-size: 15px; color: var(--text3); }
+.bf-side { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.bf-why { font-size: 20px; line-height: 1.35; letter-spacing: -0.01em; max-width: 40ch; color: var(--text2); }
+.bf-why b { color: var(--text); font-weight: 600; }
+a.btn { text-decoration: none; }
+
+.mcols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+.mcol { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.main > .pnl, .mcols .pnl { flex-shrink: 0; }
+
+.m-list { display: flex; flex-direction: column; }
+.m-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--hair); }
+.m-row:first-child { border-top: 0; }
+.m-row.pay { grid-template-columns: minmax(0, 1fr) auto; }
+.m-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-name { font-size: 15px; color: var(--text); }
+.m-sub { font-size: 13px; color: var(--text3); }
+.m-sub .code { color: var(--text2); }
+.m-amt { font-size: 17px; color: var(--text2); }
+.m-amt b { font-weight: 500; }
+.m-tot { font-size: 13px; color: var(--text2); }
+.m-tot b { font-weight: 500; }
+
+.bud-list { display: flex; flex-direction: column; gap: 18px; }
+.bud { display: flex; flex-direction: column; gap: 8px; }
+.bud-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bud-pct { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.bud-track { height: 14px; border-radius: 999px; border: 1px solid var(--hair2); overflow: hidden; }
+.bud-fill { height: 100%; background: var(--text3); border-radius: 999px; }
+.bud-fill.top { background: var(--accent); }
+.bud-sub { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text3); }
+.bud-nudge { font-size: 14px; color: var(--text); }
+
+.m-load { display: grid; place-items: center; border-radius: var(--r12); border: 1px solid var(--hair); font-size: 14px; color: var(--text2); }
+.m-err { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 15px; color: var(--text2); }
+.m-err .btn { height: 48px; }
+.m-empty { padding: 20px; border-radius: var(--r12); border: 1px solid var(--hair); font-size: 14px; color: var(--text2); }
+
+@media (max-width: 899px) {
+  .bf-main, .mcols { grid-template-columns: minmax(0, 1fr); }
+  .bf-amt { font-size: 40px; }
+  .main header .seg { align-self: stretch; }
+  .main header .seg button { flex: 1; }
+  .pnl.focal { padding: 20px; }
+}
