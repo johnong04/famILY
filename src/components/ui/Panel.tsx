@@ -20,10 +20,10 @@ export function Panel({
   return (
     <section className={`pnl${focal ? " focal" : ""}${className ? ` ${className}` : ""}`}>
       {title && (
-        <h2>
-          {title}
-          {meta != null && <span>{meta}</span>}
-        </h2>
+        <div className="pnl-h">
+          <h2>{title}</h2>
+          {meta != null && <span className="pnl-m">{meta}</span>}
+        </div>
       )}
       {children}
     </section>

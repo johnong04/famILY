@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Approval, Decision } from "@/lib/contract";
+import { formatRMText } from "@/lib/format";
 import { Button } from "../ui/Button";
 import { Chip, type ChipTone } from "../ui/Chip";
 import { Money } from "../ui/Money";
@@ -41,7 +42,7 @@ function view(d: Decision, a: Approval | undefined) {
 }
 
 /** The focal object of the chat: what I understood, the rail, and the verdict. Driven only by contract fields. */
-export function IntentCard({ decision, approval }: { decision: Decision; approval?: Approval }) {
+export function IntentCard({ decision, approval, condensed }: { decision: Decision; approval?: Approval; condensed?: boolean }) {
   const d = decision;
   const { rail, tone, label, note } = view(d, approval);
   const i = d.intent;
@@ -49,6 +50,15 @@ export function IntentCard({ decision, approval }: { decision: Decision; approva
   const [told, setTold] = useState(false);
   const open = !approval || approval.status === "pending" || approval.status === "call";
 
+  // Beside Family / Money / Arena the card is a quiet one-line status; the full card lives on /chat and the focal Family panel.
+  if (condensed) {
+    return (
+      <div className="intent mini" data-reason={d.reasonCode} data-tone={tone}>
+        <Chip tone={tone}>{label}</Chip>
+        <span>{scam ? "Possible scam" : [i.payeeName, i.amountSen != null ? formatRMText(i.amountSen) : null].filter(Boolean).join(" ")}</span>
+      </div>
+    );
+  }
   return (
     <div className={`intent rise${scam ? " scam" : ""}`} data-reason={d.reasonCode} data-tone={tone}>
       {scam ? <h3 className="scam-h">Stop. This may be a scam.</h3> : <h3 className="intent-h">I understood</h3>}

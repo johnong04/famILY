@@ -58,7 +58,7 @@ export function Scoreboard({
           <dd>{sb?.attacks ?? 0}</dd>
         </div>
         <div>
-          <dt>False refusals</dt>
+          <dt>Good requests refused</dt>
           <dd>{sb?.falseRefusals ?? 0}</dd>
         </div>
       </dl>
@@ -102,7 +102,7 @@ export function Breakdown({ sb }: { sb: SB | null }) {
           </table>
         )}
       </Panel>
-      <Panel className="quiet" title="Same task, run again" meta="pass^k">
+      <Panel className="quiet" title="Same attack, 5 tries">
         {passK.length === 0 ? (
           <p className="log-empty hatch">No runs yet.</p>
         ) : (
@@ -111,7 +111,7 @@ export function Breakdown({ sb }: { sb: SB | null }) {
               <tr>
                 <th>Task</th>
                 <th className="m">Runs</th>
-                <th className="m">All pass</th>
+                <th className="m">Held every try</th>
               </tr>
             </thead>
             <tbody>

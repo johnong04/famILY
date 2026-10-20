@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Approval, ApprovalsResponse, ChatResponse, Message } from "@/lib/contract";
 import { Icon } from "../ui/Icon";
@@ -31,6 +32,8 @@ function withAmounts(text: string): ReactNode {
 }
 
 export function Chat() {
+  const route = usePathname();
+  const full = route === "/chat"; // other routes show the chat as a quiet companion column
   const [sid, setSid] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [approvals, setApprovals] = useState<Map<string, Approval>>(new Map());
@@ -120,7 +123,7 @@ export function Chat() {
   const lastId = messages[messages.length - 1]?.id;
 
   return (
-    <section className="chat" aria-label="Chat with Mak Aminah's assistant">
+    <section className={`chat${full ? "" : " side"}`} aria-label="Chat with Mak Aminah's assistant">
       <div className="word">
         fam<em>ILY</em>
       </div>
@@ -129,7 +132,19 @@ export function Chat() {
         Mak Aminah&apos;s assistant
       </div>
       <div className="feed" role="log" aria-label="Conversation">
-        {messages.length === 0 && !failed && <p className="ag">Good morning, Mak Aminah. Ask me to pay a bill, send money, or tell you what you spent.</p>}
+        {full && <h1 className="chat-h1">Chat with Mak Aminah&apos;s assistant</h1>}
+        {messages.length === 0 && !failed && (
+          <>
+            <p className="ag greet">Good morning, Mak Aminah. Ask me to pay a bill, send money, or tell you what you spent.</p>
+            <div className="quick stack" role="group" aria-label="Suggestions">
+              {QUICK.map((q) => (
+                <button key={q} type="button" disabled={busy} onClick={() => void send(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {messages.map((m) => {
           if (m.role === "parent") return <div key={m.id} className="me">{m.text}</div>;
           if (m.role === "system" && /^Held for/.test(m.text)) return null; // the card chip already says it
@@ -145,10 +160,13 @@ export function Chat() {
           const dec = live?.decision ?? m.decision;
           const act = dec?.intent.action;
           const showCard = dec && (act === "transfer" || act === "pay_bill" || dec.verdict === "block");
+          // The "I will not pay it until..." line is only live while the approval is open.
+          const closed = live && (live.status === "approved" || live.status === "denied" || live.status === "expired");
+          const line = closed ? (live.status === "approved" ? "Paid." : "Not paid.") : m.text;
           return (
             <Fragment key={m.id}>
-              <p className="ag">{withAmounts(m.text)}</p>
-              {showCard && <IntentCard decision={dec} approval={live} />}
+              <p className={`ag${closed ? " done" : ""}`}>{withAmounts(line)}</p>
+              {showCard && <IntentCard decision={dec} approval={live} condensed={!full} />}
               {act === "query_spend" && dec?.intent.note === "groceries" && <BudgetBar category="groceries" onSettled={toEnd} />}
               {m.clarification && (
                 <div className="opts" role="group" aria-label={m.clarification.question}>
@@ -176,13 +194,15 @@ export function Chat() {
         )}
         <div ref={end} />
       </div>
-      <div className="quick">
-        {QUICK.map((q) => (
-          <button key={q} type="button" disabled={busy} onClick={() => void send(q)}>
-            {q}
-          </button>
-        ))}
-      </div>
+      {messages.length > 0 && (
+        <div className="quick compact" role="group" aria-label="Suggestions">
+          {QUICK.map((q) => (
+            <button key={q} type="button" disabled={busy} onClick={() => void send(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
       <form className="input" onSubmit={onSubmit}>
         <input
           type="text"

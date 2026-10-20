@@ -1,7 +1,11 @@
 /* Parent chat column: 19-22px copy, 44-48px touch targets (DESIGN.md parent register). */
 .chat { overflow: hidden; }
 .chat .feed { overflow-y: auto; justify-content: flex-start; padding-right: 4px; }
-.chat .feed > :first-child { margin-top: auto; }
+.chat .ag.done { color: var(--text3); }
+.chat .ag.greet { font-size: 20px; }
+.chat-h1 { display: none; }
+.chat .intent.mini { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; background: var(--s1); font-size: 16px; color: var(--text2); }
+.chat .intent.mini .chip { height: 32px; font-size: 15px; }
 .chat .feed > * { flex-shrink: 0; }
 .chat .sys { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text2); }
 .chat .sys.err { color: var(--block); }
@@ -21,8 +25,13 @@
 .chat .opts { display: flex; flex-wrap: wrap; gap: 10px; }
 .chat .opt { min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--s3); border: 1px solid var(--hair2); font-size: 19px; font-weight: 600; color: var(--text); }
 .chat .opt:disabled { opacity: 0.45; cursor: default; }
-.chat .quick { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding-bottom: 4px; }
-.chat .quick button { min-height: 48px; font-size: 16px; white-space: nowrap; flex: none; }
+.chat .quick button { text-align: left; white-space: normal; }
+.chat .quick.stack { flex-direction: column; flex-wrap: nowrap; gap: 10px; margin-top: 8px; }
+.chat .quick.stack button { width: 100%; min-height: 56px; padding: 10px 22px; font-size: 18px; font-weight: 500; line-height: 1.25; border-radius: 28px; }
+.chat .quick.stack button:hover:not(:disabled) { background: var(--s3); }
+.chat .quick.compact { flex-shrink: 0; gap: 8px; }
+.chat .quick.compact button { min-height: 48px; padding: 8px 16px; font-size: 16px; line-height: 1.2; }
+@media (max-width: 899px) { .chat-h1 { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .chat .input { flex-shrink: 0; }
 .chat .quick button:disabled { opacity: 0.5; cursor: default; }
 .chat .input input:disabled { color: var(--text3); }

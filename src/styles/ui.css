@@ -81,5 +81,6 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 /* panels */
 .pnl { background: var(--s1); border: 1px solid var(--hair); border-radius: var(--r20); padding: 18px 20px; display: flex; flex-direction: column; min-height: 0; }
 .pnl.focal { border-color: var(--hair2); padding: 24px 28px; }
-.pnl h2 { font-size: 15px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; color: var(--text2); }
-.pnl h2 span { font-weight: 400; color: var(--text3); font-size: 13px; }
+.pnl-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pnl h2 { font-size: 15px; font-weight: 600; color: var(--text2); }
+.pnl-m { font-weight: 400; color: var(--text3); font-size: 13px; }

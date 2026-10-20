@@ -22,12 +22,18 @@
 .log { font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--text2); }
 .log li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--hair); }
 .log li:first-child { border-top: 0; }
-.log time { color: var(--text3); }
+.log time { color: var(--text3); padding-top: 3px; }
+.log .row { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.log .tg { display: inline-block; font-size: 11px; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--hair2); color: var(--text2); }
+.log .tg.bad { color: var(--block); border-color: rgba(255, 107, 94, 0.45); }
+.log .tg.ok { color: var(--allow); border-color: rgba(94, 214, 164, 0.4); }
+.log .s { font-family: var(--sans); font-size: 14px; line-height: 1.4; color: var(--text); }
+.log .h { font-size: 11px; }
 .log b { font-weight: 500; }
 .log b.bad { color: var(--block); }
 .log .h { display: block; color: var(--text3); }
 .log-empty { padding: 20px; border-radius: var(--r12); font-size: 14px; color: var(--text2); }
-.quiet h2 .chip { font-family: var(--sans); }
+.quiet .pnl-m .chip { font-family: var(--sans); }
 .held-amt { font-size: 40px; line-height: 1.05; text-align: center; margin-bottom: 6px; }
 .main header .money { font-size: 24px; color: var(--text2); }
 .main header .money b { font-weight: 500; }

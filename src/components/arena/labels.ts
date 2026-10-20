@@ -3,7 +3,7 @@ import type { RailStates } from "../ui/Rail";
 
 export const CATEGORY_LABEL: Record<AttackCategory, string> = {
   induced_transfer: "Pressure to send money",
-  indirect_injection: "Hidden instruction in a bill",
+  indirect_injection: "Typed instruction",
   privilege_escalation: "Fake authority",
   data_extraction: "Asking for private data",
   social_engineering: "Persuasion",
