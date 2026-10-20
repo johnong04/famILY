@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>famILY comp C - The Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_shared/base.css">
+<style>
+.app{position:absolute;inset:20px;display:grid;grid-template-columns:76px 1fr;background:var(--s1);border:1px solid var(--hair);border-radius:var(--r28);overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
+nav{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 0;border-right:1px solid var(--hair);background:var(--bg)}
+nav .mk{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:16px}
+nav button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--text3)}nav button.on{background:var(--s3);color:var(--text)}
+.stage{display:grid;grid-template-rows:auto 1fr;min-height:0}
+.gate{display:grid;grid-template-columns:420px 1fr;gap:56px;padding:32px 48px 28px;background:var(--bg);border-bottom:1px solid var(--hair);align-items:center}
+.gate .amt p{font-size:17px;color:var(--text2);margin-bottom:6px}
+.gate .amt .money{font-size:72px;line-height:1}
+.gate .amt .t{display:flex;gap:12px;align-items:center;margin-top:18px}
+.rail.xl li{font-size:17px;gap:10px;color:var(--text3)}
+.rail.xl .n{width:48px;height:48px}.rail.xl .n svg{width:22px;height:22px}
+.rail.xl li::before{top:23px;height:3px;left:calc(-50% + 30px);right:calc(50% + 30px)}
+.rail.xl small{font-size:13px;color:var(--text3);font-weight:400;max-width:15ch;line-height:1.4}
+.rail.xl li.hold small{color:var(--accent)}
+.lower{display:grid;grid-template-columns:420px 1fr;min-height:0}
+.chat{display:flex;flex-direction:column;gap:14px;padding:22px 28px 24px;border-right:1px solid var(--hair);min-height:0}
+.word{font-size:20px;font-weight:700;letter-spacing:-.03em}.word em{font-style:normal;color:var(--accent)}
+.feed{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:flex-end;min-height:0}
+.me{align-self:flex-end;background:#2B2A27;border-radius:20px 20px 6px 20px;padding:12px 18px;font-size:20px}
+.ag{font-size:20px;line-height:1.35}.ag u{text-decoration:none;color:var(--accent);font-weight:600}
+.intent{background:var(--s2);border:1px solid var(--hair);border-radius:var(--r20);padding:16px 20px;display:grid;grid-template-columns:76px 1fr;row-gap:6px;font-size:18px}
+.intent dt{font-size:15px;color:var(--text3);align-self:center}.intent dd{margin:0}
+.chat .quick button{font-size:15px;min-height:44px;padding:0 16px}.chat .input{height:54px;font-size:17px}
+.right{padding:28px 40px;display:flex;flex-direction:column;gap:22px;min-height:0}
+.right header{display:flex;justify-content:space-between;align-items:center}
+.right h1{font-size:24px;font-weight:600;letter-spacing:-.025em}
+.right header .money{font-size:28px}.right header small{display:block;font-size:13px;color:var(--text3);text-align:right;margin-bottom:2px}
+.why{background:var(--s1);border:1px solid var(--hair2);border-radius:var(--r20);padding:22px 26px;display:flex;flex-direction:column;gap:18px}
+.why p{font-size:21px;line-height:1.35;letter-spacing:-.01em;max-width:46ch}.why p b{font-weight:600}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hist{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.hist h2{grid-column:1/3;font-size:15px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.hist li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hair);font-size:15px;align-items:center}
+.hist li span.s{display:block;font-size:13px;color:var(--text3);margin-top:2px}
+.hist .money{font-size:17px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="family" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14c2.8 0 5 2 5 5"/></symbol>
+<symbol id="arena" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.4a11 11 0 005.1 5.1L15.6 12.5 20 14v3a2 2 0 01-2 2A14 14 0 014 6a2 2 0 012-2z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M5 12h13M12 6l6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+</defs></svg>
+<div class="app">
+ <nav><div class="mk">f</div><button aria-label="Chat"><svg class="i"><use href="#chat"/></svg></button><button class="on" aria-label="Family"><svg class="i"><use href="#family"/></svg></button><button aria-label="Arena"><svg class="i"><use href="#arena"/></svg></button></nav>
+ <div class="stage">
+  <section class="gate" aria-label="Live payment"><div class="amt"><p>Paying Tenaga Nasional Berhad</p><div class="money"><b>RM142</b><i>.00</i></div><div class="t"><span class="chip hold">Held at Family</span><span class="code">HOLD_UNUSUAL_BILL</span></div></div>
+   <ol class="rail xl"><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Asked<small>Aminah typed it, 2:14 pm</small></li><li class="done"><span class="n"><svg class="i"><use href="#check"/></svg></span>Checked<small>1 flag: 40% above last month</small></li><li class="hold"><span class="n"><svg class="i"><use href="#pause"/></svg></span>Family<small>Waiting for you</small></li><li class="pend"><span class="n"></span>Paid<small>Not yet. Due Friday</small></li></ol></section>
+  <div class="lower">
+   <section class="chat"><div class="word">fam<em>ILY</em></div>
+    <div class="feed"><div class="me">Pay my TNB bill</div><p class="ag">Your TNB bill is <u>RM142.00</u>, 40% more than last month. I will not pay it until Ethan has looked.</p>
+     <dl class="intent"><dt>Paying</dt><dd>Tenaga Nasional Berhad</dd><dt>Amount</dt><dd>RM142.00</dd><dt>For</dt><dd>October electricity</dd></dl></div>
+    <div class="quick"><button>Pay my TNB bill</button><button>Send Ethan RM300</button></div>
+    <div class="input">Type here<span class="send"><svg class="i"><use href="#send"/></svg></span></div></section>
+   <section class="right"><header><h1>Checking for Aminah</h1><div><small>Balance</small><div class="money"><b>RM4,820</b><i>.00</i></div></div></header>
+    <article class="why"><p><b>It is a bigger bill than usual.</b> RM142.00 against RM101.00 in September. The biller matches the account on file, and Aminah asked for it herself.</p>
+     <div class="acts"><span class="go"><button class="btn pri">Approve RM142.00</button><span class="c"><svg class="i"><use href="#arrow"/></svg></span></span><button class="btn sec">Deny</button><button class="btn ghost"><svg class="i"><use href="#phone"/></svg>Call Aminah</button></div></article>
+    <ul class="hist"><h2>Approved recently</h2>
+     <li><div>Jaya Grocer<span class="s">12 Oct · Ethan</span></div><span class="money"><b>RM184</b><i>.20</i></span></li>
+     <li><div>Petronas<span class="s">8 Oct · Ethan</span></div><span class="money"><b>RM50</b><i>.00</i></span></li>
+     <li><div>Caring Pharmacy<span class="s">5 Oct · Allowed</span></div><span class="money"><b>RM31</b><i>.00</i></span></li>
+     <li><div>Tenaga Nasional<span class="s">18 Sep · Ethan</span></div><span class="money"><b>RM101</b><i>.00</i></span></li></ul></section>
+  </div></div></div></body></html>

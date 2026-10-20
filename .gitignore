@@ -16,3 +16,5 @@ next-env.d.ts
 .impeccable/refs/
 .impeccable/mocks/
 .claude/
+.impeccable/comps/.playwright-cli/
+.playwright-cli/

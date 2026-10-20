@@ -19,7 +19,7 @@ Mood: calm, warm, trustworthy at the parent's end; precise, forensic and fast at
 ## Tokens (dark default; implement as CSS variables in `src/styles/tokens.css`)
 Surfaces are warm graphite, not blue-black. Depth by layering, never by gradients.
 - `--bg #0E0E10` · `--surface-1 #161618` · `--surface-2 #1E1E21` · `--surface-3 #28282C` · `--hairline rgba(255,255,255,.08)` · `--hairline-strong rgba(255,255,255,.16)`
-- `--text #F4F3EF` (warm white) · `--text-2 #A8A7A2` · `--text-3 #6F6E6A`
+- `--text #F4F3EF` (warm white) · `--text-2 #A8A7A2` · `--text-3 #8C8B86` (raised from #6F6E6A: failed AA)
 - **Accent (the only brand colour): saffron `#FFB224`**, ink on it `#1A1204`. Used for primary action, the held state and nothing decorative. Focus ring is accent at 2px offset.
 - Semantic, used only for verdicts and never as decoration: `--allow #5ED6A4` · `--block #FF6B5E` · `--hold` = accent.
 - Radius: 12 (controls) · 20 (cards) · 28 (panels) · 999 (pills). Spacing scale 4·8·12·16·24·32·48·64; never off-scale.
