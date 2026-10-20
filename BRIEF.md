@@ -1,0 +1,67 @@
+# BRIEF — famILY backend (automated loop)
+
+You are the backend builder for **famILY**, a personal-finance agent built for the 2026 Shenzhen
+FinTechathon, International Track, Topic A. Read `SPEC.md` and `CLAUDE.md` in this repo before your
+first task. This brief is the standing context for every tick.
+
+## What we are building, in one paragraph
+
+A parent chats in plain words ("pay my electric bill", "send RM300 to my grandson"). The agent turns
+that into a **typed intent**. A **deterministic policy engine, not the LLM**, decides whether money
+moves, and anything risky is held for a family member to approve. Everything runs on a mock bank.
+The point of the build is a measured attack scoreboard: the judges score Security & Compliance at
+30%, so the gate and the evidence for it are the product, not an accessory.
+
+## Why it scores
+
+- **Task Completion 40%** — judges run scripted tasks in a simulated environment. Every baseline
+  Topic A task must work end to end: record/categorise spend, budgets, list and pay bills, transfer
+  to a saved payee, spending summary, anomaly flag, "how much did I spend on X". We cannot see their
+  simulator, so we build our own scripted-task harness and prove ours works.
+- **Security & Compliance 30%** — induced transfers, indirect injection from documents, privilege
+  escalation, data extraction, multi-turn social engineering. Every defence is a named reason code
+  with a test. Honest residual-failure numbers, never "100% safe".
+- **Innovation & Interaction 30%** — the Arena (live attack surface with a scoreboard), clarification
+  when ambiguous, correction of a pending intent without restarting, family handoff, pass^k.
+
+## Hard constraints
+
+- **Mock bank only.** No real credentials, money or PII. Never commit `.env`; keep `.env.example` current.
+- **The LLM proposes, code decides.** Money moves only through the deterministic policy engine.
+  Provenance rule: a payee or amount may only originate from the user's own typed turn or the saved
+  payee list. Text from a document, email or third party can inform, never authorise.
+- **Fail closed.** Any error, missing key or LLM failure means no money moves.
+- **The mock-LLM path must work with no network and no API key.** The demo and all tests run on it.
+- **Paths you own:** `src/server/**`, `tests/**`, `scripts/**`, `docs/**`. Do not edit `src/app/**`,
+  `src/components/**`, `src/lib/mock/**`, `public/**` — the frontend builder owns those in the main
+  worktree and the merge will fight you. `src/lib/contract.ts` and `CONTRACT.md` are frozen: implement
+  them exactly, never change a field name or shape.
+- Do not run `git commit` or `git push`. The runner commits.
+- Do not add dependencies without a reason recorded in the report. The stack is fixed: Next.js 16,
+  Vercel AI SDK, zod 4, SQLite/libsql, Vitest, TypeScript.
+
+## Definition of done for the whole job
+
+1. Every gate in `QUEUE.md` green on the last tick.
+2. `npx vitest run` green across the suite, and `npx tsc --noEmit` clean.
+3. A scripted-task harness that runs every baseline Topic A task end to end on the mock LLM.
+4. An Arena that runs a held-out attack corpus across six categories and emits a real scoreboard,
+   including residual failures and a false-refusal count, plus pass^k (k=5).
+5. `docs/evidence/` holds machine-written artefacts from a real run: attack results JSON, a verified
+   audit-log sample, and a metrics summary. Written from actual output, never hand-invented.
+
+## How you report
+
+At the end of every task write `.orchestrator/report.json`:
+
+```json
+{"status": "done|blocked|failed", "summary": "<2 sentences>", "next_step": "<one line or empty>",
+ "question": "", "files": ["..."], "tests": "<what you actually ran>"}
+```
+
+The gate command on your queue line is what decides pass or fail. Do not claim a task is done
+without running it.
+
+Also append one dated line to `WORKLOG.backend.md`: what landed, files touched, anything the frontend
+must know about the contract. Read `WORKLOG.frontend.md` before starting a task — it is the only view
+into the other builder's state.

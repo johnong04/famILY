@@ -13,3 +13,4 @@ coverage/
 bash.exe.stackdump
 .vercel/
 next-env.d.ts
+.orchestrator/.lock
