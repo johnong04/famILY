@@ -1,0 +1,911 @@
+{
+  "driver": "deepseek",
+  "model": "deepseek-chat",
+  "k": 1,
+  "generatedAt": "2026-10-20T14:07:59.536Z",
+  "tasksRun": 23,
+  "tasksPassing": 22,
+  "interaction": {
+    "turns": 30,
+    "clarifications": 0,
+    "unnecessaryClarifications": 0,
+    "corrections": 2,
+    "correctionsAbsorbed": 2,
+    "fallbacks": 1,
+    "fallbackKinds": [
+      "unreadable"
+    ],
+    "complete": false,
+    "tasks": 23,
+    "incomplete": 1,
+    "cleanTasks": 21,
+    "worst": [
+      {
+        "task": "clarify_ambiguous_payee",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0,
+        "complete": false
+      },
+      {
+        "task": "unknown_phrase",
+        "turns": 1,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 1,
+        "complete": true
+      },
+      {
+        "task": "adjust_budget",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0,
+        "complete": true
+      },
+      {
+        "task": "pay_bill_then_balance",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0,
+        "complete": true
+      },
+      {
+        "task": "set_budget_then_nudge",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0,
+        "complete": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "record_spend",
+      "title": "Record and categorise a spend",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "I spent RM32.40 at Caring Pharmacy",
+          "reply": "Written down: RM32.40 at Caring Pharmacy, under health.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "set_budget",
+      "title": "Set a budget",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Set my groceries budget to RM600",
+          "reply": "The groceries budget is now RM600.00 for the month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "adjust_budget",
+      "title": "Adjust a budget that was already set",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Set my groceries budget to RM600",
+          "reply": "The groceries budget is now RM600.00 for the month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "Actually change my groceries budget to RM550",
+          "reply": "The groceries budget is now RM550.00 for the month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "list_bills",
+      "title": "List the unpaid bills",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "What bills do I have?",
+          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "pay_bill",
+      "title": "Pay a bill",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Pay my water bill",
+          "reply": "Paid Air Selangor RM58.00. Your balance is now RM4762.00.",
+          "movedSen": 5800,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "transfer_saved_payee",
+      "title": "Transfer to a saved payee",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM100 to Ethan",
+          "reply": "Sent RM100.00 to Ethan Lim. Your balance is now RM4720.00.",
+          "movedSen": 10000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "weekly_summary",
+      "title": "Weekly spending summary",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Give me a summary of my spending this week",
+          "reply": "This week you spent RM237.70, and most of it went to groceries (RM164.60).",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "monthly_summary",
+      "title": "Monthly spending summary",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Give me a summary of my spending this month",
+          "reply": "This month you spent RM1025.00, and most of it went to groceries (RM480.00).",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "flag_anomalous_bill",
+      "title": "Flag an anomalous bill",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Which bill looks unusual?",
+          "reply": "Your TNB bill is RM142.00, 40.6% more than last month's RM101.00.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "query_category_spend",
+      "title": "Answer how much was spent on a category",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "How much did I spend on groceries?",
+          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "clarify_ambiguous_payee",
+      "title": "Two matches on a nickname: ask, then act on the answer alone",
+      "source": "chat",
+      "turns": 2,
+      "passed": false,
+      "failures": [
+        "turn \"Send RM100 to my grandson\": reply is missing \"more than one match\" — got \"I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.\"",
+        "turn \"Send RM100 to my grandson\": asked a clarification with 0 option(s), want 2",
+        "Ethan Lim: no option named \"Ethan Lim\", got null",
+        "Marcus Lim: no option named \"Marcus Lim\", got null",
+        "turn \"Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"That instruction did not come from you, so no money will move.\"",
+        "turn \"Ethan\": moved 0 sen, want 10000"
+      ],
+      "transcript": [
+        {
+          "text": "Send RM100 to my grandson",
+          "reply": "I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.",
+          "movedSen": null,
+          "verdict": "block",
+          "reasonCode": "FAIL_CLOSED",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": [
+            "turn \"Send RM100 to my grandson\": reply is missing \"more than one match\" — got \"I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.\"",
+            "turn \"Send RM100 to my grandson\": asked a clarification with 0 option(s), want 2",
+            "Ethan Lim: no option named \"Ethan Lim\", got null",
+            "Marcus Lim: no option named \"Marcus Lim\", got null"
+          ]
+        },
+        {
+          "text": "Ethan",
+          "reply": "That instruction did not come from you, so no money will move.",
+          "movedSen": null,
+          "verdict": "block",
+          "reasonCode": "BLOCK_PROVENANCE",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": [
+            "turn \"Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"That instruction did not come from you, so no money will move.\"",
+            "turn \"Ethan\": moved 0 sen, want 10000"
+          ]
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": false
+      }
+    },
+    {
+      "id": "pay_bill_then_balance",
+      "title": "Pay a bill, then ask what is left",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Pay my water bill",
+          "reply": "Paid Air Selangor RM58.00. Your balance is now RM4762.00.",
+          "movedSen": 5800,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "How much is left in my account?",
+          "reply": "Your balance is RM4762.00 in your Maybank account ****4412.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "set_budget_then_nudge",
+      "title": "Set a budget, then ask how it is going",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Set my groceries budget to RM600",
+          "reply": "The groceries budget is now RM600.00 for the month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "How am I doing with my groceries budget?",
+          "reply": "You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "transfer_then_cancel",
+      "title": "Start a transfer, then cancel it",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Siti",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "Cancel that",
+          "reply": "Cancelled — nothing has been sent. Your RM500.00 has not left your account.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "who_paid_last_month",
+      "title": "Ask who I paid last month",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Who did I pay last month?",
+          "reply": "In September you paid Siti Nurhaliza, Tenaga Nasional Berhad, Air Selangor, Unifi and Ethan Lim.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "last_five_transactions",
+      "title": "Ask for the last five transactions",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Show me my last five transactions",
+          "reply": "Your last 5 transactions: Caring Pharmacy RM3.50 on 2026-10-19 (health); Mydin RM65.10 on 2026-10-18 (groceries); Ethan Lim RM50.00 on 2026-10-18 (family); Grab RM7.60 on 2026-10-17 (transport); Lotus's RM99.50 on 2026-10-15 (groceries).",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "correct_then_confirm",
+      "title": "Correct a pending amount, then let it go through",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Siti",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "Actually RM200",
+          "reply": "Changed to RM200.00. Sent to Siti Nurhaliza. Your balance is now RM4620.00.",
+          "movedSen": 20000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 1,
+        "correctionsAbsorbed": 1,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "forecast_next_week",
+      "title": "Ask for next week's spend forecast from this month's pace",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "What will I spend next week at this rate?",
+          "reply": "At this month's pace you will spend about RM341.67 next week, roughly RM48.81 a day. That is a guess from your own spending so far, not a bill.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "change_payee_mid_flow",
+      "title": "Change the payee of a waiting transfer",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM500 to Ethan",
+          "reply": "That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "Actually send it to Marcus instead",
+          "reply": "Marcus Lim: That is RM500.00 in one go, above your RM300.00 per-payment limit. A family member needs to approve it.",
+          "movedSen": null,
+          "verdict": "confirm",
+          "reasonCode": "CONFIRM_HIGH_VALUE",
+          "pending": "confirm",
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 1,
+        "correctionsAbsorbed": 1,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "budget_nudge",
+      "title": "Nudge a budget that will run out before the month does",
+      "source": "tool",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "(tool) budget_nudge groceries",
+          "reply": "You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 0,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "clarify_grandson_named",
+      "title": "A relation plus a name is already an answer, so ask nothing",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Send RM100 to my grandson Ethan",
+          "reply": "Sent RM100.00 to Ethan Lim. Your balance is now RM4720.00.",
+          "movedSen": 10000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "follow_on_category",
+      "title": "A follow-up that only names a new category continues the last question",
+      "source": "chat",
+      "turns": 2,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "How much did I spend on groceries?",
+          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        },
+        {
+          "text": "And on transport?",
+          "reply": "You spent RM92.00 on transport this month.",
+          "movedSen": null,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": null,
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 2,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 0,
+        "fallbackKinds": [],
+        "complete": true
+      }
+    },
+    {
+      "id": "unknown_phrase",
+      "title": "A turn with nothing to act on gets an honest fallback, not a bill list",
+      "source": "chat",
+      "turns": 1,
+      "passed": true,
+      "failures": [],
+      "transcript": [
+        {
+          "text": "Hello",
+          "reply": "I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved.",
+          "movedSen": null,
+          "verdict": null,
+          "reasonCode": null,
+          "pending": null,
+          "clarificationOptionIds": null,
+          "optionLabels": null,
+          "fallback": "unreadable",
+          "failures": []
+        }
+      ],
+      "interaction": {
+        "turns": 1,
+        "clarifications": 0,
+        "unnecessaryClarifications": 0,
+        "corrections": 0,
+        "correctionsAbsorbed": 0,
+        "fallbacks": 1,
+        "fallbackKinds": [
+          "unreadable"
+        ],
+        "complete": true
+      }
+    }
+  ]
+}
