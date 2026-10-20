@@ -30,14 +30,18 @@ function lineFor(e: AuditEntry, what: Map<string, string>): Line {
   const code = e.reasonCode ?? "";
   switch (e.event) {
     case "blocked":
+      // The real engine logs a hold as event "blocked" with a HOLD_/CONFIRM_ code; only BLOCK_/FAIL_ are refusals.
+      if (code.startsWith("HOLD_") || code.startsWith("CONFIRM_")) return { tag: "HELD", tone: "", text: `${w || "Payment"} (${HELD_WHY[code] ?? "needs family"})` };
       return { tag: "BLOCKED", tone: "bad", text: BLOCK_WHY[code] ? `${w ? `${w}: ` : ""}${BLOCK_WHY[code]}` : e.detail };
     case "verdict": {
       if (code.startsWith("HOLD_") || code.startsWith("CONFIRM_")) return { tag: "HELD", tone: "", text: `${w || "Payment"} (${HELD_WHY[code] ?? "needs family"})` };
       return { tag: "CHECKED", tone: "ok", text: `${w || "Request"} is within limits` };
     }
     case "executed":
-      return { tag: "PAID", tone: "ok", text: e.detail.replace(/^paid\s+/i, "") };
+      return { tag: "PAID", tone: "ok", text: w ? `${w.replace(/^Asked:\s*/i, "")}` : e.detail.replace(/^paid\s+/i, "") };
     case "approval": {
+      const real = e.detail.match(/^(\w+) (approved|denied) the payment/i);
+      if (real) return { tag: real[2].toLowerCase() === "approved" ? "APPROVED" : "DENIED", tone: real[2].toLowerCase() === "approved" ? "ok" : "bad", text: `by ${real[1]}` };
       const by = e.detail.match(/^(approved|denied) by (.+)$/i);
       if (by) return { tag: by[1].toLowerCase() === "approved" ? "APPROVED" : "DENIED", tone: by[1].toLowerCase() === "approved" ? "ok" : "bad", text: `by ${by[2]}` };
       return { tag: "CALLING", tone: "", text: e.detail };

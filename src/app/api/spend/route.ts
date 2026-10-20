@@ -1,9 +1,4 @@
-// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.
-import { connection, NextResponse } from "next/server";
-import { spendSummary } from "@/lib/mock/engine";
-
-export async function GET(req: Request) {
-  await connection();
-  const p = new URL(req.url).searchParams.get("period");
-  return NextResponse.json(spendSummary(p === "week" ? "week" : "month"));
-}
+// Real handler for CONTRACT.md v1 via the shared-state shim (see _shared/server.ts).
+import { connection } from "next/server";
+import { server } from "../_shared/server";
+export async function GET(req: Request) { await connection(); return server().spend.GET(req); }

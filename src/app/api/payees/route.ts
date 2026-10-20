@@ -1,9 +1,4 @@
-// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.
-import { NextResponse } from "next/server";
-import type { PayeesResponse } from "@/lib/contract";
-import { PAYEES } from "@/lib/mock/fixtures";
-
-export async function GET() {
-  const res: PayeesResponse = { payees: PAYEES };
-  return NextResponse.json(res);
-}
+// Real handler for CONTRACT.md v1 via the shared-state shim (see _shared/server.ts).
+import { connection } from "next/server";
+import { server } from "../_shared/server";
+export async function GET() { await connection(); return server().payees.GET(); }
