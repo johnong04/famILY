@@ -152,3 +152,28 @@ export function EmptyHeld() {
     </section>
   );
 }
+
+/** Payoff after Approve: all four nodes lit for a few seconds before the card collapses into History. */
+export function PaidCard({ approval: a }: { approval: Approval }) {
+  const d = a.decision;
+  const i = d.intent;
+  const sen = a.execution?.amountSen ?? i.amountSen;
+  const ev: [RailEvidence, RailEvidence, RailEvidence, RailEvidence] = [
+    { title: PROV[i.provenance] ?? "Source not known", sub: clock(d.decidedAt) },
+    { title: "1 flag, other rules passed", sub: FLAG[d.reasonCode] ?? d.reasonCode },
+    { title: `Approved by ${a.resolvedBy ?? "family"}`, sub: "Just now" },
+    { title: "Sent", sub: a.execution?.ref ?? "Done" },
+  ];
+  return (
+    <section className="pnl focal paid rise" aria-live="polite" aria-label="Payment sent" data-reason={d.reasonCode}>
+      <div className="held-top">
+        <Chip tone="allow">Paid</Chip>
+        <Code>{a.execution?.ref ?? d.reasonCode}</Code>
+      </div>
+      <p className="paid-t">
+        Paid {sen != null ? formatRMText(sen) : "the amount"} to {i.payeeName ?? "the payee"}. Aminah has been told.
+      </p>
+      <Rail states={["done", "done", "done", "done"]} evidence={ev} size="hero" className="held-rail seq" />
+    </section>
+  );
+}

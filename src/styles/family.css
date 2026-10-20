@@ -36,3 +36,9 @@
   .held-rail.seq li.done:nth-child(n + 3)::before { transform-origin: left center; animation: draw 0.24s var(--ease) both; }
   @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
+.paid { display: flex; flex-direction: column; gap: 20px; }
+.paid-t { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; max-width: 28ch; }
+.more-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 20px; border-radius: var(--r20); background: var(--s1); border: 1px solid var(--hair2); color: var(--text); font-size: 16px; font-weight: 500; cursor: pointer; text-align: left; }
+.more-row span { color: var(--text2); font-size: 14px; }
+.more-row:hover { background: var(--s2); }
+.more-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

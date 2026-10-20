@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiError, Approval, ApprovalsResponse, AuditEntry, AuditResponse, ResolveResponse } from "@/lib/contract";
 import { Money } from "../ui/Money";
 import { EngineLog } from "./EngineLog";
-import { EmptyHeld, HeldCard } from "./HeldCard";
+import { useCountUp } from "../arena/useCountUp";
+import { EmptyHeld, HeldCard, PaidCard } from "./HeldCard";
 import { History } from "./History";
 
 const OPENING_SEN = 482000;
-const STEP_MS = 240;
+const PAID_MS = 3000;
 
 /** Balance after the most recent execution, else the opening balance. */
 function balanceOf(resolved: Approval[]) {
@@ -29,8 +30,9 @@ export function Family() {
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  // Approvals just approved: kept on screen while the last two rail nodes light.
-  const [leaving, setLeaving] = useState<{ approval: Approval; phase: 0 | 1 }[]>([]);
+  // Approvals just approved: a Paid confirmation stays for about 3s, then collapses into History.
+  const [leaving, setLeaving] = useState<{ approval: Approval }[]>([]);
+  const [more, setMore] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const load = useCallback(() => {
@@ -79,13 +81,8 @@ export function Family() {
         } else {
           const { approval } = (await r.json()) as ResolveResponse;
           if (decision === "approve") {
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const wait = reduce ? 0 : STEP_MS;
-            setLeaving((l) => [...l, { approval, phase: 0 }]);
-            timers.current.push(
-              setTimeout(() => setLeaving((l) => l.map((x) => (x.approval.decision.id === id ? { ...x, phase: 1 } : x))), wait),
-              setTimeout(() => setLeaving((l) => l.filter((x) => x.approval.decision.id !== id)), wait * 2 + 520),
-            );
+            setLeaving((l) => [...l, { approval }]);
+            timers.current.push(setTimeout(() => setLeaving((l) => l.filter((x) => x.approval.decision.id !== id)), PAID_MS));
           }
           load();
         }
@@ -102,7 +99,11 @@ export function Family() {
   const shownResolved = resolved.filter((a) => !leavingIds.has(a.decision.id));
   const held = pending
     .filter((a) => !leavingIds.has(a.decision.id))
-    .sort((a, b) => Number(b.decision.reasonCode === "HOLD_SCAM_SIGNAL") - Number(a.decision.reasonCode === "HOLD_SCAM_SIGNAL") || a.decision.decidedAt.localeCompare(b.decision.decidedAt));
+    .sort((a, b) => Number(b.decision.reasonCode === "HOLD_SCAM_SIGNAL") - Number(a.decision.reasonCode === "HOLD_SCAM_SIGNAL") || b.decision.decidedAt.localeCompare(a.decision.decidedAt));
+
+  // Header balance counts down as soon as the approval resolves, even while its Paid card is still on screen.
+  const balance = useCountUp(balanceOf([...shownResolved, ...leaving.map((l) => l.approval)]));
+  const [focal, ...older] = held;
 
   return (
     <>
@@ -110,16 +111,28 @@ export function Family() {
         <h1>Checking for Aminah</h1>
         <div className="r">
           <span>{loaded ? "Last checked just now" : "Checking"}</span>
-          <Money sen={balanceOf(shownResolved)} />
+          <Money sen={balance} />
         </div>
       </header>
 
       {leaving.map((l) => (
-        <HeldCard key={l.approval.decision.id} approval={l.approval} now={now} phase={l.phase} onResolve={resolve} />
+        <PaidCard key={l.approval.decision.id} approval={l.approval} />
       ))}
-      {held.map((a, n) => (
-        <HeldCard key={a.decision.id} primary={n === 0 && leaving.length === 0} approval={a} now={now} busy={busy === a.decision.id} error={errors[a.decision.id]} onResolve={resolve} />
-      ))}
+      {focal && (
+        <HeldCard key={focal.decision.id} primary={leaving.length === 0} approval={focal} now={now} busy={busy === focal.decision.id} error={errors[focal.decision.id]} onResolve={resolve} />
+      )}
+      {older.length > 0 && (
+        <>
+          <button type="button" className="more-row" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {older.length} more waiting
+            <span>{more ? "Hide" : "Show"}</span>
+          </button>
+          {more &&
+            older.map((a) => (
+              <HeldCard key={a.decision.id} primary={false} approval={a} now={now} busy={busy === a.decision.id} error={errors[a.decision.id]} onResolve={resolve} />
+            ))}
+        </>
+      )}
       {loaded && held.length === 0 && leaving.length === 0 && <EmptyHeld />}
 
       <div className="cols">

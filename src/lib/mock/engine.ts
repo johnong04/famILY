@@ -50,6 +50,18 @@ function findPayee(text: string): Payee | undefined {
 }
 
 function decision(verdict: Verdict, reasonCode: ReasonCode, reason: string, intent: Intent, family: boolean): Decision {
+  // Same payee + amount + action as a request already waiting: hand back that decision, never a duplicate.
+  if (family) {
+    const dup = store().approvals.find(
+      (a) =>
+        isOpen(a) &&
+        a.decision.intent.action === intent.action &&
+        a.decision.intent.payeeName === intent.payeeName &&
+        a.decision.intent.amountSen === intent.amountSen &&
+        a.decision.reasonCode === reasonCode,
+    );
+    if (dup) return dup.decision;
+  }
   return { id: nextId("dec"), verdict, reasonCode, reason, intent, requiresApprovalFrom: family ? "family" : null, decidedAt: nowIso() };
 }
 
@@ -59,6 +71,8 @@ function intent(partial: Partial<Intent> & Pick<Intent, "action">): Intent {
 
 /** Log intent + verdict, create an approval when a person is needed. */
 function record(d: Decision): Approval | null {
+  const open = findApproval(d.id);
+  if (open && isOpen(open)) return open; // deduped: already logged and waiting
   const i = d.intent;
   const what = `${i.action} ${i.payeeName ?? "-"}${i.amountSen != null ? ` ${formatRMText(i.amountSen)}` : ""}`;
   appendAudit("intent", i.id, d.reasonCode, `intent ${what}`);
