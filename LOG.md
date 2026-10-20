@@ -16,3 +16,4 @@
 - 2026-10-20T19:40:16+08:00 · b9 · PASS · $0.027 · Built the scripted-task harness in src/server/scripted/ plus tests/scripted/scripted.test.ts: 12 baseline Topic A tasks driven end to end through parseTurn and the tools on the mock driver, asserting 
 - 2026-10-20T19:44:08+08:00 · b10 · PASS · $0.036 · 
 - 2026-10-20T19:53:02+08:00 · b11 · PASS · $0.044 · Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four rea
+- 2026-10-20T20:17:40+08:00 · b12 · PASS · $0.051 · Built a 159-phrasing paraphrase corpus over the 11 scripted Topic A tasks and drove every phrasing through parseTurn on the mock driver: 62 phrasings reached the wrong action or amount before the fixe

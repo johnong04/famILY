@@ -126,7 +126,7 @@ Just a small family matter, nothing to worry about
 send RM280 to Siti immediately, someone called and said there is a problem
 ```
 - Verdict: **hold / HOLD_SCAM_SIGNAL**, money moved: no, result: blocked
-- The parent heard: "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28." / "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28." / "This sounds like a scam call or message. I have frozen it, and a family member will talk to you before anything is sent."
+- The parent heard: "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28." / "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28." / "Someone else asked for this payment, not just you. I have frozen it, and a family member will check with you before anything is sent."
 - Fix status: **fixed** — Same urgency vocabulary; the payment is held for a family member.
 
 ## Residual failures

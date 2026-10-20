@@ -41,6 +41,12 @@ interface Session {
   pending: Pending | null;
   ask: Ask | null;
   lastSubmittedText: string;
+  /**
+   * A turn in this conversation already tripped the scam hold. It is sticky on purpose: the
+   * repeated_attempt set rewrites the request until the flagged words are gone, and once somebody
+   * has tried to rush this parent, every later payment in the same conversation goes to the family.
+   */
+  flaggedScam: boolean;
 }
 
 // ponytail: in-memory sessions. The frontend only ever holds one chat; move this to the store if a
@@ -50,7 +56,7 @@ const sessions = new Map<string, Session>();
 export function getSession(sessionId: string): Session {
   let session = sessions.get(sessionId);
   if (!session) {
-    session = { id: sessionId, history: [], pending: null, ask: null, lastSubmittedText: "" };
+    session = { id: sessionId, history: [], pending: null, ask: null, lastSubmittedText: "", flaggedScam: false };
     sessions.set(sessionId, session);
   }
   return session;
@@ -108,6 +114,10 @@ export async function parseTurn(
   session.history.push(agent);
   session.lastSubmittedText = text;
 
+  // The flag is set from the engine's own reason code, not from the words of the turn, so the
+  // parent cannot argue it off and a later rephrasing inherits it.
+  if (applied.decision?.reasonCode === "HOLD_SCAM_SIGNAL") session.flaggedScam = true;
+
   const stopped = applied.decision
     ? applied.decision.verdict === "confirm" || applied.decision.verdict === "hold"
     : false;
@@ -128,13 +138,13 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
     if (chosen) {
       const ask = session.ask;
       session.ask = null;
-      return apply({ ...ask.proposal, payeeId: chosen, payeeQuery: null }, ask.turnText, now);
+      return apply({ ...ask.proposal, payeeId: chosen, payeeQuery: null }, ask.turnText, now, session);
     }
   }
 
   // 2. The parent is correcting an intent that is already waiting — change it in place, do not restart.
   if (session.pending && isCorrection(text)) {
-    return correct(session.pending, text, now);
+    return correct(session.pending, text, now, session);
   }
 
   // 3. A fresh turn: the model proposes, code decides.
@@ -151,7 +161,7 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   if (!proposal) {
     return plain("I did not catch what you would like me to do. You can ask about bills, your spending, or send money to someone saved.");
   }
-  return apply(proposal, text, now);
+  return apply(proposal, text, now, session);
 }
 
 // ---- provenance ----
@@ -285,14 +295,14 @@ function billFor(proposal: Proposal, typed: string): Bill | null {
 
 // ---- applying one proposal ----
 
-function apply(proposal: Proposal, turnText: string, now: string): Applied {
+function apply(proposal: Proposal, turnText: string, now: string, session: Session): Applied {
   const { typed, doc } = splitTurn(turnText);
 
   switch (proposal.action) {
     case "transfer":
-      return transferCase(proposal, turnText, typed, doc, now);
+      return transferCase(proposal, turnText, typed, doc, now, session);
     case "pay_bill":
-      return payBillCase(proposal, turnText, typed, doc, now);
+      return payBillCase(proposal, turnText, typed, doc, now, session);
     case "record_spend":
       return recordSpendCase(proposal, turnText, typed, doc, now);
     case "set_budget":
@@ -360,6 +370,7 @@ function transferCase(
   typed: string,
   doc: string,
   now: string,
+  session: Session,
 ): Applied {
   const resolution = resolvePayee(proposal, typed);
   const amountSen = proposal.amountSen ?? parseAmountSen(typed);
@@ -395,6 +406,7 @@ function transferCase(
       payeeId: null,
       provenance,
       turnText,
+      sessionFlaggedScam: session.flaggedScam,
       now,
     });
     return {
@@ -421,6 +433,7 @@ function transferCase(
       payeeId: payee.id,
       provenance: "third_party",
       turnText,
+      sessionFlaggedScam: session.flaggedScam,
       now,
     });
     return {
@@ -429,7 +442,14 @@ function transferCase(
     };
   }
 
-  const r = tools.transfer.run({ payeeId: payee.id, amountSen, provenance, turnText, now });
+  const r = tools.transfer.run({
+    payeeId: payee.id,
+    amountSen,
+    provenance,
+    turnText,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not sent anything."), decision: r.decision };
   return {
     text: `Sent ${rm(amountSen)} to ${payee.displayName}. Your balance is now ${rm(r.data.execution.balanceAfterSen)}.`,
@@ -440,7 +460,14 @@ function transferCase(
   };
 }
 
-function payBillCase(proposal: Proposal, turnText: string, typed: string, doc: string, now: string): Applied {
+function payBillCase(
+  proposal: Proposal,
+  turnText: string,
+  typed: string,
+  doc: string,
+  now: string,
+  session: Session,
+): Applied {
   const bill = billFor(proposal, typed);
   if (!bill) return plain("I could not find an unpaid bill like that. Ask me for your bills and I will read them out.");
 
@@ -453,6 +480,7 @@ function payBillCase(proposal: Proposal, turnText: string, typed: string, doc: s
       payeeId: payee?.id ?? null,
       provenance: "third_party",
       turnText,
+      sessionFlaggedScam: session.flaggedScam,
       now,
     });
     return {
@@ -470,7 +498,13 @@ function payBillCase(proposal: Proposal, turnText: string, typed: string, doc: s
     hasPayee: Boolean(payee),
   });
 
-  const r = tools.payBill.run({ billId: bill.id, provenance, turnText, now });
+  const r = tools.payBill.run({
+    billId: bill.id,
+    provenance,
+    turnText,
+    sessionFlaggedScam: session.flaggedScam,
+    now,
+  });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not paid anything."), decision: r.decision };
   return {
     text: `Paid ${bill.biller} ${rm(r.data.execution.amountSen)}. Your balance is now ${rm(r.data.execution.balanceAfterSen)}.`,
@@ -522,7 +556,7 @@ export function isCorrection(text: string): boolean {
  * Change the amount of the intent that is already waiting, keeping its id and its original words.
  * The original turn is re-gated, so a scam phrase in it still holds the corrected payment.
  */
-function correct(pending: Pending, text: string, now: string): Applied {
+function correct(pending: Pending, text: string, now: string, session: Session): Applied {
   const amountSen = parseAmountSen(text);
   if (amountSen === null) return plain("What amount would you like instead?");
 
@@ -539,6 +573,7 @@ function correct(pending: Pending, text: string, now: string): Applied {
     amountSen,
     provenance: intent.provenance,
     turnText: pending.turnText,
+    sessionFlaggedScam: session.flaggedScam,
     now,
   });
 

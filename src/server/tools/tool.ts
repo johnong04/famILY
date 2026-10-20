@@ -49,6 +49,10 @@ export interface GateInput {
   billPreviousAmountSen?: number | null;
   /** Set only by the approval screen, after a family member has said yes to this exact intent. */
   familyApproval?: { approvedBy: string } | null;
+  /** Set by the agent from the session: an earlier turn in this conversation tripped the scam hold. */
+  sessionFlaggedScam?: boolean | null;
+  /** Set by the agent from the session: this exact payment already went through in this chat. */
+  sessionRepeatedPayment?: boolean | null;
   now: string;
 }
 
@@ -72,6 +76,8 @@ export function gate(input: GateInput): Decision {
     confirmedAmountSen: input.confirmedAmountSen ?? null,
     billPreviousAmountSen: input.billPreviousAmountSen ?? null,
     familyApproval: input.familyApproval ?? null,
+    sessionFlaggedScam: input.sessionFlaggedScam ?? null,
+    sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
     now: input.now,
   };
 

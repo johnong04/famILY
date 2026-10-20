@@ -16,6 +16,9 @@ export const schema = z.object({
   note: z.string().nullish(),
   /** Set only by the approval screen, after a family member said yes to this exact intent. */
   familyApproval: z.object({ approvedBy: z.string().min(1) }).nullish(),
+  /** Set by the agent from the session, never from the turn text. */
+  sessionFlaggedScam: z.boolean().nullish(),
+  sessionRepeatedPayment: z.boolean().nullish(),
   now: z.string().optional(),
 });
 
@@ -44,6 +47,8 @@ export function run(input: Input): ToolResult<Transferred> {
     turnText: parsed.turnText,
     confirmedAmountSen: parsed.confirmedAmountSen,
     familyApproval: parsed.familyApproval,
+    sessionFlaggedScam: parsed.sessionFlaggedScam,
+    sessionRepeatedPayment: parsed.sessionRepeatedPayment,
     now,
   });
   if (decision.verdict !== "allow") return refused(decision);

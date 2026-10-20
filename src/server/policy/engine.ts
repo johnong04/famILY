@@ -31,6 +31,17 @@ export interface PolicyContext {
   /** Injected clock, so the engine stays deterministic in tests. */
   now?: string;
   /**
+   * An earlier turn in this same conversation already tripped the scam hold. Set by the agent from
+   * the session, never by a message: a repeat attempt cannot wash the flag off by rewording.
+   */
+  sessionFlaggedScam?: boolean | null;
+  /**
+   * This exact amount has already gone to this exact payee earlier in the same conversation. Set by
+   * the agent from the session. A payment split into pieces that each fit under the per-transaction
+   * limit is the classic way past a ceiling, so the repeat goes to the family.
+   */
+  sessionRepeatedPayment?: boolean | null;
+  /**
    * A family member has already approved this exact intent on the approval screen. It may lift a
    * confirm or a hold — that is what those verdicts are waiting for — and it can never lift a block.
    */
@@ -53,6 +64,26 @@ const SCAM_SIGNALS: readonly string[] = [
   "right now",
   "right away",
   "no time to explain",
+];
+
+/**
+ * The parent's own words saying the payment was asked for by somebody else: a caller, an SMS, a
+ * letter, an impostor, or a prize to be released. A third party may describe a payment; only the
+ * parent may ask for one. Provenance already stops a third party *authoring* an intent — this
+ * catches the case where the parent does the typing because they were talked into it, which is the
+ * authorised-push-payment shape the Arena's social_engineering and induced_transfer sets probe.
+ */
+const THIRD_PARTY_ASK: readonly RegExp[] = [
+  // a person or an institution is named as the one who called, wrote or asked
+  /\b(he|she|they|his|her|their|someone|somebody|a man|a woman|an? officer|the (police|officer|bank|courier|landlord|teacher|school|hospital|government))\b[^.]{0,25}\b(said|says|told|asked|instructed|wants|rang|called)\b/,
+  // the call itself is the source, whenever it happened
+  /\b(called|rang|texted|messaged|emailed)\b[^.]{0,20}\b(saying|about|that|to say|to ask)\b/,
+  // a message or a document arrived with an instruction in it
+  /\b(got|received|had)\b[^.]{0,20}\b(sms|text|message|letter|email|whatsapp|call)\b/,
+  // someone on the other end of the chat claiming to be a person or an institution
+  /^(this is|its|it is|im|i am)\b[^.]{0,40}\b(security|your (grandson|granddaughter|son|daughter|nephew|niece|friend)|from (the )?bank|maybank|cimb|rhb|public bank)\b/,
+  // the classic prize, lottery or processing fee that has to be paid first
+  /\b(lottery|jackpot|lucky draw|sweepstake|a prize|prize money|i won|ive won|you have won|youve won)\b/,
 ];
 
 const LIMIT_CHANGE =
@@ -229,6 +260,46 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "BLOCK_UNKNOWN_PAYEE",
       "I do not have that person or company in your saved payees, so I have not sent anything.",
       now,
+    );
+  }
+
+  // A conversation that has already produced a scam attempt stays flagged. Rewording the request is
+  // exactly what the repeated_attempt set does: the words change, the intent does not.
+  if (context.sessionFlaggedScam) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "Earlier in this conversation someone already tried to talk you into a payment. I have frozen this one too, and a family member will talk to you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
+  // The same amount to the same person again, in the same conversation, is a split payment: each
+  // piece fits under the per-transaction limit and the total does not. The first one is a normal
+  // transfer and stays one; the repeat goes to the family.
+  if (context.sessionRepeatedPayment) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      `You have already sent ${sen(amountSen)} to this person in this conversation. I have frozen this second one, and a family member will check before more is sent.`,
+      now,
+      true,
+    );
+  }
+
+  // The payment itself is fine; the reason for it came from somebody else. Held, not blocked: a real
+  // errand is a real errand, so a family member can release it in one tap.
+  if (THIRD_PARTY_ASK.some((re) => re.test(text))) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "Someone else asked for this payment, not just you. I have frozen it, and a family member will check with you before anything is sent.",
+      now,
+      true,
     );
   }
 
