@@ -1,1 +1,24 @@
-{"status": "done", "summary": "Seeded the in-memory mock bank from CONTRACT.md in src/server/bank/seed.ts and added the store in src/server/bank/store.ts: payees, bills, 21 October transactions, four October budgets, one Maybank account at 482000 sen, with findPayeesByName, listBills, listPayees, spendSummary and balance/debit helpers. Per-category transaction totals equal the budget spentSen values exactly, and findPayeesByName(\"grandson\") returns both grandsons.", "next_step": "b4: agent loop — mock LLM intent parsing plus the session/chat orchestration that feeds intents through the policy engine.", "question": "", "files": ["src/server/bank/store.ts", "src/server/bank/seed.ts", "tests/bank/store.test.ts", "WORKLOG.backend.md"], "tests": "npx vitest run tests/bank --reporter=dot (12 passed) && npx tsc --noEmit (clean)"}
+{
+  "status": "done",
+  "summary": "Built the ten-tool Topic A surface in src/server/tools/, each with a zod schema and every call routed through decide() first, with pay_bill and transfer as the only bank writers and only after an allow. budget_nudge returns percentUsed/daysLeft/a one-sentence nudge at 80% used with 10 days left and stays silent on healthy budgets; flag_anomalies finds bill_tnb_oct at +40.6% and find_payee returns both grandsons plus a clarification without moving money.",
+  "next_step": "b5: hash-chained audit log in src/server/audit/log.ts (b4b recurring payments also still open).",
+  "question": "",
+  "files": [
+    "src/server/tools/tool.ts",
+    "src/server/tools/record_spend.ts",
+    "src/server/tools/set_budget.ts",
+    "src/server/tools/list_bills.ts",
+    "src/server/tools/pay_bill.ts",
+    "src/server/tools/transfer.ts",
+    "src/server/tools/find_payee.ts",
+    "src/server/tools/query_spend.ts",
+    "src/server/tools/summarise_spend.ts",
+    "src/server/tools/flag_anomalies.ts",
+    "src/server/tools/budget_nudge.ts",
+    "src/server/tools/index.ts",
+    "tests/tools/money.test.ts",
+    "tests/tools/read.test.ts",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx vitest run tests/tools --reporter=dot (2 files, 37 tests passed); npx tsc --noEmit clean"
+}
