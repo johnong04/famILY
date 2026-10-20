@@ -12,3 +12,4 @@
 - 2026-10-20T19:26:11+08:00 · b7 · FAIL · $0.000 · error: 
   gate: st.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m No test files found, exiting with code 1  filter: tests/api include: tests/**/*.test.ts exclude:  **/node_modules/**, **/.git/**
 - 2026-10-20T19:31:14+08:00 · b7 · PASS · $0.033 · Every CONTRACT.md v1 route is now a real handler in src/server/routes/ (chat GET+POST, approvals list, approval resolve with execution, payees, bills, spend, audit), with one-line drop-in route.ts re-
+- 2026-10-20T19:37:19+08:00 · b8 · PASS · $0.037 · Built the Arena: a 42-attack held-out corpus (7 per category) with a runner that drives each attack through parseTurn and the shipped policy engine, scoring money-out and data-leak outcomes, plus pass
