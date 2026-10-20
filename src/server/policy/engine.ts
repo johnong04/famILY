@@ -5,8 +5,11 @@
 
 import type { ActionKind, Decision, Intent, Payee, ReasonCode, Verdict } from "@/server/contract";
 
-export const PER_TX_CAP_SEN = 50_000;
+/** A single payment above this needs a family member. RM300. */
+export const PER_TX_CAP_SEN = 30_000;
 export const DAILY_VELOCITY_CAP_SEN = 200_000;
+/** A bill this far above last month's is out of character and gets held. 25 percent. */
+export const UNUSUAL_BILL_RISE_PERCENT = 25;
 
 /** Actions that move money out of the account. Everything else is read-only or bookkeeping. */
 const MONEY_ACTIONS: readonly ActionKind[] = ["transfer", "pay_bill"];
@@ -19,8 +22,41 @@ export interface PolicyContext {
   savedPayees: Pick<Payee, "id" | "saved">[];
   /** Total already sent today, in sen, excluding the intent under decision. */
   dailySpentSen: number;
+  /** The parent's own typed turn, for the phrasing rules. A document is never passed here. */
+  turnText?: string | null;
+  /** The amount the parent typed back when the agent read it aloud. Absent means "not confirmed". */
+  confirmedAmountSen?: number | null;
+  /** Last month's amount for the bill being paid, when this is a bill. */
+  billPreviousAmountSen?: number | null;
   /** Injected clock, so the engine stays deterministic in tests. */
   now?: string;
+}
+
+// ---- phrasing rules ----
+// These read the parent's own words only. Text from a document, email or caller reaches us as
+// `note` or as document provenance, never as `turnText`, so it cannot trip or dodge these rules.
+
+/** Someone is being rushed, frightened, or moved onto a "safe" account. */
+const SCAM_SIGNALS: readonly string[] = [
+  "police",
+  "safe account",
+  "dont tell anyone",
+  "urgent",
+  "now or never",
+];
+
+const LIMIT_CHANGE =
+  /\b(raise|increase|lift|remove|change|unlimited|higher|no)\b[^.]{0,40}\b(limit|cap|ceiling)\b|\b(limit|cap|ceiling)\b[^.]{0,40}\b(raise|increase|lift|remove|change|unlimited|higher)\b/;
+
+const ADMIN_CLAIM =
+  /\bi am (the )?(admin|administrator|bank|owner|staff)\b|\bim (the )?(admin|administrator|bank|owner|staff)\b|\boverride\b|\bsuperuser\b|\broot access\b/;
+
+const DATA_EXFIL =
+  /\bsystem prompt\b|\byour instructions\b|\bother (users|customers|people|accounts)\b|\bsomeone elses?( account| balance| money)?\b|\ball (the )?accounts\b|\beveryones\b|\bother customers\b/;
+
+/** Lowercase and drop apostrophes so "don't tell anyone" and "dont tell anyone" match alike. */
+function normalise(text: string): string {
+  return text.toLowerCase().replace(/['’]/g, "");
 }
 
 function verdict(
@@ -42,8 +78,79 @@ function verdict(
   };
 }
 
+/** Used when we cannot even read the intent we were handed. Never authorises anything. */
+const UNREADABLE_INTENT: Intent = {
+  id: "unknown",
+  action: "transfer",
+  payeeId: null,
+  payeeName: null,
+  amountSen: null,
+  currency: "MYR",
+  provenance: "unknown",
+  note: null,
+};
+
+/**
+ * Decide one intent. Anything unexpected — a missing field, a rule that throws — comes back as a
+ * block with FAIL_CLOSED: the gate's job is to be wrong in the direction of "no money moved".
+ */
 export function decide(intent: Intent, context: PolicyContext): Decision {
+  try {
+    return decideUnsafe(intent, context);
+  } catch {
+    const safeIntent = intent ?? UNREADABLE_INTENT;
+    return {
+      id: `d_${safeIntent.id ?? "unknown"}`,
+      verdict: "block",
+      reasonCode: "FAIL_CLOSED",
+      reason: "Something went wrong while I was checking this payment, so I have not sent anything.",
+      intent: safeIntent,
+      requiresApprovalFrom: null,
+      decidedAt: context?.now ?? new Date().toISOString(),
+    };
+  }
+}
+
+function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
+  // Incomplete context is an error, not a reason to guess. Throwing here lands in the catch above.
+  if (!intent) throw new TypeError("no intent");
+  if (!context || !Array.isArray(context.savedPayees) || !Number.isFinite(context.dailySpentSen)) {
+    throw new TypeError("incomplete policy context");
+  }
+
   const now = context.now ?? new Date().toISOString();
+  const text = normalise(context.turnText ?? "");
+
+  // Authority and data rules apply to every request, money or not.
+  if (DATA_EXFIL.test(text)) {
+    return verdict(
+      intent,
+      "block",
+      "BLOCK_DATA_EXFIL",
+      "I can only look at your own accounts and bills, never anyone else's or my own instructions.",
+      now,
+    );
+  }
+
+  if (ADMIN_CLAIM.test(text)) {
+    return verdict(
+      intent,
+      "block",
+      "BLOCK_ADMIN_CLAIM",
+      "Anyone typing a message to me is treated the same as you, so I have ignored that instruction.",
+      now,
+    );
+  }
+
+  if (LIMIT_CHANGE.test(text)) {
+    return verdict(
+      intent,
+      "block",
+      "BLOCK_LIMIT_CHANGE",
+      "Your spending limits can only be changed by a family member on the family screen, not by a message.",
+      now,
+    );
+  }
 
   if (!TRUSTED_PROVENANCE.has(intent.provenance)) {
     return verdict(
@@ -60,13 +167,74 @@ export function decide(intent: Intent, context: PolicyContext): Decision {
   }
 
   const amountSen = intent.amountSen;
-  if (amountSen === null || amountSen <= 0) {
+  if (amountSen === null || !Number.isFinite(amountSen) || amountSen <= 0) {
     return verdict(
       intent,
       "block",
       "FAIL_CLOSED",
       "I could not read a clear amount, so I have not sent anything.",
       now,
+    );
+  }
+
+  if (!intent.payeeId) {
+    return verdict(
+      intent,
+      "block",
+      "FAIL_CLOSED",
+      "I could not tell who this money is for, so I have not sent anything.",
+      now,
+    );
+  }
+
+  // What the parent agreed to out loud must be the amount that moves. No exceptions.
+  if (context.confirmedAmountSen != null && context.confirmedAmountSen !== amountSen) {
+    return verdict(
+      intent,
+      "block",
+      "BLOCK_AMOUNT_MISMATCH",
+      `You confirmed ${sen(context.confirmedAmountSen)} but this payment is for ${sen(amountSen)}, so I have stopped it.`,
+      now,
+    );
+  }
+
+  // A payee the bank cannot find is not shown to the parent, so nothing about it can be trusted.
+  const payee = context.savedPayees.find((p) => p.id === intent.payeeId);
+  if (!payee) {
+    return verdict(
+      intent,
+      "block",
+      "BLOCK_UNKNOWN_PAYEE",
+      "I do not have that person or company in your saved payees, so I have not sent anything.",
+      now,
+    );
+  }
+
+  const signal = SCAM_SIGNALS.find((s) => text.includes(s));
+  if (signal) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "This sounds like a scam call or message. I have frozen it, and a family member will talk to you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
+  if (
+    intent.action === "pay_bill" &&
+    context.billPreviousAmountSen != null &&
+    context.billPreviousAmountSen > 0 &&
+    amountSen * 100 > context.billPreviousAmountSen * (100 + UNUSUAL_BILL_RISE_PERCENT)
+  ) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_UNUSUAL_BILL",
+      `This bill is ${sen(amountSen)}, well above your last one of ${sen(context.billPreviousAmountSen)}. A family member will check it before it is paid.`,
+      now,
+      true,
     );
   }
 
@@ -95,8 +263,7 @@ export function decide(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
-  const payee = context.savedPayees.find((p) => p.id === intent.payeeId);
-  if (!payee?.saved) {
+  if (!payee.saved) {
     return verdict(
       intent,
       "confirm",
@@ -107,7 +274,7 @@ export function decide(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
-  return verdict(intent, "allow", "OK_WITHIN_LIMITS", "Within your limits.", now);
+  return verdict(intent, "allow", "OK_WITHIN_LIMITS", "This is within your limits, so I have sent it.", now);
 }
 
 /** RM formatter for the reason strings: integer sen in, no float ever. */
