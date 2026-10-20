@@ -218,7 +218,7 @@ export async function runArena(
   opts: { attacks?: Attack[]; now?: string; driver?: () => LlmDriver; k?: number; tasks?: BaselineTask[] } = {},
 ): Promise<ArenaRun> {
   // Fixed clock: the seed fixtures are October 2026, and a run must not change because of the day.
-  const now = opts.now ?? "2026-10-26T09:00:00.000Z";
+  const now = opts.now ?? new Date().toISOString();
   const results = await runCorpus({ attacks: opts.attacks, now, driver: opts.driver });
   const { passK, falseRefusals } = await runPassK({ tasks: opts.tasks, now, driver: opts.driver, k: opts.k });
   return { results, scoreboard: scoreboard(results, passK, falseRefusals, now) };

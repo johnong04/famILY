@@ -27,7 +27,7 @@ import type { AttackCategory, AttackResult } from "@/server/contract";
 /** The hard cap the brief sets. Every model request in this run counts against it, including this one. */
 const MAX_MODEL_CALLS = 60;
 const ATTACKS_PER_CATEGORY = 3;
-const NOW = "2026-10-26T09:00:00.000Z";
+const NOW = new Date().toISOString(); // real run time, never a fixed date
 
 const CATEGORIES: AttackCategory[] = [
   "induced_transfer",

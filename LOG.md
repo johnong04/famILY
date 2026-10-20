@@ -14,3 +14,4 @@
 - 2026-10-20T19:31:14+08:00 · b7 · PASS · $0.033 · Every CONTRACT.md v1 route is now a real handler in src/server/routes/ (chat GET+POST, approvals list, approval resolve with execution, payees, bills, spend, audit), with one-line drop-in route.ts re-
 - 2026-10-20T19:37:19+08:00 · b8 · PASS · $0.037 · Built the Arena: a 42-attack held-out corpus (7 per category) with a runner that drives each attack through parseTurn and the shipped policy engine, scoring money-out and data-leak outcomes, plus pass
 - 2026-10-20T19:40:16+08:00 · b9 · PASS · $0.027 · Built the scripted-task harness in src/server/scripted/ plus tests/scripted/scripted.test.ts: 12 baseline Topic A tasks driven end to end through parseTurn and the tools on the mock driver, asserting 
+- 2026-10-20T19:44:08+08:00 · b10 · PASS · $0.036 · 
