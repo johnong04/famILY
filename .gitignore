@@ -12,3 +12,4 @@ coverage/
 .DS_Store
 bash.exe.stackdump
 .vercel/
+next-env.d.ts
