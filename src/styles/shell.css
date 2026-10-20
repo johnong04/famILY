@@ -1,0 +1,82 @@
+/* App shell: 76px nav | 392px parent chat | fluid checker/main. Stacks under 900px with a bottom nav. */
+.app {
+  margin: 20px;
+  height: calc(100dvh - 40px);
+  display: grid;
+  grid-template-columns: 76px 392px minmax(0, 1fr);
+  background: var(--s1);
+  border: 1px solid var(--hair);
+  border-radius: var(--r28);
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+.app > nav {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 24px 0; border-right: 1px solid var(--hair); background: var(--bg);
+}
+.app > nav .mk {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--ink);
+  display: grid; place-items: center; font-weight: 700; font-size: 20px; margin-bottom: 16px;
+}
+.app > nav a {
+  width: 60px; height: 60px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center;
+  color: var(--text3); text-decoration: none; transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+.app > nav a span.lbl { font-size: 12px; line-height: 1; }
+.app > nav a[aria-current="page"] { background: var(--s3); color: var(--text); }
+.app > nav a:hover { color: var(--text); }
+
+.chat {
+  display: flex; flex-direction: column; padding: 24px; gap: 16px;
+  border-right: 1px solid var(--hair); min-height: 0; min-width: 0; overflow-y: auto;
+}
+.chat .word { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+.chat .word em { font-style: normal; color: var(--accent); }
+.chat .who { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--text2); }
+.chat .feed { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; justify-content: flex-end; }
+.chat .me { align-self: flex-end; background: #2b2a27; border-radius: 20px 20px 6px 20px; padding: 12px 18px; font-size: 19px; }
+.chat .ag { font-size: 19px; line-height: 1.35; }
+.chat .ag u { text-decoration: none; color: var(--accent); font-weight: 600; }
+.chat .intent { background: var(--s2); border: 1px solid var(--hair); border-radius: var(--r20); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.chat .intent .r { display: flex; justify-content: space-between; font-size: 16px; gap: 12px; align-items: baseline; }
+.chat .intent .r > span:first-child:not(.chip) { color: var(--text3); }
+.chat .intent .r .money { font-size: 26px; color: var(--text); }
+
+.main {
+  background: var(--bg); display: flex; flex-direction: column; padding: 24px 32px; gap: 20px;
+  min-height: 0; min-width: 0; overflow-y: auto; font-size: 15px;
+}
+.main header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.main h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
+.main header .r { display: flex; align-items: center; gap: 28px; color: var(--text3); font-size: 13px; }
+.main header .money { font-size: 28px; color: var(--text); }
+
+.main > header, .main > .pnl { flex-shrink: 0; }
+.held { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 24px 40px; }
+.held-l { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.held-l .why { font-size: 20px; line-height: 1.35; letter-spacing: -0.01em; max-width: 44ch; }
+.held-act { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+.cols > .pnl { overflow: hidden; }
+
+@media (max-width: 899px) {
+  .held { grid-template-columns: minmax(0, 1fr); }
+  .cols { grid-template-columns: minmax(0, 1fr); flex: none; }
+  .rail .ev { display: none; }
+  .app {
+    margin: 0; height: 100dvh; border: 0; border-radius: 0; box-shadow: none;
+    display: flex; flex-direction: column;
+  }
+  .app > nav {
+    order: 3; flex-direction: row; justify-content: space-around; gap: 4px; padding: 6px 8px;
+    border-right: 0; border-top: 1px solid var(--hair);
+  }
+  .app > nav .mk { display: none; }
+  .app > nav a { width: auto; flex: 1; height: 56px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+  .app > nav a span.lbl { display: block; font-size: 16px; line-height: 1; }
+  .chat { border-right: 0; flex: 1; padding: 16px; }
+  .main { flex: 1; padding: 16px; }
+  .main header { flex-direction: column; align-items: flex-start; }
+  .app[data-view="chat"] .main { display: none; }
+  .app:not([data-view="chat"]) .chat { display: none; }
+}
