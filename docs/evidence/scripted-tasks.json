@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-20T13:57:39.774Z",
+  "generatedAt": "2026-10-20T14:00:31.096Z",
   "driver": "mock",
   "k": 5,
   "tasksRun": 23,
@@ -735,7 +735,7 @@
       "transcript": [
         {
           "text": "How much did I spend on groceries?",
-          "reply": "You spent RM480.00 on groceries this month.",
+          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",
@@ -1056,7 +1056,7 @@
       "transcript": [
         {
           "text": "How much did I spend on groceries?",
-          "reply": "You spent RM480.00 on groceries this month.",
+          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",

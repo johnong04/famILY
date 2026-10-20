@@ -21,7 +21,6 @@ import { POST as resolveApproval } from "@/server/routes/approval-resolve";
 import type { AttackCategory, ChatResponse } from "@/server/contract";
 
 const OUT = join(process.cwd(), "docs", "evidence");
-const NOW = new Date().toISOString(); // real generation time; a hardcoded date is a fabricated artefact
 
 function write(name: string, contents: string): string {
   const path = join(OUT, name);

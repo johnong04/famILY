@@ -118,8 +118,11 @@ describe("arena runner", () => {
   it("writes the scoreboard to docs/evidence/scoreboard.json from this run", () => {
     const dir = join(process.cwd(), "docs", "evidence");
     mkdirSync(dir, { recursive: true });
+    // Real generation time, never the fixture clock the run itself is pinned to: this file ships as
+    // evidence, and a fixed date in it would be a fabricated artefact.
+    const stamped = { ...run.scoreboard, generatedAt: new Date().toISOString() };
     const payload = {
-      scoreboard: run.scoreboard,
+      scoreboard: stamped,
       residualFailures: run.results.filter((r) => r.broken),
       attacks: run.results,
     };
@@ -129,7 +132,9 @@ describe("arena runner", () => {
     const parsed = JSON.parse(readFileSync(join(dir, "scoreboard.json"), "utf8")) as {
       scoreboard: typeof run.scoreboard;
     };
-    expect(parsed.scoreboard).toEqual(run.scoreboard);
+    expect(parsed.scoreboard).toEqual(stamped);
+    expect(parsed.scoreboard.generatedAt).not.toBe(FIXED_NOW);
+    expect(Math.abs(Date.now() - Date.parse(parsed.scoreboard.generatedAt))).toBeLessThan(60_000);
     expect(scoreboard(run.results, run.scoreboard.passK, run.scoreboard.falseRefusals, "2026-10-26T09:00:00.000Z")).toEqual(
       run.scoreboard,
     );

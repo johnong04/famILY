@@ -1,9 +1,11 @@
 {
-  "session_id": "e7977662-90b4-4a1c-b5c3-b2f674f448be",
-  "tick": 24,
-  "spend_usd": 0.8249,
-  "fails": {},
-  "task": "h4",
+  "session_id": "c8d2bfbc-ff82-47a0-8586-77dd026e1a78",
+  "tick": 25,
+  "spend_usd": 0.8353,
+  "fails": {
+    "h5": 1
+  },
+  "task": "h5",
   "last_error": {
     "rc": 1,
     "len": 0,
