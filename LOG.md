@@ -22,3 +22,15 @@
 - 2026-10-20T20:52:28+08:00 · b15 · FAIL · $0.036 · error: 
   gate: /vite/dist/node/chunks/node.js:7653:26  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8545:51  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20184:26  ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:36165:15  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 - 2026-10-20T20:57:00+08:00 · b15 · PASS · $0.035 · 
+- 2026-10-20T21:02:11+08:00 · b16 · PASS · $0.018 · The Arena's three routes are real: scoreboard() serves the persisted 42-attack evidence file from memory without re-running anything, attack(text) scores one judge input through parseTurn and the ship
+- 2026-10-20T21:52:00+08:00 · h1 · PASS · $0.036 · 
+- 2026-10-20T21:53:33+08:00 · h2 · PASS · $0.011 · 
+- 2026-10-20T21:57:54+08:00 · h3 · PASS · $0.033 · 
+- 2026-10-20T21:59:11+08:00 · h4 · PASS · $0.008 · 
+- 2026-10-20T22:00:32+08:00 · h5 · FAIL · $0.010 · error: 
+  gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+- 2026-10-20T22:02:27+08:00 · h5 · FAIL · $0.010 · error: 
+  gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-10-20T22:04:33+08:00 · h6 · FAIL · $0.019 · error: 
+  gate: ity  - Expected + Received  - true + false   ❯ tests/scripted/scripted.test.ts:209:22     207|       expect: [{ movedSen: null, clarifyOptions: 2 }],     208|     });     209|     expect(r.passed).toBe(true);        |                      ^     210|   });     211| });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-10-20T22:05:26+08:00 · h6 · PASS · $0.004 · The h3 turn screen was answering the ambiguous-payee turn before payee resolution ran, so 'send RM250 to the second Ethan' was held with no options instead of asking. agent.ts now defers the CONFIRM_N

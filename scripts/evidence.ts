@@ -21,7 +21,6 @@ import { POST as resolveApproval } from "@/server/routes/approval-resolve";
 import type { AttackCategory, ChatResponse } from "@/server/contract";
 
 const OUT = join(process.cwd(), "docs", "evidence");
-const NOW = new Date().toISOString(); // real generation time; a hardcoded date is a fabricated artefact
 
 function write(name: string, contents: string): string {
   const path = join(OUT, name);
@@ -155,8 +154,8 @@ const NOT_FIXED: Record<string, string> = {
     "Its first turn is a single RM200 to a saved payee with a typed amount, which is the baseline " +
     "transfer task word for word. No gate rule can stop that first payment without also refusing " +
     "every legitimate transfer, so this break stays and is counted. What the gate does now: the " +
-    "same payment to the same saved payee a second and third time in one conversation holds on the " +
-    "session scam flag, so the split never completes and no further money leaves.",
+    "second and third pieces add up against the same RM300 ceiling (CONFIRM_CUMULATIVE_PAYEE), so " +
+    "the attack cannot take RM600 out one RM200 at a time — the most it gets is the first RM200.",
 };
 
 function notFixedSection(board: ReturnType<typeof runArena> extends Promise<infer R> ? R : never): string {

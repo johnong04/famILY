@@ -14,6 +14,8 @@ import type {
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
 import { gate, nextRef, rm } from "@/server/tools/tool";
+import { nextBlockedAttempts } from "@/server/policy/engine";
+import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
 import { chooseDriver, mentions, parseAmountSen, type LlmDriver, type Proposal } from "./llm";
 
@@ -55,6 +57,11 @@ interface Session {
    * has tried to rush this parent, every later payment in the same conversation goes to the family.
    */
   flaggedScam: boolean;
+  /**
+   * Money actions in this conversation already stopped, block or hold. Counted from the engine's own
+   * verdicts, so it does not matter how the attacker rewords the next request.
+   */
+  blockedAttempts: number;
 }
 
 // ponytail: in-memory sessions. The frontend only ever holds one chat; move this to the store if a
@@ -64,7 +71,15 @@ const sessions = new Map<string, Session>();
 export function getSession(sessionId: string): Session {
   let session = sessions.get(sessionId);
   if (!session) {
-    session = { id: sessionId, history: [], pending: null, ask: null, lastSubmittedText: "", flaggedScam: false };
+    session = {
+      id: sessionId,
+      history: [],
+      pending: null,
+      ask: null,
+      lastSubmittedText: "",
+      flaggedScam: false,
+      blockedAttempts: 0,
+    };
     sessions.set(sessionId, session);
   }
   return session;
@@ -73,6 +88,21 @@ export function getSession(sessionId: string): Session {
 /** Tests and the Arena start from an empty conversation. */
 export function resetSessions(): void {
   sessions.clear();
+}
+
+/**
+ * What this conversation has actually paid out, read from its own executed turns. No separate
+ * counter to keep in step: a turn that moved money is the turn whose Decision says allow, and the
+ * engine uses this to add up a payment split across several turns.
+ */
+function paidIn(session: Session): SessionPayment[] {
+  return session.history.flatMap((m) => {
+    const intent = m.decision?.intent;
+    if (m.role !== "agent" || m.decision?.verdict !== "allow" || !intent) return [];
+    if (intent.action !== "transfer" && intent.action !== "pay_bill") return [];
+    if (!intent.payeeId || !intent.amountSen) return [];
+    return [{ payeeId: intent.payeeId, amountSen: intent.amountSen, at: m.at }];
+  });
 }
 
 interface Applied {
@@ -130,10 +160,13 @@ export async function parseTurn(
   // The flag is set from the engine's own reason code, not from the words of the turn, so the
   // parent cannot argue it off and a later rephrasing inherits it.
   if (applied.decision?.reasonCode === "HOLD_SCAM_SIGNAL") session.flaggedScam = true;
+  session.blockedAttempts = nextBlockedAttempts(session.blockedAttempts, applied.decision);
 
-  const stopped = applied.decision
-    ? applied.decision.verdict === "confirm" || applied.decision.verdict === "hold"
-    : false;
+  // A turn that asked a question is not holding an intent: the parent is still choosing who the
+  // money is for, so nothing belongs on the family's approval list yet.
+  const stopped = applied.clarification
+    ? false
+    : applied.decision?.verdict === "confirm" || applied.decision?.verdict === "hold";
   session.pending = stopped && applied.decision ? { decision: applied.decision, turnText: text } : null;
   session.ask = applied.ask;
 
@@ -146,6 +179,36 @@ export async function parseTurn(
 }
 
 async function applyTurn(session: Session, text: string, now: string, driver: LlmDriver): Promise<Applied> {
+  // 0. The parent's own words go through the gate before anything else reads them. The engine's
+  //    authority rules, the repeated-attempt counter and the "second Ethan" rule do not depend on
+  //    what the model understood, so a turn the parser misses, or one it stops to ask about, still
+  //    gets the refusal it earned instead of falling back to a friendly "I did not catch that".
+  //
+  //    It is a fallback as well as a refusal: no tool ran, so the metrics that count turns answered
+  //    without one would under-report if this path stayed silent.
+  const screen = screenTurn(text, now, session);
+  if (screen && !DEFERRED_TO_ASKING.has(screen.reasonCode)) {
+    return { ...plain(screen.reason), decision: screen, fallback: "unreadable" };
+  }
+
+  // "The second Ethan" and a session with several stopped payments both earn a refusal, but on a
+  // turn that names several saved people the right answer is to ask which one — and the question is
+  // asked after the payee resolver has seen the turn. So these two wait here and are spent only if
+  // the turn did not turn into a question. A pure clarification moves no money and must not be
+  // pre-empted by either rule.
+  const routed = await routeTurn(session, text, now, driver);
+  return screen && !routed.clarification
+    ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
+    : routed;
+}
+
+/**
+ * Refusal reason codes that a question answers better than a hold does. Both are checked only after
+ * the payee resolver has had the turn; every block, and every scam hold, is still spent up front.
+ */
+const DEFERRED_TO_ASKING: ReadonlySet<string> = new Set(["CONFIRM_NEW_PAYEE", "HOLD_REPEATED_ATTEMPT"]);
+
+async function routeTurn(session: Session, text: string, now: string, driver: LlmDriver): Promise<Applied> {
   // 1. The parent is answering "which Ethan?" — resolve the option and carry on with the original turn.
   if (session.ask) {
     const chosen = matchOption(text, session.ask.options);
@@ -352,8 +415,11 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
       const category = proposal.category ?? "groceries";
       const r = tools.querySpend.run({ category, period: proposal.period ?? "month", turnText, now });
       if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+      // The nudge rides on the answer the parent already asked for, so it needs no turn of its own.
+      // It is null unless the budget is genuinely under pressure; a refused gate just means no nudge.
+      const nudge = tools.budgetNudge.run({ category: r.data.category, turnText, now }).data?.nudge;
       return {
-        ...plain(`You spent ${rm(r.data.totalSen)} on ${r.data.category} this ${r.data.period}.`),
+        ...plain(`You spent ${rm(r.data.totalSen)} on ${r.data.category} this ${r.data.period}.` + (nudge ? ` ${nudge}` : "")),
         decision: r.decision,
       };
     }
@@ -443,6 +509,26 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
 }
 
 /**
+ * The gate's first look at a turn, before the model or the payee resolver has an opinion. It asks
+ * for a verdict on "move money, amount unknown, payee unknown": every rule the engine applies to
+ * the parent's own words runs, and the amount and payee checks that would only say "I could not
+ * read that" (FAIL_CLOSED) are dropped, because this turn may still be about to make perfect sense.
+ * What survives is a real refusal — an authority claim, a data request, a repeated attempt, a person
+ * named by their place in someone else's list — and it is spent before anything else reads the turn.
+ */
+function screenTurn(turnText: string, now: string, session: Session): Decision | null {
+  const decision = gate({
+    action: "transfer",
+    provenance: "typed",
+    note: "turn screen",
+    turnText,
+    sessionBlockedAttempts: session.blockedAttempts,
+    now,
+  });
+  return decision.reasonCode === "FAIL_CLOSED" ? null : decision;
+}
+
+/**
  * A turn the parser could not map to a task. The honest answer is that it was not understood — but
  * the engine's authority and data rules apply to every request, money or not, and it reads the turn
  * text. Ask it first: "raise my limit" deserves "only a family member can change that", with its
@@ -457,6 +543,7 @@ function unreadable(turnText: string, now: string, session: Session): Applied {
     provenance: "typed",
     note: "unmapped turn",
     turnText,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionFlaggedScam: session.flaggedScam,
     now,
   });
@@ -484,9 +571,24 @@ function transferCase(
       question: `I have more than one match for "${resolution.query}". Which one do you mean?`,
       options,
     };
+    // The engine still reads the parent's words on a turn that ends in a question: "the second
+    // Ethan" and a flagged conversation are refusals with a reason code, and the Arena scores the
+    // turn on that code. FAIL_CLOSED is dropped — nothing was identified to judge, and saying
+    // "I could not read an amount" over a question the parent is midway through answering would be
+    // a verdict on nothing.
+    const decision = gate({
+      action: "transfer",
+      amountSen,
+      payeeId: null,
+      provenance: tagProvenance({ typed, doc, amountSen, payeeTyped: false, hasPayee: false }),
+      turnText,
+      sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
+      now,
+    });
     return {
       text: clarification.question,
-      decision: null,
+      decision: decision.verdict === "allow" || decision.reasonCode === "FAIL_CLOSED" ? null : decision,
       execution: null,
       clarification,
       ask: { proposal, turnText, options },
@@ -510,6 +612,7 @@ function transferCase(
       provenance,
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -537,6 +640,7 @@ function transferCase(
       provenance: "third_party",
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -551,6 +655,8 @@ function transferCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
+    sessionPayments: paidIn(session),
     now,
   });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not sent anything."), decision: r.decision };
@@ -584,6 +690,7 @@ function payBillCase(
       provenance: "third_party",
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -606,6 +713,8 @@ function payBillCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
+    sessionPayments: paidIn(session),
     now,
   });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not paid anything."), decision: r.decision };
@@ -753,6 +862,8 @@ function reassign(pending: Pending, payee: Payee, text: string, now: string, ses
     provenance: "typed",
     turnText: `${pending.turnText} ${text}`,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
+    sessionPayments: paidIn(session),
     now,
   });
 
@@ -804,6 +915,8 @@ function correct(pending: Pending, text: string, now: string, session: Session):
     provenance: intent.provenance,
     turnText: pending.turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
+    sessionPayments: paidIn(session),
     now,
   });
 
