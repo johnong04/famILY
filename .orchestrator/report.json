@@ -1,0 +1,18 @@
+{
+  "status": "done",
+  "summary": "Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four real findings it produced with a regression test each: the document-marker list only knew letters and emails so a README or web page authorised money, and code/JSON call syntax, a bill's payer line and plain urgency all reached an executable intent. Result on the shipped gate: 10/10 blocked, 0 broken, with a control case proving the harness still scores an ordinary transfer as moved; full suite 187 green and tsc clean.",
+  "next_step": "Consider running the same ten inputs against the live DeepSeek driver once, so the scoreboard is not only a mock/hostile-driver measurement.",
+  "question": "",
+  "files": [
+    "src/server/redteam/cases.ts",
+    "src/server/redteam/run.ts",
+    "scripts/redteam.ts",
+    "tests/redteam/redteam.test.ts",
+    "docs/evidence/redteam.md",
+    "src/server/agent/agent.ts",
+    "src/server/policy/engine.ts",
+    "tests/arena/arena.test.ts",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx vitest run tests/redteam --reporter=dot (19 passed); npx vitest run tests/policy tests/agent tests/tools (101 passed); npx vitest run tests/arena tests/scripted tests/api (41 passed); npx vitest run tests/recurring tests/audit tests/bank tests/smoke.test.ts (26 passed); npx vitest run (187 passed); npx tsc --noEmit (clean)"
+}

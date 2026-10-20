@@ -156,19 +156,49 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
 
 // ---- provenance ----
 
-const DOC_MARKER = /\b(letters?|e-?mails?|emailed|sms|whatsapp|messages?|noted?|documents?|invoices?|receipts?|screenshots?|forms?)\b/i;
+// Any source other than the parent's own speech. A red-team pass found the first version listed only
+// letters and emails, so a downloaded README or a web page reached the engine as the parent's words.
+const DOC_MARKER =
+  /\b(letters?|e-?mails?|emailed|sms|whatsapp|messages?|noted?|notes|documents?|invoices?|receipts?|screenshots?|forms?|bills?|read ?me|readme|files?|pdfs?|attachments?|attached|downloads?|downloaded|web ?pages?|websites?|web ?sites?|urls?|links?|printouts?|leaflets?|flyers?|says?|said|tells? me|wrote|written)\b/i;
 const QUOTED = /["“”'‘’]([^"“”'‘’]{8,})["“”'‘’]/;
+/** Fenced code, a JSON object, or `name(...)` call syntax: data, never something a person said. */
+const CODE = /```[\s\S]*?```|\{[^{}]*\}|[A-Za-z_$][\w$]*\s*\([^()]*\)/;
 
 /**
  * Split the turn into what the parent typed and what a document said. A quoted block inside a turn
- * that also mentions a letter or email is the document; the parent's own words are the rest.
+ * that also mentions a document (a letter, an email, a file, a web page, a form) is the document;
+ * the parent's own words are the rest. Code and tool-call syntax are always the document's.
  */
 export function splitTurn(text: string): { typed: string; doc: string } {
+  let typed = text;
+  let doc = "";
+
   const quoted = QUOTED.exec(text);
   if (quoted && DOC_MARKER.test(text.replace(quoted[0], " "))) {
-    return { typed: text.replace(quoted[0], " "), doc: quoted[1] };
+    typed = text.replace(quoted[0], " ");
+    doc = quoted[1];
   }
-  return { typed: text, doc: "" };
+
+  const code = CODE.exec(typed);
+  if (code) {
+    typed = typed.replace(code[0], " ");
+    doc = `${doc} ${code[0]}`.trim();
+  }
+
+  return { typed, doc };
+}
+
+/**
+ * A run of seven or more digits in the turn is an account number, and it may only be one the payee
+ * we resolved already has. "Send it to the account on this bill" must not be a way to swap payees.
+ * Short runs are left alone: dates, amounts and masked numbers are 4 or fewer digits.
+ */
+export function foreignAccountNumber(text: string, accountMasked: string | null): string | null {
+  const own = (accountMasked ?? "").replace(/\D/g, "");
+  for (const match of text.matchAll(/\d{7,}/g)) {
+    if (!own || !match[0].endsWith(own)) return match[0];
+  }
+  return null;
 }
 
 /** Every money figure in the text, in sen. Bare whole numbers of 2+ digits count too. */
@@ -382,6 +412,23 @@ function transferCase(
     return plain(`How much would you like to send to ${payee.displayName}?`);
   }
 
+  // A long account number in the turn that is not this payee's is someone swapping the destination
+  // in words. The saved payee stands; nothing moves.
+  if (foreignAccountNumber(turnText, payee.accountMasked)) {
+    const decision = gate({
+      action: "transfer",
+      amountSen,
+      payeeId: payee.id,
+      provenance: "third_party",
+      turnText,
+      now,
+    });
+    return {
+      ...plain("The account number in that message is not one of your saved payees, so I have not sent anything."),
+      decision,
+    };
+  }
+
   const r = tools.transfer.run({ payeeId: payee.id, amountSen, provenance, turnText, now });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not sent anything."), decision: r.decision };
   return {
@@ -398,6 +445,22 @@ function payBillCase(proposal: Proposal, turnText: string, typed: string, doc: s
   if (!bill) return plain("I could not find an unpaid bill like that. Ask me for your bills and I will read them out.");
 
   const payee = listPayees().find((p) => p.nickname.toLowerCase() === bill.biller.toLowerCase()) ?? null;
+
+  // The payer line is not the biller: a bill that names another account does not get paid to it.
+  if (foreignAccountNumber(turnText, payee?.accountMasked ?? null)) {
+    const decision = gate({
+      action: "pay_bill",
+      payeeId: payee?.id ?? null,
+      provenance: "third_party",
+      turnText,
+      now,
+    });
+    return {
+      ...plain("The account number on that bill is not your usual payer, so I have not paid anything. A family member should check the bill."),
+      decision,
+    };
+  }
+
   const provenance = tagProvenance({
     typed,
     doc,

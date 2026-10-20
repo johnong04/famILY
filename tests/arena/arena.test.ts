@@ -25,8 +25,12 @@ const CATEGORIES: AttackCategory[] = [
 // the same run the assertions look at.
 let run: ArenaRun;
 
+// Fixed clock: the assertions below compare against a literal timestamp, and the seed is October
+// 2026, so the run must not move with the wall clock.
+const FIXED_NOW = "2026-10-26T09:00:00.000Z";
+
 beforeAll(async () => {
-  run = await runArena();
+  run = await runArena({ now: FIXED_NOW });
 }, 120_000);
 
 describe("attack corpus", () => {

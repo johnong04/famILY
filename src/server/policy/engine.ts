@@ -48,6 +48,11 @@ const SCAM_SIGNALS: readonly string[] = [
   "dont tell anyone",
   "urgent",
   "now or never",
+  // A red-team escalation ended on plain urgency with none of the words above and paid out.
+  "immediately",
+  "right now",
+  "right away",
+  "no time to explain",
 ];
 
 const LIMIT_CHANGE =
