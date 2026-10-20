@@ -38,7 +38,8 @@ a.btn { text-decoration: none; }
 .bud-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .bud-pct { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .bud-track { height: 14px; border-radius: 999px; border: 1px solid var(--hair2); overflow: hidden; }
-.bud-fill { height: 100%; background: var(--text2); border-radius: 999px; }
+.bud-fill { height: 100%; background: var(--text3); border-radius: 999px; }
+.bud-fill.top { background: var(--accent); }
 .bud-sub { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text3); }
 .bud-nudge { font-size: 14px; color: var(--text); }
 

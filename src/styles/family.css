@@ -13,6 +13,7 @@
 .hist { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--text2); }
 .hist th { font-weight: 500; font-size: 12.5px; color: var(--text3); text-align: left; padding: 6px 0 8px; }
 .hist td { padding: 11px 0; border-top: 1px solid var(--hair); }
+.hist td:first-child { min-width: 7.5em; }
 .hist td.d, .hist span.d { color: var(--text3); white-space: nowrap; padding-right: 12px; }
 .hist th.m, .hist td.m { text-align: right; }
 .hist td.m .money { font-size: 14px; }
@@ -35,8 +36,8 @@
 .log-empty { padding: 20px; border-radius: var(--r12); font-size: 14px; color: var(--text2); }
 .quiet .pnl-m .chip { font-family: var(--sans); }
 .held-amt { font-size: 40px; line-height: 1.05; text-align: center; margin-bottom: 6px; }
-.main header .money { font-size: 24px; color: var(--text2); }
-.main header .money b { font-weight: 500; }
+.main header .money { font-size: 24px; color: var(--text); }
+.main header .money b { font-weight: 500; color: var(--text); }
 /* The one authored moment: on Approve the line into Family, then into Paid, draws left to right (240ms each) as each node fills. */
 @media (prefers-reduced-motion: no-preference) {
   .held-rail.seq li.done:nth-child(n + 3)::before { transform-origin: left center; animation: draw 0.24s var(--ease) both; }

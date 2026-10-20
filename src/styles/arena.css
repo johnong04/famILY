@@ -1,5 +1,5 @@
 /* Arena (checker register). Focal: attack card + the two big numbers. Breakdown and feed recede (.quiet). */
-.arena-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+.arena-top { align-items: start; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
 .arena-cols { flex: none; }
 .arena-cols > .pnl { overflow: visible; }
 .atk-form { display: flex; flex-direction: column; gap: 14px; }
@@ -29,7 +29,7 @@
 .sb-meta { display: flex; gap: 32px; margin: 16px 0 0; font-size: 14px; }
 .sb-meta dt { color: var(--text3); font-size: 13px; }
 .sb-meta dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; color: var(--text); }
-.sb-run { display: flex; align-items: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+.sb-run { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
 .sb-run span { font-size: 13px; color: var(--text2); }
 .bad-n { color: var(--block); font-weight: 600; }
 

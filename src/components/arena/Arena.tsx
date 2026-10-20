@@ -74,8 +74,8 @@ export function Arena() {
         <AttackCard onResult={onResult} />
         <Scoreboard sb={sb} verified={verified} running={running} onRun={run} runNote={runNote} />
       </div>
-      <Breakdown sb={sb} />
       <Feed rows={rows} />
+      <Breakdown sb={sb} />
     </>
   );
 }

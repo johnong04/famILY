@@ -11,7 +11,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type View = { s?: SpendSummary; error: boolean; loading: boolean; retry: () => void };
 
-function BudgetRow({ b, now }: { b: Budget; now: number }) {
+function BudgetRow({ b, now, top }: { b: Budget; now: number; top?: boolean }) {
   const pct = b.limitSen > 0 ? Math.round((b.spentSen / b.limitSen) * 100) : 0;
   const daysLeft = Math.max(0, Math.floor((Date.parse(b.periodEnd) - now) / 86400000));
   const left = b.limitSen - b.spentSen;
@@ -29,7 +29,7 @@ function BudgetRow({ b, now }: { b: Budget; now: number }) {
         )}
       </div>
       <div className="bud-track hatch" role="img" aria-label={`${cap(b.category)}: ${pct} percent of the budget used`}>
-        <div className="bud-fill" style={{ width: `${Math.min(100, pct)}%` }} />
+        <div className={`bud-fill${top ? " top" : ""}`} style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
       <div className="bud-sub">
         <span>
@@ -60,6 +60,8 @@ export function Budgets({ s, error, loading, retry }: View) {
       </Panel>
     );
   const now = Date.parse(s.to);
+  const used = (b: Budget) => (b.limitSen > 0 ? b.spentSen / b.limitSen : 0);
+  const topCat = s.budgets.reduce<Budget | null>((m, b) => (!m || used(b) > used(m) ? b : m), null)?.category;
   return (
     <Panel title="Budgets" meta="Monthly limits" className="quiet">
       {s.budgets.length === 0 ? (
@@ -67,7 +69,7 @@ export function Budgets({ s, error, loading, retry }: View) {
       ) : (
         <ul className="bud-list">
           {s.budgets.map((b) => (
-            <BudgetRow key={b.category} b={b} now={now} />
+            <BudgetRow key={b.category} b={b} now={now} top={b.category === topCat} />
           ))}
         </ul>
       )}
