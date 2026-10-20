@@ -1,8 +1,2 @@
-// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.
-import { connection, NextResponse } from "next/server";
-import { scoreboard } from "@/lib/mock/state";
-
-export async function GET() {
-  await connection();
-  return NextResponse.json(scoreboard());
-}
+// Real handler for CONTRACT.md v1. Drop-in: replaces the stub at src/app/api/arena/scoreboard/route.ts.
+export { getScoreboard as GET } from "@/server/routes/arena";
