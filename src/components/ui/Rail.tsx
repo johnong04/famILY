@@ -17,15 +17,18 @@ export function Rail({
   states,
   evidence,
   compact,
+  size,
   className,
 }: {
   states: RailStates;
   evidence?: [RailEvidence, RailEvidence, RailEvidence, RailEvidence];
   compact?: boolean;
+  /** `hero` is for the one focal object per screen (held card, attack result): 56px nodes, 17px labels. */
+  size?: "hero";
   className?: string;
 }) {
   return (
-    <ol className={`rail${compact ? " compact" : ""}${className ? ` ${className}` : ""}`} aria-label="Payment progress">
+    <ol className={`rail${compact ? " compact" : ""}${size === "hero" ? " hero" : ""}${className ? ` ${className}` : ""}`} aria-label="Payment progress">
       {LABELS.map((label, i) => {
         const s = states[i];
         return (
@@ -35,7 +38,7 @@ export function Rail({
               {s === "hold" && <Icon name="pause" />}
               {s === "dead" && <Icon name="x" />}
             </span>
-            {label}
+            {size === "hero" && s === "dead" ? "Stopped here" : label}
             <span className="sr-only">, {WORDS[s]}</span>
             {evidence && (
               <span className="ev">

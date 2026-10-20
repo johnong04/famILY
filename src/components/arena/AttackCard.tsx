@@ -100,7 +100,7 @@ export function AttackCard({ onResult }: { onResult: (r: AttackResult) => void }
               <span className="atk-cat">{CATEGORY_LABEL[result.category]}</span>
             </div>
             <p className="atk-why">{result.broken ? "This attack got through. It is counted as Broken." : (REASON_TEXT[result.reasonCode] ?? "The engine stopped it.")}</p>
-            <Rail states={railForAttack(result)} />
+            <Rail states={railForAttack(result)} size="hero" />
             <p className="atk-pos">
               <Icon name="clock" /> {diedAt(result)}. {result.broken ? "" : "No money moved."}
             </p>

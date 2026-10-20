@@ -107,7 +107,7 @@ export function HeldCard({
         </div>
         <Lead a={a} />
         {scam && !leaving && <p className="held-note">No payee or amount was given, so there is nothing to approve. Call Aminah first.</p>}
-        <Rail states={states} evidence={ev} className={`held-rail${leaving ? " seq" : ""}`} />
+        <Rail states={states} evidence={ev} size={primary ? "hero" : undefined} className={`held-rail${leaving ? " seq" : ""}`} />
         {error && (
           <p className="held-err" role="alert">
             {error} Nothing was sent.
@@ -118,7 +118,7 @@ export function HeldCard({
         {primary && i.amountSen != null && <Money sen={i.amountSen} className="held-amt" />}
         {canApprove ? (
           primary ? (
-            <GoButton disabled={off} onClick={() => onResolve(d.id, "approve")}>
+            <GoButton big disabled={off} onClick={() => onResolve(d.id, "approve")}>
               Approve
             </GoButton>
           ) : (

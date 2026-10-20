@@ -20,9 +20,9 @@ export function Button({
 }
 
 /** Primary pill with the detached circular arrow (the Approve control). */
-export function GoButton({ children, ...rest }: { children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function GoButton({ children, big, ...rest }: { children: ReactNode; big?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <span className="go">
+    <span className={`go${big ? " big" : ""}`}>
       <button type="button" className="btn pri" {...rest}>
         {children}
       </button>

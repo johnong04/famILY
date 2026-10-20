@@ -15,7 +15,7 @@
   padding: 24px 0; border-right: 1px solid var(--hair); background: var(--bg);
 }
 .app > nav .mk {
-  width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--ink);
+  width: 40px; height: 40px; border-radius: 12px; background: var(--s3); color: var(--text); border: 1px solid var(--hair2);
   display: grid; place-items: center; font-weight: 700; font-size: 20px; margin-bottom: 16px;
 }
 .app > nav a {

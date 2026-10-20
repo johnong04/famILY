@@ -23,6 +23,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .btn.ghost { border: 1px solid var(--hair2); color: var(--text); }
 .go { display: inline-flex; align-items: center; gap: 6px; width: 100%; }
 .go .btn { flex: 1; }
+.go.big .btn { height: 60px; font-size: 19px; }
+.go.big .c { width: 60px; height: 60px; }
 .go .c { width: 52px; height: 52px; border-radius: 50%; background: var(--bg); color: var(--accent); display: grid; place-items: center; border: 1px solid var(--hair2); flex: none; }
 
 /* verdict rail: Asked -> Checked -> Family -> Paid */
@@ -46,8 +48,21 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .rail.compact .n { width: 20px; height: 20px; }
 .rail.compact .n svg { width: 11px; height: 11px; }
 .rail.compact li::before { top: 10px; left: calc(-50% + 14px); right: calc(50% + 14px); }
+/* hero: the one focal rail per screen. 56px nodes, 17px labels, 3px connector, 14px evidence. */
+.rail.hero li { font-size: 17px; gap: 12px; color: var(--text2); text-wrap: balance; line-height: 1.2; }
+.rail.hero li.pend { color: var(--text3); }
+.rail.hero li.done { color: var(--text); }
+.rail.hero .n { width: 56px; height: 56px; border-width: 2px; }
+.rail.hero .n svg { width: 28px; height: 28px; stroke-width: 2.4; }
+.rail.hero li::before { top: 27px; left: calc(-50% + 32px); right: calc(50% + 32px); height: 3px; border-radius: 2px; }
+.rail.hero .ev { font-size: 14px; line-height: 1.4; }
+.rail.hero .ev b { font-size: 14px; }
+.rail.hero li.dead { font-size: 18px; }
+@media (max-width: 899px) { .rail.hero li { font-size: 16px; } .rail.hero .n { width: 48px; height: 48px; } .rail.hero li::before { top: 22px; left: calc(-50% + 28px); right: calc(50% + 28px); } }
 @media (prefers-reduced-motion: no-preference) {
   .rail li.hold .n { animation: beat 2.4s var(--ease) infinite; }
+  .rail.hero li.hold .n { animation-name: beat-hero; }
+  @keyframes beat-hero { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 178, 36, 0); } 50% { box-shadow: 0 0 0 10px rgba(255, 178, 36, 0.18); } }
   @keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 178, 36, 0); } 50% { box-shadow: 0 0 0 7px rgba(255, 178, 36, 0.18); } }
   .rise { animation: rise 0.24s var(--ease) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
