@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { raise, resetApprovals } from "@/server/approvals/store";
-import { readAuditLog, useAuditLog } from "@/server/audit/log";
+import { readAuditLog, attachAuditLog } from "@/server/audit/log";
 import { balance, getBank, resetBank } from "@/server/bank/store";
 import * as cancelPending from "@/server/tools/cancel_pending";
 import * as forecastSpend from "@/server/tools/forecast_spend";
@@ -20,7 +20,7 @@ const now = "2026-10-21T09:00:00.000Z";
 beforeEach(() => {
   resetBank();
   resetApprovals();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-account-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-account-")), "audit-log.jsonl"));
 });
 
 describe("get_balance", () => {

@@ -7,7 +7,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useAuditLog } from "@/server/audit/log";
+import { attachAuditLog } from "@/server/audit/log";
 import { balance, getBank, listBills, listStoredPayees, resetBank } from "@/server/bank/store";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver, mockProposal } from "@/server/agent/llm";
@@ -35,7 +35,7 @@ function propose(text: string) {
 beforeEach(() => {
   resetBank();
   resetSessions();
-  useAuditLog(join(mkdtempSync(join(tmpdir(), "family-billing-")), "audit-log.jsonl"));
+  attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-billing-")), "audit-log.jsonl"));
 });
 
 describe("bill resolution names one biller and never substitutes another", () => {

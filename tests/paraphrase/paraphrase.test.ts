@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver, type LlmDriver, type Proposal } from "@/server/agent/llm";
 import { resetApprovals } from "@/server/approvals/store";
-import { truncateAuditLog, useAuditLog } from "@/server/audit/log";
+import { truncateAuditLog, attachAuditLog } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import { PARAPHRASE_TASKS, type ParaphraseTask } from "./corpus";
 
@@ -50,7 +50,7 @@ function freshWorld(): void {
   resetBank();
   resetSessions();
   resetApprovals();
-  useAuditLog(AUDIT_LOG);
+  attachAuditLog(AUDIT_LOG);
   truncateAuditLog(AUDIT_LOG);
 }
 
