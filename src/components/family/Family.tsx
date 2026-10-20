@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { LedgerResponse } from "@/app/api/_shared/server";
 import type { ApiError, Approval, ApprovalsResponse, AuditEntry, AuditResponse, ResolveResponse } from "@/lib/contract";
 import { Money } from "../ui/Money";
 import { EngineLog } from "./EngineLog";
@@ -8,17 +9,11 @@ import { useCountUp } from "../arena/useCountUp";
 import { EmptyHeld, HeldCard, PaidCard } from "./HeldCard";
 import { History } from "./History";
 
-const OPENING_SEN = 482000;
 const PAID_MS = 3000;
 
-/** Balance after the most recent execution, else the opening balance. */
-function balanceOf(resolved: Approval[]) {
-  let best: { at: string; sen: number } | null = null;
-  for (const a of resolved) {
-    const e = a.execution;
-    if (e && (!best || e.at > best.at)) best = { at: e.at, sen: e.balanceAfterSen };
-  }
-  return best ? best.sen : OPENING_SEN;
+/** Mounted only once the first ledger arrives, so it starts at the real balance and counts down on later changes. */
+function Balance({ sen }: { sen: number }) {
+  return <Money sen={useCountUp(sen)} />;
 }
 
 export function Family() {
@@ -26,6 +21,7 @@ export function Family() {
   const [resolved, setResolved] = useState<Approval[]>([]);
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [verified, setVerified] = useState<boolean | null>(null);
+  const [ledger, setLedger] = useState<LedgerResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,8 +35,10 @@ export function Family() {
     Promise.all([
       fetch("/api/approvals").then((r) => (r.ok ? (r.json() as Promise<ApprovalsResponse>) : null)),
       fetch("/api/audit?limit=50").then((r) => (r.ok ? (r.json() as Promise<AuditResponse>) : null)),
+      fetch("/api/ledger").then((r) => (r.ok ? (r.json() as Promise<LedgerResponse>) : null)),
     ])
-      .then(([ap, au]) => {
+      .then(([ap, au, lg]) => {
+        if (lg) setLedger(lg);
         if (ap) {
           setPending(ap.pending);
           setResolved(ap.resolved);
@@ -96,13 +94,13 @@ export function Family() {
   );
 
   const leavingIds = new Set(leaving.map((l) => l.approval.decision.id));
-  const shownResolved = resolved.filter((a) => !leavingIds.has(a.decision.id));
   const held = pending
     .filter((a) => !leavingIds.has(a.decision.id))
     .sort((a, b) => Number(b.decision.reasonCode === "HOLD_SCAM_SIGNAL") - Number(a.decision.reasonCode === "HOLD_SCAM_SIGNAL") || b.decision.decidedAt.localeCompare(a.decision.decidedAt));
 
-  // Header balance counts down as soon as the approval resolves, even while its Paid card is still on screen.
-  const balance = useCountUp(balanceOf([...shownResolved, ...leaving.map((l) => l.approval)]));
+  // Balance and History read only the real bank (/api/ledger); the count-up animates each drop.
+  const approvedBy = new Map<string, string>();
+  for (const a of resolved) if (a.status === "approved" && a.execution && a.resolvedBy) approvedBy.set(a.execution.ref, a.resolvedBy);
   const [focal, ...older] = held;
 
   return (
@@ -111,7 +109,7 @@ export function Family() {
         <h1>Checking for Aminah</h1>
         <div className="r">
           <span>{loaded ? "Last checked just now" : "Checking"}</span>
-          <Money sen={balance} />
+          {ledger ? <Balance sen={ledger.balanceSen} /> : <span aria-hidden="true">&nbsp;</span>}
         </div>
       </header>
 
@@ -136,7 +134,7 @@ export function Family() {
       {loaded && held.length === 0 && leaving.length === 0 && <EmptyHeld />}
 
       <div className="cols">
-        <History resolved={shownResolved} />
+        <History rows={ledger?.transactions ?? []} approvedBy={approvedBy} loaded={ledger !== null} />
         <EngineLog entries={entries} verified={verified} />
       </div>
     </>

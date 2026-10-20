@@ -62,3 +62,4 @@
   .hist-rows td:nth-child(4) { grid-area: m; }
   .hist td:first-child { min-width: 0; }
 }
+.hist td .by { display: block; font-size: 12.5px; padding: 2px 0 0; }
