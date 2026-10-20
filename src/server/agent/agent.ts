@@ -242,7 +242,12 @@ function billFor(proposal: Proposal, typed: string): Bill | null {
   return (
     bills.find((b) => {
       if (b.paid) return false;
-      const payee = saved.find((p) => p.nickname.toLowerCase() === b.biller.toLowerCase());
+      // "Air" is the saved nickname of the "Air Selangor" biller: containment, not equality.
+      const biller = b.biller.toLowerCase();
+      const payee = saved.find((p) => {
+        const nickname = p.nickname.toLowerCase();
+        return nickname === biller || biller.includes(nickname);
+      });
       return [b.biller, b.category, payee?.relation].some((w) => mentions(typed, w));
     }) ?? null
   );

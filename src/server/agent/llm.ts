@@ -127,11 +127,20 @@ function nameAfterTo(text: string): string | null {
   return phrase || null;
 }
 
+/** "Air" is the saved nickname of the "Air Selangor" biller, so the match is containment, not equality. */
+function billerFor(bill: Bill, payees: AgentPayee[]): AgentPayee | undefined {
+  const biller = bill.biller.toLowerCase();
+  return payees.find((p) => {
+    const nickname = p.nickname.toLowerCase();
+    return nickname === biller || biller.includes(nickname);
+  });
+}
+
 /** The bill a "pay my ... bill" turn means, or the next unpaid bill when it named none. */
 function billFor(text: string, bills: Bill[], payees: AgentPayee[]): Bill | null {
   const unpaid = bills.filter((b) => !b.paid);
   for (const bill of unpaid) {
-    const biller = payees.find((p) => p.nickname.toLowerCase() === bill.biller.toLowerCase());
+    const biller = billerFor(bill, payees);
     const words = [bill.biller, bill.category, biller?.relation].filter((w): w is string => Boolean(w));
     if (words.some((w) => mentions(text, w))) return bill;
   }
