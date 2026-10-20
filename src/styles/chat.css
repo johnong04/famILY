@@ -1,0 +1,37 @@
+/* Parent chat column: 19-22px copy, 44-48px touch targets (DESIGN.md parent register). */
+.chat { overflow: hidden; }
+.chat .feed { overflow-y: auto; justify-content: flex-start; padding-right: 4px; }
+.chat .feed > :first-child { margin-top: auto; }
+.chat .feed > * { flex-shrink: 0; }
+.chat .sys { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text2); }
+.chat .sys.err { color: var(--block); }
+.chat .intent-h { font-size: 19px; font-weight: 600; color: var(--text); }
+.chat .intent .r { font-size: 19px; }
+.chat .intent .r .money { font-size: 34px; }
+.chat .me { background: var(--s3); }
+.chat .input input { height: 100%; }
+.chat .intent { border-color: var(--hair2); }
+.chat .intent .why { font-size: 17px; line-height: 1.4; color: var(--text2); }
+.chat .intent .rail li { font-size: 16px; }
+.chat .intent .verdict { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.chat .intent .chip { height: 40px; font-size: 17px; padding: 0 16px; }
+.chat .intent .note { font-size: 16px; color: var(--text2); }
+.chat .intent.scam { border-color: rgba(255, 178, 36, 0.5); }
+.chat .intent .scam-h { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.chat .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.chat .opt { min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--s3); border: 1px solid var(--hair2); font-size: 19px; font-weight: 600; color: var(--text); }
+.chat .opt:disabled { opacity: 0.45; cursor: default; }
+.chat .quick { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding-bottom: 4px; }
+.chat .quick button { min-height: 48px; font-size: 16px; white-space: nowrap; flex: none; }
+.chat .input { flex-shrink: 0; }
+.chat .quick button:disabled { opacity: 0.5; cursor: default; }
+.chat .input input:disabled { color: var(--text3); }
+.chat .input .send { border: 0; }
+.chat .input .send:disabled { opacity: 0.7; cursor: default; }
+
+.budget { margin: 0; background: var(--s2); border: 1px solid var(--hair); border-radius: var(--r20); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.budget .row { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; align-items: baseline; }
+.budget .row.sub { font-size: 16px; color: var(--text2); }
+.budget .num { font-weight: 600; color: var(--accent); }
+.budget .track { height: 20px; border-radius: 999px; border: 1px solid var(--hair2); overflow: hidden; }
+.budget .fill { height: 100%; background: var(--accent); border-radius: 999px; }

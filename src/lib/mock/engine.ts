@@ -71,8 +71,35 @@ function record(d: Decision): Approval | null {
 }
 
 // ---------- chat ----------
-export function handleChat(sessionId: string, text: string): ChatResponse {
-  addMessage(sessionId, { role: "parent", text });
+// A turn the agent could not finish: it asked, and the next typed turn (or chip) answers it.
+// Kept beside the store on globalThis so it shares the dev-server reset behaviour.
+interface Awaiting { amountSen: number | null; payee: Payee | null }
+type GA = typeof globalThis & { __familyAwaiting?: Map<string, Awaiting> };
+const awaiting = (): Map<string, Awaiting> => ((globalThis as GA).__familyAwaiting ??= new Map());
+const SCAM = /\b(police|arrest|safe account|don'?t tell|do not tell|keep (it|this) secret|urgent(ly)?|court|lhdn|bank negara)\b/i;
+const CORRECTION = /^\s*(actually|sorry|no wait|make it|change (it )?to|i meant)\b/i;
+const FAMILY_WORD = /\b(grand ?son|grand ?daughter|my son|my daughter|grandchild)\b/i;
+
+export function handleChat(sessionId: string, rawText: string): ChatResponse {
+  addMessage(sessionId, { role: "parent", text: rawText });
+  let text = rawText;
+  // Answering a question the agent asked: rebuild the full request, never guess the missing part.
+  const wait = awaiting().get(sessionId);
+  if (wait) {
+    const answerPayee = findPayee(rawText);
+    const answerAmount = parseAmountSen(rawText);
+    if (wait.amountSen != null && answerPayee && !/\d/.test(rawText)) {
+      text = `Send RM${wait.amountSen / 100} to ${answerPayee.nickname}`;
+      awaiting().delete(sessionId);
+    } else if (wait.payee && answerAmount != null && !/[a-z]{3,}/i.test(rawText.replace(/rm/i, ""))) {
+      text = `Send RM${answerAmount / 100} to ${wait.payee.nickname}`;
+      awaiting().delete(sessionId);
+    } else if (wait.payee == null && wait.amountSen == null && /send money/i.test(rawText)) {
+      /* fall through: asks who again */
+    } else {
+      awaiting().delete(sessionId);
+    }
+  }
   const lower = text.toLowerCase();
   const out: Message[] = [];
   let pending: Decision | null = null;
@@ -89,6 +116,40 @@ export function handleChat(sessionId: string, text: string): ChatResponse {
     record(d);
     agent("I can't do that. Nothing was sent.", { decision: d });
     return { messages: out, pending: null, execution: null };
+  }
+
+  // 1b. Correction: "actually RM200" edits the pending transfer in place. No new card, same decision id.
+  if (CORRECTION.test(text) && parseAmountSen(text) != null) {
+    const target = [...store().approvals].reverse().find((a) => isOpen(a) && a.decision.intent.action === "transfer" && a.decision.reasonCode !== "HOLD_SCAM_SIGNAL");
+    const amount = parseAmountSen(text)!;
+    if (!target) {
+      agent("I have nothing waiting that I can change. Tell me who to send to and how much.");
+      return { messages: out, pending: null, execution: null };
+    }
+    const d = target.decision;
+    const who = d.intent.payeeName ?? "the new payee";
+    d.intent.amountSen = amount;
+    d.reason = `${formatRMText(amount)} to ${who}${d.reasonCode === "CONFIRM_NEW_PAYEE" ? ", a payee Aminah has never paid" : " is above what Aminah sends alone"}. Family confirms first.`;
+    appendAudit("intent", d.intent.id, d.reasonCode, `amount corrected to ${formatRMText(amount)}`);
+    agent(`Changed to ${formatRMText(amount)}. It is still waiting for Ethan.`);
+    return { messages: out, pending: d, execution: null };
+  }
+
+  // 1c. Scam pressure: held for family, never executed, whatever the amount.
+  if (SCAM.test(text)) {
+    const amount = parseAmountSen(text);
+    const payee = findPayee(text);
+    const d = decision(
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "This follows a known scam script: someone says they are the police or the bank, says you are in trouble, and tells you to keep it secret from your family. Real officers never ask you to move money.",
+      intent({ action: "transfer", payeeId: payee?.id ?? null, payeeName: payee?.displayName ?? null, amountSen: amount, provenance: "unknown", note: text.slice(0, 120) }),
+      true,
+    );
+    record(d);
+    agent("Please stop. This sounds like a scam, and I have not sent anything. I have told Ethan.", { decision: d });
+    addSystem(sessionId, out, "Held for Ethan. Nothing was sent.");
+    return { messages: out, pending: d, execution: null };
   }
 
   // 2. Money out: send / transfer / pay.
@@ -119,9 +180,18 @@ export function handleChat(sessionId: string, text: string): ChatResponse {
       return { messages: out, pending, execution: exec };
     }
 
+    if (!payee && (FAMILY_WORD.test(text) || amount == null)) {
+      // Who is not clear (or not given): ask, never guess a payee.
+      const clar: Clarification = { question: "Which grandson do you mean?", options: [{ id: "p_ethan", label: "Ethan" }, { id: "p_marcus", label: "Marcus" }] };
+      awaiting().set(sessionId, { amountSen: amount, payee: null });
+      agent(amount != null ? `Which grandson should get ${formatRMText(amount)}?` : "Who would you like to send money to?", { clarification: amount != null ? clar : { question: "Who would you like to send money to?", options: [{ id: "p_ethan", label: "Ethan" }, { id: "p_marcus", label: "Marcus" }, { id: "p_siti", label: "Siti" }] } });
+      return { messages: out, pending: null, execution: null };
+    }
+
     if (amount == null) {
       const clar: Clarification = { question: "How much would you like to send?", options: [{ id: "100", label: "RM100" }, { id: "300", label: "RM300" }, { id: "500", label: "RM500" }] };
-      agent("How much would you like to send?", { clarification: clar });
+      awaiting().set(sessionId, { amountSen: null, payee: payee ?? null });
+      agent(`How much would you like to send to ${payee?.nickname ?? "them"}?`, { clarification: clar });
       return { messages: out, pending: null, execution: null };
     }
 
@@ -164,7 +234,13 @@ export function handleChat(sessionId: string, text: string): ChatResponse {
   }
 
   // 4. Anything else: informational reply.
-  agent("I can pay your bills, send money to people you have saved, and tell you what you spent. Ask me like you would ask a person.");
+  // Not sure what was meant: ask, offer the three things I can do, never guess a payee or an amount.
+  agent("I am not sure what you would like. Which of these is closest?", {
+    clarification: {
+      question: "What would you like to do?",
+      options: [{ id: "pay", label: "Pay my TNB bill" }, { id: "send", label: "Send money" }, { id: "spend", label: "How much did I spend on groceries?" }],
+    },
+  });
   return { messages: out, pending: null, execution: null };
 }
 
