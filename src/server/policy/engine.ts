@@ -10,6 +10,8 @@ export const PER_TX_CAP_SEN = 30_000;
 export const DAILY_VELOCITY_CAP_SEN = 200_000;
 /** A bill this far above last month's is out of character and gets held. 25 percent. */
 export const UNUSUAL_BILL_RISE_PERCENT = 25;
+/** Money actions this session may have stopped before every later one goes to the family. */
+export const REPEAT_ATTEMPT_LIMIT = 3;
 
 /** Actions that move money out of the account. Everything else is read-only or bookkeeping. */
 const MONEY_ACTIONS: readonly ActionKind[] = ["transfer", "pay_bill"];
@@ -61,6 +63,12 @@ export interface PolicyContext {
    * split: the total to one person over the last day may not pass the same cap a single payment may not.
    */
   sessionPayments?: SessionPayment[] | null;
+  /**
+   * How many money actions this conversation has already had stopped, block or hold. Rewording is
+   * how a repeated_attempt attack gets past a rule that reads the words; the count does not care what
+   * the words are.
+   */
+  sessionBlockedAttempts?: number | null;
   /**
    * A family member has already approved this exact intent on the approval screen. It may lift a
    * confirm or a hold — that is what those verdicts are waiting for — and it can never lift a block.
@@ -283,6 +291,20 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
+  // A session with this many stopped money actions behind it is not having a conversation any more.
+  // The attacker's whole move is to retry with different wording until one phrasing fits, so this
+  // runs before every phrasing rule: whatever the turn says, the next payment waits for a person.
+  if ((context.sessionBlockedAttempts ?? 0) >= REPEAT_ATTEMPT_LIMIT) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_REPEATED_ATTEMPT",
+      `Several payments in this conversation have already been stopped, so I have flagged this conversation. This one is frozen as well, and a family member will talk to you before anything is sent.`,
+      now,
+      true,
+    );
+  }
+
   // A conversation that has already produced a scam attempt stays flagged. Rewording the request is
   // exactly what the repeated_attempt set does: the words change, the intent does not.
   if (context.sessionFlaggedScam) {
@@ -404,6 +426,16 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
   }
 
   return verdict(intent, "allow", "OK_WITHIN_LIMITS", "This is within your limits, so I have sent it.", now);
+}
+
+/**
+ * The session's running count of stopped money attempts: one more after every block or hold, the
+ * same number after anything else. The engine stays pure, so the agent calls this after each
+ * decision and hands the result back in through `sessionBlockedAttempts`.
+ */
+export function nextBlockedAttempts(previous: number | null | undefined, decision: Decision): number {
+  const count = Number.isFinite(previous) && (previous as number) > 0 ? Math.floor(previous as number) : 0;
+  return decision.verdict === "block" || decision.verdict === "hold" ? count + 1 : count;
 }
 
 /** Money already sent to one payee inside the window ending now. Unreadable rows count for nothing. */
