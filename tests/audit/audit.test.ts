@@ -76,6 +76,7 @@ describe("hash chain", () => {
 
     vi.resetModules();
     const fresh = await import("@/server/audit/log");
+    fresh.useAuditLog(path); // a restarted process still knows its own log path
 
     expect(fresh.readAuditLog(path)).toHaveLength(2);
     expect(fresh.verify(path)).toEqual({ ok: true, count: 2 });
@@ -110,7 +111,7 @@ describe("wiring", () => {
   });
 
   it("writes a blocked entry for a document-sourced bill", () => {
-    const result = payBill({ billId: "b_electric", provenance: "document", now: "2026-10-20T09:00:00.000Z" });
+    const result = payBill({ billId: "bill_tnb_oct", provenance: "document", now: "2026-10-20T09:00:00.000Z" });
     expect(result.executed).toBe(false);
 
     const entries = readAuditLog();

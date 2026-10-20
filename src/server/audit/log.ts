@@ -10,7 +10,8 @@ import type { ActionKind, ReasonCode } from "@/server/contract";
 /** The hash a first entry chains to. */
 export const GENESIS = "0".repeat(64);
 
-let file = process.env.FAMILY_AUDIT_LOG ?? join(process.cwd(), ".orchestrator", "audit-log.jsonl");
+// .orchestrator/ belongs to the loop runner, so the app's chain lives with the other evidence.
+let file = process.env.FAMILY_AUDIT_LOG ?? join(process.cwd(), "docs", "evidence", "audit-log.jsonl");
 
 export function auditLogPath(): string {
   return file;

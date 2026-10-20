@@ -5,3 +5,5 @@
 - 2026-10-20T17:30:18+08:00 · b3 · PASS · $0.032 · Seeded the in-memory mock bank from CONTRACT.md in src/server/bank/seed.ts and added the store in src/server/bank/store.ts: payees, bills, 21 October transactions, four October budgets, one Maybank ac
 - 2026-10-20T17:38:20+08:00 · b4 · PASS · $0.050 · Built the ten-tool Topic A surface in src/server/tools/, each with a zod schema and every call routed through decide() first, with pay_bill and transfer as the only bank writers and only after an allo
 - 2026-10-20T17:40:57+08:00 · b4b · PASS · $0.032 · Added src/server/policy/recurring.ts: rules can only be created with a named family approval (chat, chat-only approvers and unapproved input are refused), and runDue(now) re-runs every due rule throug
+- 2026-10-20T17:46:51+08:00 · b5 · FAIL · $0.026 · error: 
+  gate: 5|     116|     const entries = readAuditLog();     117|     expect(entries).toHaveLength(1);        |                     ^     118|     expect(entries[0]).toMatchObject({ kind: "blocked", action: "pay_b…     119|     expect(verify()).toEqual({ ok: true, count: 1 });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

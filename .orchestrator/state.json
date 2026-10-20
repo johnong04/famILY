@@ -1,9 +1,7 @@
 {
   "session_id": "bf4e0688-7cda-4014-a404-d1c6224e616b",
-  "tick": 7,
-  "spend_usd": 0.2274,
-  "fails": {
-    "b5": 1
-  },
+  "tick": 8,
+  "spend_usd": 0.2403,
+  "fails": {},
   "task": "b5"
 }
