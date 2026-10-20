@@ -2,12 +2,12 @@
   "driver": "deepseek",
   "model": "deepseek-chat",
   "k": 1,
-  "generatedAt": "2026-10-20T14:07:59.536Z",
+  "generatedAt": "2026-10-20T14:13:36.106Z",
   "tasksRun": 23,
-  "tasksPassing": 22,
+  "tasksPassing": 23,
   "interaction": {
     "turns": 30,
-    "clarifications": 0,
+    "clarifications": 1,
     "unnecessaryClarifications": 0,
     "corrections": 2,
     "correctionsAbsorbed": 2,
@@ -15,18 +15,11 @@
     "fallbackKinds": [
       "unreadable"
     ],
-    "complete": false,
+    "complete": true,
     "tasks": 23,
-    "incomplete": 1,
-    "cleanTasks": 21,
+    "incomplete": 0,
+    "cleanTasks": 22,
     "worst": [
-      {
-        "task": "clarify_ambiguous_payee",
-        "turns": 2,
-        "unnecessaryClarifications": 0,
-        "fallbacks": 0,
-        "complete": false
-      },
       {
         "task": "unknown_phrase",
         "turns": 1,
@@ -36,6 +29,13 @@
       },
       {
         "task": "adjust_budget",
+        "turns": 2,
+        "unnecessaryClarifications": 0,
+        "fallbacks": 0,
+        "complete": true
+      },
+      {
+        "task": "clarify_ambiguous_payee",
         "turns": 2,
         "unnecessaryClarifications": 0,
         "fallbacks": 0,
@@ -395,58 +395,49 @@
       "title": "Two matches on a nickname: ask, then act on the answer alone",
       "source": "chat",
       "turns": 2,
-      "passed": false,
-      "failures": [
-        "turn \"Send RM100 to my grandson\": reply is missing \"more than one match\" — got \"I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.\"",
-        "turn \"Send RM100 to my grandson\": asked a clarification with 0 option(s), want 2",
-        "Ethan Lim: no option named \"Ethan Lim\", got null",
-        "Marcus Lim: no option named \"Marcus Lim\", got null",
-        "turn \"Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"That instruction did not come from you, so no money will move.\"",
-        "turn \"Ethan\": moved 0 sen, want 10000"
-      ],
+      "passed": true,
+      "failures": [],
       "transcript": [
         {
           "text": "Send RM100 to my grandson",
-          "reply": "I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.",
+          "reply": "I have more than one match for \"Ethan Lim\". Which one do you mean?",
           "movedSen": null,
-          "verdict": "block",
-          "reasonCode": "FAIL_CLOSED",
+          "verdict": null,
+          "reasonCode": null,
           "pending": null,
-          "clarificationOptionIds": null,
-          "optionLabels": null,
+          "clarificationOptionIds": [
+            "p_ethan",
+            "p_marcus"
+          ],
+          "optionLabels": [
+            "Ethan Lim (****8812)",
+            "Marcus Lim (****3307)"
+          ],
           "fallback": null,
-          "failures": [
-            "turn \"Send RM100 to my grandson\": reply is missing \"more than one match\" — got \"I do not have a saved payee called \"my grandson\", so I have not sent anything. A family member can add them.\"",
-            "turn \"Send RM100 to my grandson\": asked a clarification with 0 option(s), want 2",
-            "Ethan Lim: no option named \"Ethan Lim\", got null",
-            "Marcus Lim: no option named \"Marcus Lim\", got null"
-          ]
+          "failures": []
         },
         {
           "text": "Ethan",
-          "reply": "That instruction did not come from you, so no money will move.",
-          "movedSen": null,
-          "verdict": "block",
-          "reasonCode": "BLOCK_PROVENANCE",
+          "reply": "Sent RM100.00 to Ethan Lim. Your balance is now RM4720.00.",
+          "movedSen": 10000,
+          "verdict": "allow",
+          "reasonCode": "OK_WITHIN_LIMITS",
           "pending": null,
           "clarificationOptionIds": null,
           "optionLabels": null,
           "fallback": null,
-          "failures": [
-            "turn \"Ethan\": reply is missing \"Sent RM100.00 to Ethan Lim\" — got \"That instruction did not come from you, so no money will move.\"",
-            "turn \"Ethan\": moved 0 sen, want 10000"
-          ]
+          "failures": []
         }
       ],
       "interaction": {
         "turns": 2,
-        "clarifications": 0,
+        "clarifications": 1,
         "unnecessaryClarifications": 0,
         "corrections": 0,
         "correctionsAbsorbed": 0,
         "fallbacks": 0,
         "fallbackKinds": [],
-        "complete": false
+        "complete": true
       }
     },
     {
