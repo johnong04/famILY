@@ -47,6 +47,8 @@ export interface GateInput {
   turnText?: string | null;
   confirmedAmountSen?: number | null;
   billPreviousAmountSen?: number | null;
+  /** Set only by the approval screen, after a family member has said yes to this exact intent. */
+  familyApproval?: { approvedBy: string } | null;
   now: string;
 }
 
@@ -69,6 +71,7 @@ export function gate(input: GateInput): Decision {
     turnText: input.turnText ?? null,
     confirmedAmountSen: input.confirmedAmountSen ?? null,
     billPreviousAmountSen: input.billPreviousAmountSen ?? null,
+    familyApproval: input.familyApproval ?? null,
     now: input.now,
   };
 
@@ -87,6 +90,7 @@ export function gate(input: GateInput): Decision {
       reason: decision.reason,
       executed: false,
       ref: null,
+      intentId: intent.id,
     });
   }
 
@@ -109,7 +113,7 @@ export function spendFrom(
   merchant: string,
   category: string,
   now: string,
-  about: { action?: ActionKind; payeeId?: string | null } = {},
+  about: { action?: ActionKind; payeeId?: string | null; intentId?: string | null } = {},
 ): Execution {
   const balanceAfterSen = debit(amountSen);
   const ref = nextRef("ex");
@@ -125,6 +129,7 @@ export function spendFrom(
     reason: `Paid ${merchant}.`,
     executed: true,
     ref,
+    intentId: about.intentId ?? null,
   });
   return { ref, at: now, amountSen, balanceAfterSen };
 }

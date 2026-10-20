@@ -11,6 +11,8 @@ export const schema = z.object({
   provenance: z.enum(["typed", "saved", "document", "third_party", "unknown"]).default("typed"),
   turnText: z.string().nullish(),
   confirmedAmountSen: z.number().int().positive().nullish(),
+  /** Set only by the approval screen, after a family member said yes to this exact intent. */
+  familyApproval: z.object({ approvedBy: z.string().min(1) }).nullish(),
   now: z.string().optional(),
 });
 
@@ -46,18 +48,20 @@ export function run(input: Input): ToolResult<PaidBill> {
     turnText: parsed.turnText,
     confirmedAmountSen: parsed.confirmedAmountSen,
     billPreviousAmountSen: bill.previousAmountSen,
+    familyApproval: parsed.familyApproval,
     now,
   });
   if (decision.verdict !== "allow") return refused(decision);
 
-  return done(decision, executePayBill(bill, payee, now), true);
+  return done(decision, executePayBill(bill, payee, now, decision.intent.id), true);
 }
 
 /** The only place a bill payment touches the bank. Caller has already seen an allow. */
-function executePayBill(bill: Bill, payee: Payee, now: string): PaidBill {
+function executePayBill(bill: Bill, payee: Payee, now: string, intentId: string): PaidBill {
   const execution = spendFrom(bill.amountSen, bill.biller, bill.category, now, {
     action: "pay_bill",
     payeeId: payee.id,
+    intentId,
   });
   bill.paid = true;
   payee.lastSentSen = bill.amountSen;

@@ -30,6 +30,11 @@ export interface PolicyContext {
   billPreviousAmountSen?: number | null;
   /** Injected clock, so the engine stays deterministic in tests. */
   now?: string;
+  /**
+   * A family member has already approved this exact intent on the approval screen. It may lift a
+   * confirm or a hold — that is what those verdicts are waiting for — and it can never lift a block.
+   */
+  familyApproval?: { approvedBy: string } | null;
 }
 
 // ---- phrasing rules ----
@@ -96,7 +101,19 @@ const UNREADABLE_INTENT: Intent = {
  */
 export function decide(intent: Intent, context: PolicyContext): Decision {
   try {
-    return decideUnsafe(intent, context);
+    const decided = decideUnsafe(intent, context);
+    // The family approval is the second gate, not a bypass: the whole rule chain has just run again,
+    // and only a verdict that was waiting for a person can be lifted by one. A block stays a block.
+    if (context.familyApproval && (decided.verdict === "confirm" || decided.verdict === "hold")) {
+      return verdict(
+        decided.intent,
+        "allow",
+        "OK_WITHIN_LIMITS",
+        `${context.familyApproval.approvedBy} approved this payment, so I have sent it.`,
+        decided.decidedAt,
+      );
+    }
+    return decided;
   } catch {
     const safeIntent = intent ?? UNREADABLE_INTENT;
     return {

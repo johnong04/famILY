@@ -32,7 +32,7 @@ export function truncateAuditLog(path = file): void {
 export interface AuditInput {
   at: string;
   /** `executed` is money leaving the account; `blocked` is a verdict that stopped it. */
-  kind: "executed" | "blocked";
+  kind: "executed" | "blocked" | "approval";
   action: ActionKind;
   amountSen: number | null;
   payeeId: string | null;
@@ -41,6 +41,8 @@ export interface AuditInput {
   reason: string;
   executed: boolean;
   ref: string | null;
+  /** The policy intent this entry is about, so the approval screen and the chain line up. */
+  intentId?: string | null;
 }
 
 export interface AuditEntry extends AuditInput {

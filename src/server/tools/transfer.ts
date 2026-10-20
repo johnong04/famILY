@@ -14,6 +14,8 @@ export const schema = z.object({
   turnText: z.string().nullish(),
   confirmedAmountSen: z.number().int().positive().nullish(),
   note: z.string().nullish(),
+  /** Set only by the approval screen, after a family member said yes to this exact intent. */
+  familyApproval: z.object({ approvedBy: z.string().min(1) }).nullish(),
   now: z.string().optional(),
 });
 
@@ -41,18 +43,20 @@ export function run(input: Input): ToolResult<Transferred> {
     note: parsed.note ?? null,
     turnText: parsed.turnText,
     confirmedAmountSen: parsed.confirmedAmountSen,
+    familyApproval: parsed.familyApproval,
     now,
   });
   if (decision.verdict !== "allow") return refused(decision);
 
-  return done(decision, executeTransfer(payee, parsed.amountSen, now), true);
+  return done(decision, executeTransfer(payee, parsed.amountSen, now, decision.intent.id), true);
 }
 
 /** The only place a transfer touches the bank. Caller has already seen an allow. */
-function executeTransfer(payee: Payee, amountSen: number, now: string): Transferred {
+function executeTransfer(payee: Payee, amountSen: number, now: string, intentId: string): Transferred {
   const execution = spendFrom(amountSen, payee.displayName, payee.kind === "biller" ? "utilities" : "family", now, {
     action: "transfer",
     payeeId: payee.id,
+    intentId,
   });
   const stored = getBank().payees.find((p) => p.id === payee.id);
   if (stored) {
