@@ -2,9 +2,7 @@
   "session_id": null,
   "tick": 9,
   "spend_usd": 0.32,
-  "fails": {
-    "b7": 1
-  },
+  "fails": {},
   "task": "b7",
   "last_error": {
     "rc": 1,
