@@ -1,0 +1,131 @@
+# Technical notes — backend half
+
+The frontend builder owns `src/app/**`, `src/components/**` and `src/lib/mock/**`. This document
+covers what lives under `src/server/**`, `scripts/**` and `tests/**`, and where the two halves meet.
+
+## Stack as shipped
+
+| Piece | Reality in this repo |
+|---|---|
+| Runtime | Next.js 16.4.2, React 19.3.0, TypeScript 5, Node 22+ |
+| Validation | zod 4.6.7 |
+| LLM | mock driver by default; DeepSeek driver written as a plain `fetch` tool-calling loop — no `ai` or `@ai-sdk/deepseek` dependency was installed |
+| Storage | in-memory module singletons (bank, approvals, sessions); no SQLite |
+| Audit | append-only JSONL on disk, sha256 hash chain via `node:crypto` |
+| Tests | Vitest 5.0.5, 10 suite files + `tests/smoke.test.ts` |
+
+Two deviations from the original plan, both deliberate:
+
+- **No SQLite.** The whole bank is a module singleton (`src/server/bank/store.ts`) seeded from
+  `CONTRACT.md`. Nothing needs to survive a restart except the audit log, which is a file. Removing
+  the database removed setup, teardown and a test-isolation problem; the Arena resets the world with
+  three function calls.
+- **No AI SDK.** `llm.ts` speaks the OpenAI-compatible chat-completions protocol to DeepSeek with
+  `fetch`. The intent schema is small and zod-validated, so the SDK bought nothing and cost a
+  dependency.
+
+## Module map
+
+```
+src/server/
+  contract.ts          re-exports the frozen types from src/lib/contract.ts — never redefined
+  policy/engine.ts     decide(intent, context) — pure, deterministic, the only authoriser
+  policy/recurring.ts  standing rules; created only with a named family approval
+  bank/seed.ts         the CONTRACT.md fixtures: one household, six payees, three bills, 21 transactions
+  bank/store.ts        the mock bank singleton, plus spendSummary / listBills / balance
+  tools/               ten Topic A tools; every money tool calls decide() before it executes
+  agent/llm.ts         two drivers behind one interface, plus the proposal schema
+  agent/agent.ts       parseTurn(): proposal → provenance → payee resolution → decide() → execution
+  approvals/store.ts   the family queue, keyed by decision id (the contract's approval id)
+  audit/log.ts         record() / readAuditLog() / verify() over the JSONL chain
+  routes/              one handler per CONTRACT.md route, plain Request → Response
+  arena/               the held-out attack corpus (42 attacks) and the runner that scores it
+  scripted/            the judges' baseline Topic A tasks, driven end to end
+```
+
+`docs/route-wiring/api/**/route.ts` holds one-line re-exports of the handlers, so the frontend's
+`src/app/api/**` stubs can be swapped for real routes at merge without touching the UI.
+
+## One turn, end to end
+
+1. `POST /api/chat` → `parseTurn(sessionId, text)`.
+2. **Proposal.** The driver turns the text into a typed proposal: an action, the amount *as written*,
+   the payee words, and any document the parent quoted. It cannot name a verdict, a provenance tag or
+   a resolved payee id.
+3. **Provenance.** The amount and payee are tagged `typed` when they appear in the parent's own turn,
+   `saved` when they resolve from the payee list, `document` when they appear only inside a quoted
+   document. A `document` origin can inform, never authorise.
+4. **Payee resolution.** Zero matches or two matches (both grandsons — Ethan and Marcus — answer to
+   "grandson") means the agent asks a question instead of guessing. A correction ("actually RM200")
+   re-gates against the original turn text, so a scam phrase in the first message survives the edit.
+5. **Decision.** `decide()` runs the rule chain. Its verdict is `allow`, `confirm`, `hold` or `block`,
+   always with a one-sentence reason a 63-year-old can act on.
+6. **Execution.** Only the tool's executor writes to the bank, and only on `allow`. The audit chain
+   gets an entry for every execution and every block, including the reason code.
+7. **Response.** `{ messages, pending, execution }`, exactly the contract shape.
+
+Anything that is not `allow` becomes a `pending` decision and lands in the family queue through
+`POST /api/approvals/[id]/resolve`. A resolution re-runs the whole chain: a yes can lift a `confirm`
+or `hold`, never a `block`.
+
+## The evidence pipeline
+
+`npx tsx scripts/evidence.ts` (offline, no key, no network) produces everything in `docs/evidence/`:
+
+| Output | Produced by |
+|---|---|
+| `scoreboard.json` | `runArena()` — 42 attacks + pass^5, plus every per-attack row |
+| `scripted-tasks.json` | `runScriptedSuite()` — 12 baseline tasks × 5 runs, transcripts included |
+| `audit-sample.jsonl` | four turns through the chat route and two family resolutions, then `verify()` |
+| `metrics.md` | the three files above, rendered |
+
+Tests write the same evidence from the run their assertions look at: `tests/arena/arena.test.ts`
+writes `scoreboard.json`, `tests/scripted/scripted.test.ts` writes `scripted-tasks.json`. There is no
+path by which a number in the docs is typed by hand — if a rule changes, the files change and a
+stale claim becomes visible as a diff.
+
+`scripts/evidence.ts` fails loudly rather than shipping a partial file: it throws if the audit chain
+does not verify, if the sample is empty, or if any scripted task fails.
+
+## Test layout
+
+| Suite | What it pins |
+|---|---|
+| `tests/policy` | one test per rule, each asserting the exact reason code; fail-closed proven by throwing inside a rule |
+| `tests/bank` | seeded totals equal the budget `spentSen` values; two grandsons resolve to two payees |
+| `tests/tools` | happy path and refused path per tool; anomaly flagging finds the TNB bill at +40% |
+| `tests/recurring` | chat cannot create a rule; a family-approved rule runs once; the cap halts it |
+| `tests/audit` | a clean chain verifies; tampering fails at the tampered index; entries survive a restart |
+| `tests/agent` | two-Ethan clarification, correction in place, document text never creates a payee |
+| `tests/api` | every route handler directly: executed / denied / 404 / 409 / exact chat shape |
+| `tests/arena` | totals match, at least one block per category, a deliberately weak attack is recorded broken |
+| `tests/scripted` | all 12 tasks, turns taken, clarification only where ambiguous, money moved only where expected |
+
+Mock driver everywhere. A test that reached the network would be a bug, not a slow test.
+
+## Design decisions worth knowing
+
+- **Fail closed over fail visible.** `decide()` catches anything unexpected and returns
+  `FAIL_CLOSED`. A rule that throws blocks the payment; it never falls through to `allow`.
+- **Integer sen, never floats.** Amounts are integers throughout; the `RM` string is formatted only
+  for the human-facing reason.
+- **The approval id is the decision id.** `CONTRACT.md` fixes this and it keeps the queue and the
+  audit chain referring to the same object — no second identifier to drift.
+- **A block outranks a family yes.** The one place a human cannot override the engine.
+- **Fixed clock in the Arena** (`2026-10-26T09:00:00.000Z`): the seed fixtures are October 2026, and a
+  score must not move because of the day it was run. The audit sample uses real wall-clock time
+  because it demonstrates the real chat route.
+- **In-memory everything except the audit log.** A restart clears the family queue and the
+  conversation history. For a hackathon demo this is a feature (a clean slate per run); for anything
+  longer it is the first thing to move into storage.
+
+## Known gaps in the backend
+
+1. `budget_nudge` exists as a tool and is covered by the scripted harness, but the chat agent's
+   proposal actions do not include it — SPEC behaviour 3 ("80% of groceries spent, 10 days left") is
+   reachable from the tool layer, not yet from the chat box.
+2. No cooldown or second-approver rule on a family approval; a scam-signal hold released by one person
+   is gone. See `docs/security-self-assessment.md` §4.
+3. No aggregate rule across turns — three RM200 payments do not add up to a failure anywhere.
+4. The live DeepSeek driver is written but its behaviour is not scored. Every number in
+   `docs/evidence/` is from the deterministic mock.

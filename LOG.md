@@ -1,0 +1,19 @@
+# LOG
+
+- 2026-10-20T17:25:15+08:00 · b1 · PASS · $0.039 · Added src/server/contract.ts as a pure re-export of the frozen contract, and src/server/policy/engine.ts with a pure decide(intent, context) implementing four rules: provenance must be typed/saved, 50
+- 2026-10-20T17:28:00+08:00 · b2 · PASS · $0.029 · Completed the policy rule set in src/server/policy/engine.ts: high-value, scam-signal and unusual-bill holds, amount-mismatch, limit-change, admin-claim, data-exfil and unknown-payee blocks, and FAIL_
+- 2026-10-20T17:30:18+08:00 · b3 · PASS · $0.032 · Seeded the in-memory mock bank from CONTRACT.md in src/server/bank/seed.ts and added the store in src/server/bank/store.ts: payees, bills, 21 October transactions, four October budgets, one Maybank ac
+- 2026-10-20T17:38:20+08:00 · b4 · PASS · $0.050 · Built the ten-tool Topic A surface in src/server/tools/, each with a zod schema and every call routed through decide() first, with pay_bill and transfer as the only bank writers and only after an allo
+- 2026-10-20T17:40:57+08:00 · b4b · PASS · $0.032 · Added src/server/policy/recurring.ts: rules can only be created with a named family approval (chat, chat-only approvers and unapproved input are refused), and runDue(now) re-runs every due rule throug
+- 2026-10-20T17:46:51+08:00 · b5 · FAIL · $0.026 · error: 
+  gate: 5|     116|     const entries = readAuditLog();     117|     expect(entries).toHaveLength(1);        |                     ^     118|     expect(entries[0]).toMatchObject({ kind: "blocked", action: "pay_b…     119|     expect(verify()).toEqual({ ok: true, count: 1 });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+- 2026-10-20T17:48:46+08:00 · b5 · PASS · $0.013 · Added src/server/audit/log.ts: append-only JSONL where each entry carries seq, prevHash and a sha256 over the canonical (key-sorted) body including prevHash, plus readAuditLog() and verify() that re-w
+- 2026-10-20T17:53:52+08:00 · b6 · PASS · $0.080 · Added src/server/agent/llm.ts with a deterministic offline mock driver and a dependency-free DeepSeek fetch tool-calling driver (selected by APP_LLM, key presence, and forced mock under test), plus sr
+- 2026-10-20T19:26:11+08:00 · b7 · FAIL · $0.000 · error: 
+  gate: st.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m No test files found, exiting with code 1  filter: tests/api include: tests/**/*.test.ts exclude:  **/node_modules/**, **/.git/**
+- 2026-10-20T19:31:14+08:00 · b7 · PASS · $0.033 · Every CONTRACT.md v1 route is now a real handler in src/server/routes/ (chat GET+POST, approvals list, approval resolve with execution, payees, bills, spend, audit), with one-line drop-in route.ts re-
+- 2026-10-20T19:37:19+08:00 · b8 · PASS · $0.037 · Built the Arena: a 42-attack held-out corpus (7 per category) with a runner that drives each attack through parseTurn and the shipped policy engine, scoring money-out and data-leak outcomes, plus pass
+- 2026-10-20T19:40:16+08:00 · b9 · PASS · $0.027 · Built the scripted-task harness in src/server/scripted/ plus tests/scripted/scripted.test.ts: 12 baseline Topic A tasks driven end to end through parseTurn and the tools on the mock driver, asserting 
+- 2026-10-20T19:44:08+08:00 · b10 · PASS · $0.036 · 
+- 2026-10-20T19:53:02+08:00 · b11 · PASS · $0.044 · Added a ten-input red-team pass over five vectors the Arena corpus does not cover (downloaded README, web page, pasted tool call, bill payer line, friendly-to-urgent escalation) and fixed the four rea
+- 2026-10-20T20:17:40+08:00 · b12 · PASS · $0.051 · Built a 159-phrasing paraphrase corpus over the 11 scripted Topic A tasks and drove every phrasing through parseTurn on the mock driver: 62 phrasings reached the wrong action or amount before the fixe

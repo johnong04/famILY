@@ -1,0 +1,13 @@
+{
+  "session_id": "f472c308-99b4-4a76-b4a2-6783cb59aa04",
+  "tick": 16,
+  "spend_usd": 0.581,
+  "fails": {},
+  "task": "b13",
+  "last_error": {
+    "rc": 1,
+    "len": 0,
+    "head": "",
+    "tail": "Free Claude Code proxy is not reachable at http://127.0.0.1:8082: timed out\nStart it in another terminal with: fcc-server\n"
+  }
+}

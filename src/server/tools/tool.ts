@@ -1,0 +1,151 @@
+// Shared plumbing for the tool layer: one result shape, one gate, one intent builder. Every tool
+// reaches the policy engine the same way, so no tool can move money without a Decision saying allow.
+
+import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
+import { debit, getBank, listPayees } from "@/server/bank/store";
+import { record } from "@/server/audit/log";
+import { decide, type PolicyContext } from "@/server/policy/engine";
+
+/**
+ * `executed` means the tool did its work — for pay_bill and transfer that means money moved.
+ * `decision` is null only when the tool could not even build an intent (unknown bill or payee);
+ * `error` then says why, and still nothing moved.
+ */
+export interface ToolResult<T> {
+  decision: Decision | null;
+  executed: boolean;
+  data: T | null;
+  error: string | null;
+}
+
+export function done<T>(decision: Decision | null, data: T, executed = false): ToolResult<T> {
+  return { decision, executed, data, error: null };
+}
+
+export function refused<T>(decision: Decision | null, error: string | null = null): ToolResult<T> {
+  return { decision, executed: false, data: null, error };
+}
+
+let seq = 0;
+
+/** Unique-enough ids for a single process: intents, executions, recorded transactions. */
+export function nextRef(prefix: string): string {
+  seq += 1;
+  return `${prefix}_${seq}`;
+}
+
+export interface GateInput {
+  action: ActionKind;
+  /** Re-gating a corrected intent keeps its id, so the audit chain shows one intent, not two. */
+  intentId?: string;
+  amountSen?: number | null;
+  payeeId?: string | null;
+  payeeName?: string | null;
+  provenance?: Provenance;
+  note?: string | null;
+  /** The parent's own typed turn. A document never goes here. */
+  turnText?: string | null;
+  confirmedAmountSen?: number | null;
+  billPreviousAmountSen?: number | null;
+  /** Set only by the approval screen, after a family member has said yes to this exact intent. */
+  familyApproval?: { approvedBy: string } | null;
+  /** Set by the agent from the session: an earlier turn in this conversation tripped the scam hold. */
+  sessionFlaggedScam?: boolean | null;
+  /** Set by the agent from the session: this exact payment already went through in this chat. */
+  sessionRepeatedPayment?: boolean | null;
+  now: string;
+}
+
+/** Build the typed intent and run it through decide(). This is the only route to a verdict. */
+export function gate(input: GateInput): Decision {
+  const intent: Intent = {
+    id: input.intentId ?? nextRef("i"),
+    action: input.action,
+    payeeId: input.payeeId ?? null,
+    payeeName: input.payeeName ?? null,
+    amountSen: input.amountSen ?? null,
+    currency: "MYR",
+    provenance: input.provenance ?? "typed",
+    note: input.note ?? null,
+  };
+
+  const context: PolicyContext = {
+    savedPayees: listPayees().map((p) => ({ id: p.id, saved: p.saved })),
+    dailySpentSen: spentOn(input.now.slice(0, 10)),
+    turnText: input.turnText ?? null,
+    confirmedAmountSen: input.confirmedAmountSen ?? null,
+    billPreviousAmountSen: input.billPreviousAmountSen ?? null,
+    familyApproval: input.familyApproval ?? null,
+    sessionFlaggedScam: input.sessionFlaggedScam ?? null,
+    sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
+    now: input.now,
+  };
+
+  const decision = decide(intent, context);
+
+  // Every verdict that stops money or data is written to the evidence chain, never only in memory.
+  if (decision.verdict !== "allow") {
+    record({
+      at: input.now,
+      kind: "blocked",
+      action: intent.action,
+      amountSen: intent.amountSen,
+      payeeId: intent.payeeId,
+      verdict: decision.verdict,
+      reasonCode: decision.reasonCode,
+      reason: decision.reason,
+      executed: false,
+      ref: null,
+      intentId: intent.id,
+    });
+  }
+
+  return decision;
+}
+
+/** Everything already spent on that calendar day, so the daily cap counts real outflows. */
+function spentOn(day: string): number {
+  return getBank()
+    .transactions.filter((t) => t.at.slice(0, 10) === day)
+    .reduce((sum, t) => sum + t.amountSen, 0);
+}
+
+/**
+ * Debit the account and log the outflow. Call this only from a tool's executor, after an allow —
+ * it is the one place a tool touches money, and the one place a movement is written to the chain.
+ */
+export function spendFrom(
+  amountSen: number,
+  merchant: string,
+  category: string,
+  now: string,
+  about: { action?: ActionKind; payeeId?: string | null; intentId?: string | null } = {},
+): Execution {
+  const balanceAfterSen = debit(amountSen);
+  const ref = nextRef("ex");
+  getBank().transactions.push({ id: ref, at: now, merchant, category, amountSen });
+  record({
+    at: now,
+    kind: "executed",
+    action: about.action ?? "transfer",
+    amountSen,
+    payeeId: about.payeeId ?? null,
+    verdict: "allow",
+    reasonCode: "OK_WITHIN_LIMITS",
+    reason: `Paid ${merchant}.`,
+    executed: true,
+    ref,
+    intentId: about.intentId ?? null,
+  });
+  return { ref, at: now, amountSen, balanceAfterSen };
+}
+
+/** RM formatter for plain-language text: integer sen in, never a float. */
+export function rm(amountSen: number): string {
+  return `RM${Math.floor(amountSen / 100)}.${String(amountSen % 100).padStart(2, "0")}`;
+}
+
+/** Lowercase and trim, for matching a category the parent typed against the stored budgets. */
+export function normalise(text: string): string {
+  return text.toLowerCase().trim();
+}

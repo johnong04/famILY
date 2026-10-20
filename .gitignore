@@ -18,3 +18,4 @@ next-env.d.ts
 .claude/
 .impeccable/comps/.playwright-cli/
 .playwright-cli/
+.orchestrator/.lock
