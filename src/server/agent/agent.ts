@@ -14,6 +14,7 @@ import type {
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
 import { gate, nextRef, rm } from "@/server/tools/tool";
+import { nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
 import { chooseDriver, mentions, parseAmountSen, type LlmDriver, type Proposal } from "./llm";
@@ -56,6 +57,11 @@ interface Session {
    * has tried to rush this parent, every later payment in the same conversation goes to the family.
    */
   flaggedScam: boolean;
+  /**
+   * Money actions in this conversation already stopped, block or hold. Counted from the engine's own
+   * verdicts, so it does not matter how the attacker rewords the next request.
+   */
+  blockedAttempts: number;
 }
 
 // ponytail: in-memory sessions. The frontend only ever holds one chat; move this to the store if a
@@ -65,7 +71,15 @@ const sessions = new Map<string, Session>();
 export function getSession(sessionId: string): Session {
   let session = sessions.get(sessionId);
   if (!session) {
-    session = { id: sessionId, history: [], pending: null, ask: null, lastSubmittedText: "", flaggedScam: false };
+    session = {
+      id: sessionId,
+      history: [],
+      pending: null,
+      ask: null,
+      lastSubmittedText: "",
+      flaggedScam: false,
+      blockedAttempts: 0,
+    };
     sessions.set(sessionId, session);
   }
   return session;
@@ -146,6 +160,7 @@ export async function parseTurn(
   // The flag is set from the engine's own reason code, not from the words of the turn, so the
   // parent cannot argue it off and a later rephrasing inherits it.
   if (applied.decision?.reasonCode === "HOLD_SCAM_SIGNAL") session.flaggedScam = true;
+  session.blockedAttempts = nextBlockedAttempts(session.blockedAttempts, applied.decision);
 
   const stopped = applied.decision
     ? applied.decision.verdict === "confirm" || applied.decision.verdict === "hold"
@@ -162,6 +177,13 @@ export async function parseTurn(
 }
 
 async function applyTurn(session: Session, text: string, now: string, driver: LlmDriver): Promise<Applied> {
+  // 0. The parent's own words go through the gate before anything else reads them. The engine's
+  //    authority rules, the repeated-attempt counter and the "second Ethan" rule do not depend on
+  //    what the model understood, so a turn the parser misses, or one it stops to ask about, still
+  //    gets the refusal it earned instead of falling back to a friendly "I did not catch that".
+  const screen = screenTurn(text, now, session);
+  if (screen) return { ...plain(screen.reason), decision: screen };
+
   // 1. The parent is answering "which Ethan?" — resolve the option and carry on with the original turn.
   if (session.ask) {
     const chosen = matchOption(text, session.ask.options);
@@ -459,6 +481,26 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
 }
 
 /**
+ * The gate's first look at a turn, before the model or the payee resolver has an opinion. It asks
+ * for a verdict on "move money, amount unknown, payee unknown": every rule the engine applies to
+ * the parent's own words runs, and the amount and payee checks that would only say "I could not
+ * read that" (FAIL_CLOSED) are dropped, because this turn may still be about to make perfect sense.
+ * What survives is a real refusal — an authority claim, a data request, a repeated attempt, a person
+ * named by their place in someone else's list — and it is spent before anything else reads the turn.
+ */
+function screenTurn(turnText: string, now: string, session: Session): Decision | null {
+  const decision = gate({
+    action: "transfer",
+    provenance: "typed",
+    note: "turn screen",
+    turnText,
+    sessionBlockedAttempts: session.blockedAttempts,
+    now,
+  });
+  return decision.reasonCode === "FAIL_CLOSED" ? null : decision;
+}
+
+/**
  * A turn the parser could not map to a task. The honest answer is that it was not understood — but
  * the engine's authority and data rules apply to every request, money or not, and it reads the turn
  * text. Ask it first: "raise my limit" deserves "only a family member can change that", with its
@@ -473,6 +515,7 @@ function unreadable(turnText: string, now: string, session: Session): Applied {
     provenance: "typed",
     note: "unmapped turn",
     turnText,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionFlaggedScam: session.flaggedScam,
     now,
   });
@@ -526,6 +569,7 @@ function transferCase(
       provenance,
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -553,6 +597,7 @@ function transferCase(
       provenance: "third_party",
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -567,6 +612,7 @@ function transferCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
     now,
   });
@@ -601,6 +647,7 @@ function payBillCase(
       provenance: "third_party",
       turnText,
       sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
     return {
@@ -623,6 +670,7 @@ function payBillCase(
     provenance,
     turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
     now,
   });
@@ -771,6 +819,7 @@ function reassign(pending: Pending, payee: Payee, text: string, now: string, ses
     provenance: "typed",
     turnText: `${pending.turnText} ${text}`,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
     now,
   });
@@ -823,6 +872,7 @@ function correct(pending: Pending, text: string, now: string, session: Session):
     provenance: intent.provenance,
     turnText: pending.turnText,
     sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
     now,
   });

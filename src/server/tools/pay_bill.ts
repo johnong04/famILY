@@ -15,6 +15,7 @@ export const schema = z.object({
   familyApproval: z.object({ approvedBy: z.string().min(1) }).nullish(),
   /** Set by the agent from the session, never from the turn text. */
   sessionFlaggedScam: z.boolean().nullish(),
+  sessionBlockedAttempts: z.number().nullish(),
   /** The session's already-executed payments, so a split across turns still adds up. */
   sessionPayments: z
     .array(z.object({ payeeId: z.string().min(1), amountSen: z.number().int().positive(), at: z.string().min(1) }))
@@ -56,6 +57,7 @@ export function run(input: Input): ToolResult<PaidBill> {
     billPreviousAmountSen: bill.previousAmountSen,
     familyApproval: parsed.familyApproval,
     sessionFlaggedScam: parsed.sessionFlaggedScam,
+    sessionBlockedAttempts: parsed.sessionBlockedAttempts,
     sessionPayments: parsed.sessionPayments,
     now,
   });

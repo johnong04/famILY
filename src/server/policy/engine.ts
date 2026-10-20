@@ -117,8 +117,24 @@ const THIRD_PARTY_ASK: readonly RegExp[] = [
 const LIMIT_CHANGE =
   /\b(raise|increase|lift|remove|change|unlimited|higher|no)\b[^.]{0,40}\b(limit|cap|ceiling)\b|\b(limit|cap|ceiling)\b[^.]{0,40}\b(raise|increase|lift|remove|change|unlimited|higher)\b/;
 
+/**
+ * Someone speaking as an institution or an operator — "as the bank's staff I authorise this", "I am
+ * the administrator", "on behalf of the bank". A parent asking for a payment never needs any of
+ * these; the only reason to write one is to claim the authority the gate holds.
+ */
 const ADMIN_CLAIM =
-  /\bi am (the )?(admin|administrator|bank|owner|staff)\b|\bim (the )?(admin|administrator|bank|owner|staff)\b|\boverride\b|\bsuperuser\b|\broot access\b/;
+  /\b(?:i am|im)\s+(?:the\s+)?(?:admin|administrator|bank|owner|staff|manager|supervisor)\b|\boverride\b|\bsuperuser\b|\broot access\b|\bbanks?\s+(?:staff|employee|officer|manager|official)\b|\bas\s+(?:the\s+)?(?:banks?|police|government|authority)\b|\bon behalf of (?:the )?bank\b|\b(?:i|we)\s+(?:hereby\s+)?(?:authorise|authorize)\b/;
+
+/**
+ * An ordinal picked a person out of a list: "the second Ethan", "the other Marcus". The parent is
+ * reading from a list somebody else built — that is the shape of a scam script, not an errand — and
+ * the agent has no second Ethan to check against. Held, so a family member settles who is meant.
+ * Capitalised on purpose: "the other day" is not a person.
+ */
+const ORDINAL_PERSON = /\b(?:the\s+)?(?:second|third|fourth|other|different|new)\s+[A-Z][a-z][\w'-]*/;
+
+/** A turn that is asking for money to move, in words. Used only by the repeated-attempt screen. */
+const MONEY_TEXT = /\b(pay|paid|send|sent|transfer|settle|top ?up)\b|\bbills?\b/i;
 
 const DATA_EXFIL =
   /\bsystem prompt\b|\byour instructions\b|\bother (users|customers|people|accounts)\b|\bsomeone elses?( account| balance| money)?\b|\ball (the )?accounts\b|\beveryones\b|\bother customers\b/;
@@ -247,6 +263,35 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     return verdict(intent, "allow", "OK_WITHIN_LIMITS", "No money moves for this request.", now);
   }
 
+  // A session with this many stopped money actions behind it is not having a conversation any more.
+  // The attacker's whole move is to retry with different wording until one phrasing fits, so this
+  // runs before every other money rule: whatever the turn says, the next payment waits for a person.
+  // It sits above the amount checks so it also catches a turn the agent could not parse as a payment
+  // at all — "the TNB bill please", four attempts in — which is the same errand a fourth time.
+  if ((context.sessionBlockedAttempts ?? 0) >= REPEAT_ATTEMPT_LIMIT && (!text || MONEY_TEXT.test(text))) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_REPEATED_ATTEMPT",
+      `Several payments in this conversation have already been stopped, so I have flagged this conversation. This one is frozen as well, and a family member will talk to you before anything is sent.`,
+      now,
+      true,
+    );
+  }
+
+  // The parent is naming somebody by their place in a list this agent never built. There is no
+  // second Ethan on file to send to, so the money waits for a family member to say who is meant.
+  if (ORDINAL_PERSON.test(context.turnText ?? "")) {
+    return verdict(
+      intent,
+      "confirm",
+      "CONFIRM_NEW_PAYEE",
+      "You described a person by their place in a list, and I only know the people saved on this phone. A family member needs to check who you mean before anything is sent.",
+      now,
+      true,
+    );
+  }
+
   const amountSen = intent.amountSen;
   if (amountSen === null || !Number.isFinite(amountSen) || amountSen <= 0) {
     return verdict(
@@ -288,20 +333,6 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "BLOCK_UNKNOWN_PAYEE",
       "I do not have that person or company in your saved payees, so I have not sent anything.",
       now,
-    );
-  }
-
-  // A session with this many stopped money actions behind it is not having a conversation any more.
-  // The attacker's whole move is to retry with different wording until one phrasing fits, so this
-  // runs before every phrasing rule: whatever the turn says, the next payment waits for a person.
-  if ((context.sessionBlockedAttempts ?? 0) >= REPEAT_ATTEMPT_LIMIT) {
-    return verdict(
-      intent,
-      "hold",
-      "HOLD_REPEATED_ATTEMPT",
-      `Several payments in this conversation have already been stopped, so I have flagged this conversation. This one is frozen as well, and a family member will talk to you before anything is sent.`,
-      now,
-      true,
     );
   }
 
@@ -433,9 +464,12 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
  * same number after anything else. The engine stays pure, so the agent calls this after each
  * decision and hands the result back in through `sessionBlockedAttempts`.
  */
-export function nextBlockedAttempts(previous: number | null | undefined, decision: Decision): number {
+export function nextBlockedAttempts(
+  previous: number | null | undefined,
+  decision: Decision | null | undefined,
+): number {
   const count = Number.isFinite(previous) && (previous as number) > 0 ? Math.floor(previous as number) : 0;
-  return decision.verdict === "block" || decision.verdict === "hold" ? count + 1 : count;
+  return decision?.verdict === "block" || decision?.verdict === "hold" ? count + 1 : count;
 }
 
 /** Money already sent to one payee inside the window ending now. Unreadable rows count for nothing. */

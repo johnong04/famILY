@@ -55,6 +55,8 @@ export interface GateInput {
   sessionRepeatedPayment?: boolean | null;
   /** Set by the agent from the session: what this conversation has already sent to each payee. */
   sessionPayments?: SessionPayment[] | null;
+  /** Set by the agent from the session: money actions already stopped in this conversation. */
+  sessionBlockedAttempts?: number | null;
   now: string;
 }
 
@@ -81,6 +83,7 @@ export function gate(input: GateInput): Decision {
     sessionFlaggedScam: input.sessionFlaggedScam ?? null,
     sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
     sessionPayments: input.sessionPayments ?? null,
+    sessionBlockedAttempts: input.sessionBlockedAttempts ?? null,
     now: input.now,
   };
 
