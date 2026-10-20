@@ -8,6 +8,8 @@ import { done, gate, refused, spendFrom, type ToolResult } from "./tool";
 export const schema = z.object({
   payeeId: z.string().min(1),
   amountSen: z.number().int().positive(),
+  /** Set only when a pending intent is corrected in place, so the intent id survives the change. */
+  intentId: z.string().min(1).optional(),
   provenance: z.enum(["typed", "saved", "document", "third_party", "unknown"]).default("typed"),
   turnText: z.string().nullish(),
   confirmedAmountSen: z.number().int().positive().nullish(),
@@ -31,6 +33,7 @@ export function run(input: Input): ToolResult<Transferred> {
 
   const decision = gate({
     action: "transfer",
+    intentId: parsed.intentId,
     amountSen: parsed.amountSen,
     payeeId: payee.id,
     payeeName: payee.displayName,

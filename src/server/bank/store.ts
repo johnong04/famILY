@@ -106,6 +106,14 @@ export function listPayees(): Payee[] {
 }
 
 /**
+ * The saved payees including the private `relation` word ("grandson"), which the agent uses to read
+ * what the parent actually said. Never send this to the frontend: CONTRACT.md fixes the public shape.
+ */
+export function listStoredPayees(): StoredPayee[] {
+  return state.payees.map((p) => ({ ...p }));
+}
+
+/**
  * All payees the phrase could mean, matching display name, nickname or relation ("grandson").
  * More than one means the agent must ask which — it never picks.
  */

@@ -7,3 +7,4 @@
 - 2026-10-20T17:40:57+08:00 · b4b · PASS · $0.032 · Added src/server/policy/recurring.ts: rules can only be created with a named family approval (chat, chat-only approvers and unapproved input are refused), and runDue(now) re-runs every due rule throug
 - 2026-10-20T17:46:51+08:00 · b5 · FAIL · $0.026 · error: 
   gate: 5|     116|     const entries = readAuditLog();     117|     expect(entries).toHaveLength(1);        |                     ^     118|     expect(entries[0]).toMatchObject({ kind: "blocked", action: "pay_b…     119|     expect(verify()).toEqual({ ok: true, count: 1 });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+- 2026-10-20T17:48:46+08:00 · b5 · PASS · $0.013 · Added src/server/audit/log.ts: append-only JSONL where each entry carries seq, prevHash and a sha256 over the canonical (key-sorted) body including prevHash, plus readAuditLog() and verify() that re-w

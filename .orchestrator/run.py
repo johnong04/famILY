@@ -123,7 +123,23 @@ def preflight(smoke=False):
         problems.append("node_modules missing (run npm install before the first tick)")
     est = 0.063 * 20 * 0.15 + 0.02  # 63k tokens x 20 turns, off-peak flash
     print(f"preflight: {'OK' if not problems else 'FAILED'}")
-    print(f"estimated cost for 20 turns: ${est:.2f} (off-peak flash); top up at least ${est*3:.2f}")
+    # The app's own model, which is a different question from the builder's proxy.
+    names = []
+    for envf in (ROOT / ".env", ROOT / ".env.local"):
+        if envf.exists():
+            for line in envf.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if "=" in line and not line.strip().startswith("#"):
+                    k = line.split("=", 1)[0].strip()
+                    if line.split("=", 1)[1].strip():
+                        names.append(k)
+    live = [k for k in names if "KEY" in k.upper() or "TOKEN" in k.upper()]
+    print(f"app model: {'key present (' + ', '.join(live) + ')' if live else 'NO key configured, mock driver only'}")
+    print(f"cost: ~${est:.2f} per 20-turn tick, ${est * 3:.2f} for a long one; flash off-peak")
+    st_now = load_state()
+    left = [t for t in tasks() if t["box"] == " "]
+    projected = st_now.get("spend_usd", 0) + est * 1.5 * len(left)
+    print(f"budget: spent ${st_now.get('spend_usd', 0):.3f} of ${BUDGET_USD:.0f} cap; "
+          f"{len(left)} tasks left, projected total ~${projected:.2f}")
     for p in problems:
         print(f"  - {p}")
     if smoke and not problems:

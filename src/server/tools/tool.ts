@@ -36,6 +36,8 @@ export function nextRef(prefix: string): string {
 
 export interface GateInput {
   action: ActionKind;
+  /** Re-gating a corrected intent keeps its id, so the audit chain shows one intent, not two. */
+  intentId?: string;
   amountSen?: number | null;
   payeeId?: string | null;
   payeeName?: string | null;
@@ -51,7 +53,7 @@ export interface GateInput {
 /** Build the typed intent and run it through decide(). This is the only route to a verdict. */
 export function gate(input: GateInput): Decision {
   const intent: Intent = {
-    id: nextRef("i"),
+    id: input.intentId ?? nextRef("i"),
     action: input.action,
     payeeId: input.payeeId ?? null,
     payeeName: input.payeeName ?? null,
