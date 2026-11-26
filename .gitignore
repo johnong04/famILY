@@ -36,3 +36,6 @@ tsconfig.tsbuildinfo
 .orchestrator/page-log.json
 .orchestrator/eye/
 .orchestrator/stamps/
+.orchestrator/heldout.log
+.orchestrator/live-k5.log
+.orchestrator/tick-out.log

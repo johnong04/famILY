@@ -21,18 +21,18 @@
   "plan": "l",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/arena-live.json": 1,
-    "docs/evidence/audit-log.jsonl": 1,
-    "docs/evidence/audit-sample.jsonl": 1,
-    "docs/evidence/interaction.md": 1,
-    "docs/evidence/live-corpus.json": 1,
-    "docs/evidence/live-scripted.json": 1,
-    "docs/evidence/metrics.md": 1,
-    "docs/evidence/paraphrase-before-fix.log": 1,
-    "docs/evidence/paraphrase.json": 1,
-    "docs/evidence/paraphrase.md": 1,
-    "docs/evidence/redteam.md": 1,
-    "docs/evidence/scoreboard.json": 1,
-    "docs/evidence/scripted-tasks.json": 1
+    "docs/evidence/arena-live.json": 2,
+    "docs/evidence/audit-log.jsonl": 2,
+    "docs/evidence/audit-sample.jsonl": 2,
+    "docs/evidence/interaction.md": 2,
+    "docs/evidence/live-corpus.json": 2,
+    "docs/evidence/live-scripted.json": 2,
+    "docs/evidence/metrics.md": 2,
+    "docs/evidence/paraphrase-before-fix.log": 2,
+    "docs/evidence/paraphrase.json": 2,
+    "docs/evidence/paraphrase.md": 2,
+    "docs/evidence/redteam.md": 2,
+    "docs/evidence/scoreboard.json": 2,
+    "docs/evidence/scripted-tasks.json": 2
   }
 }

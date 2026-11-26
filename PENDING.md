@@ -2,3 +2,5 @@
 - 2026-11-26T16:20:09+08:00 · l2 · waits on a human: 27 tasks marked done but only 26 PASS lines in LOG; stale evidence: docs/evidence/arena-live.json, docs/evidence/audit-log.jsonl, docs/evidence/audit-sample.jsonl, docs/evidence/interaction.md
 - 2026-11-26T16:21:03+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX
 - 2026-11-26T16:31:48+08:00 · START · waits on a human: GO_STALE: QUEUE.md changed since go was given — re-confirm with `--go`
+- 2026-11-26T16:36:44+08:00 · l3 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T16:37:54+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX
