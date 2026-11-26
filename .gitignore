@@ -27,3 +27,12 @@ tsconfig.tsbuildinfo
 .orchestrator/STOP
 .orchestrator/DEADLINE
 .orchestrator/FINISHED
+.orchestrator/GO
+.orchestrator/preflight.json
+.orchestrator/tick-out.log
+.orchestrator/review-*.md
+.orchestrator/conseq-*.md
+.orchestrator/review-*.sha
+.orchestrator/page-log.json
+.orchestrator/eye/
+.orchestrator/stamps/
