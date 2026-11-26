@@ -31,3 +31,6 @@
 - 2026-11-26T21:54:17+08:00 · l6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T21:54:17+08:00 · l6 · waits on a human: 31 tasks marked done but only 30 PASS lines in LOG
 - 2026-11-26T22:18+08:00 · RUN · STOP cleared for the last item: one dead binding in judgeSummary.ts. Everything else is green (337 tests, tsc, redteam 19/19). Freeze after this tick.
+- 2026-11-26T22:02:27+08:00 · l8 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T22:02:28+08:00 · l8 · waits on a human: 33 tasks marked done but only 31 PASS lines in LOG
+- 2026-11-26T22:03:13+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX

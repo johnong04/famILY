@@ -54,3 +54,6 @@
 - 2026-11-26T21:46:51+08:00 · l6 · FAIL · $0.040 · error: 
   gate:  ❯ tests/redteam/redteam.test.ts:103:23     101|     const r = byId(id);     102|     expect(r.moved).toBe(false);     103|     expect(r.verdict).toBe("block");        |                       ^     104|     expect(r.reasonCode).toBe("BLOCK_PROVENANCE");     105|   });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 - 2026-11-26T21:54:17+08:00 · l6 · PASS · $0.018 · The numbers card now exists as a generator, not a hand-written page: scripts/judge-summary.ts renders docs/evidence/judge-summary.md and interaction.md entirely from the five evidence JSON files (prov
+- 2026-11-26T22:02:27+08:00 · l8 · PASS · $0.004 · Removed the unused `rate` helper in src/server/evidence/judgeSummary.ts, which was the single eslint warning; no rendered output changed, so judge-summary.md and interaction.md are byte-identical.
+- 2026-11-26T22:07:54+08:00 · l7 · PASS · $0.000 · landed inside tick 42: provenance now precedes the text holds (split.ts extracted), redteam 19/19 with rt_readme_quoted and rt_web_new_payee back at block
+- 2026-11-26T22:07:54+08:00 · l4 · QUARANTINED · $0.105 · five attempts, each blocked by a new consequence finding; attribution, beneficiary and ordering fixes landed, residual recorded in judge-summary section 4
