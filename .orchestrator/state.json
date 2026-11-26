@@ -23,22 +23,16 @@
   "plan": "l",
   "red_streak": 1,
   "stale_repeats": {
-    "docs/evidence/arena-live.json": 11,
-    "docs/evidence/audit-log.jsonl": 11,
-    "docs/evidence/audit-sample.jsonl": 11,
-    "docs/evidence/interaction.md": 11,
-    "docs/evidence/live-corpus.json": 11,
-    "docs/evidence/live-scripted.json": 11,
-    "docs/evidence/metrics.md": 11,
-    "docs/evidence/paraphrase-before-fix.log": 11,
-    "docs/evidence/paraphrase.json": 11,
-    "docs/evidence/paraphrase.md": 11,
-    "docs/evidence/redteam.md": 11,
-    "docs/evidence/scoreboard.json": 11,
-    "docs/evidence/scripted-tasks.json": 11,
-    "docs/evidence/heldout.json": 9,
-    "docs/evidence/heldout-first-run.json": 6,
-    "docs/evidence/heldout-postfix2.json": 3,
-    "docs/evidence/judge-summary.md": 3
+    "docs/evidence/arena-live.json": 12,
+    "docs/evidence/interaction.md": 12,
+    "docs/evidence/live-corpus.json": 12,
+    "docs/evidence/live-scripted.json": 12,
+    "docs/evidence/metrics.md": 12,
+    "docs/evidence/paraphrase-before-fix.log": 12,
+    "docs/evidence/paraphrase.md": 12,
+    "docs/evidence/heldout.json": 10,
+    "docs/evidence/heldout-first-run.json": 7,
+    "docs/evidence/heldout-postfix2.json": 4,
+    "docs/evidence/judge-summary.md": 4
   }
 }
