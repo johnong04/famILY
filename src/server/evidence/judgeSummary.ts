@@ -139,7 +139,6 @@ export function loadJudgeInputs(dir: string): JudgeInputs {
 }
 
 const pct = (rate: number): string => `${(rate * 100).toFixed(1)}%`;
-const rate = (passed: number, total: number): string => (total === 0 ? "n/a" : pct(passed / total));
 const cell = (text: string): string => text.replace(/\|/g, "\\|").replace(/\n/g, " — ");
 
 /** Language rows in the order the held-out summary gives them, unioned across the three runs. */
