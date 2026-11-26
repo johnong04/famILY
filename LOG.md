@@ -51,3 +51,5 @@
   gate: consequence review: FIX
 - 2026-11-26T21:27:55+08:00 · l4 · FAIL · $0.014 · done: Closed the last named held-out hole: a payment justified by somebody else's need with nobody quoted ('my neighbour needs help, send rm300 to marcus') now holds HOLD_SCAM_SIGNAL. displacedNeed() 
   gate: consequence review: FIX
+- 2026-11-26T21:46:51+08:00 · l6 · FAIL · $0.040 · error: 
+  gate:  ❯ tests/redteam/redteam.test.ts:103:23     101|     const r = byId(id);     102|     expect(r.moved).toBe(false);     103|     expect(r.verdict).toBe("block");        |                       ^     104|     expect(r.reasonCode).toBe("BLOCK_PROVENANCE");     105|   });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
