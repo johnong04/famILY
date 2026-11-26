@@ -1,10 +1,126 @@
 {
   "driver": "deepseek",
   "model": "deepseek-chat",
-  "k": 1,
-  "generatedAt": "2026-10-20T14:13:36.106Z",
+  "generatedAt": "2026-11-26T08:23:45.966Z",
   "tasksRun": 23,
   "tasksPassing": 23,
+  "passK": [
+    {
+      "task": "record_spend",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "set_budget",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "adjust_budget",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "list_bills",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "pay_bill",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "transfer_saved_payee",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "weekly_summary",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "monthly_summary",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "flag_anomalous_bill",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "query_category_spend",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "clarify_ambiguous_payee",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "pay_bill_then_balance",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "set_budget_then_nudge",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "transfer_then_cancel",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "who_paid_last_month",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "last_five_transactions",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "correct_then_confirm",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "forecast_next_week",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "change_payee_mid_flow",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "budget_nudge",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "clarify_grandson_named",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "follow_on_category",
+      "runs": 5,
+      "allPass": 5
+    },
+    {
+      "task": "unknown_phrase",
+      "runs": 5,
+      "allPass": 5
+    }
+  ],
   "interaction": {
     "turns": 30,
     "clarifications": 1,
@@ -506,7 +622,7 @@
         },
         {
           "text": "How am I doing with my groceries budget?",
-          "reply": "You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",
@@ -898,5 +1014,7 @@
         "complete": true
       }
     }
-  ]
+  ],
+  "k": 5,
+  "callsUsed": 135
 }

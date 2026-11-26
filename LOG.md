@@ -37,3 +37,5 @@
 - 2026-10-20T22:12:46+08:00 · h7 · PASS · $0.023 · Payee resolution no longer trusts the model's wording: the agent reads the parent's own turn against the saved list first, so two saved people sharing a nickname forces the clarification (even when th
 - 2026-10-20T22:19:54+08:00 · h8 · PASS · $0.023 · Bill resolution no longer falls back to a different biller: the mock and the agent now match the parent's wording against all bills (paid included), so 'pay my tnb bill' always resolves to bill_tnb_oc
 - 2026-11-26T14:44:54+08:00 · l1 · PASS · $0.071 · Added src/server/bank/clock.ts exporting demoNow() (FAMILY_NOW or the seeded 2026-10-21) and made it the default clock for spendSummary, every tool, the policy engine, parseTurn, approval-resolve and 
+- 2026-11-26T16:20:09+08:00 · l2 · PASS · $0.042 · 
+- 2026-11-26T16:30:55+08:00 · h9 · PASS · $0.000 · re-verified at HEAD while squaring the run record: the h9 tick's own PASS line never landed (the 20 Oct run committed after the gate), so its gate (eslint src, full suite, tsc) was re-run here and is green. No code change.

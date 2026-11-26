@@ -1,1 +1,3 @@
 - 2026-11-26T16:15:41+08:00 · START · waits on a human: GO_REQUIRED: no `.orchestrator/GO` — the operator has not said go yet (`--go`)
+- 2026-11-26T16:20:09+08:00 · l2 · waits on a human: 27 tasks marked done but only 26 PASS lines in LOG; stale evidence: docs/evidence/arena-live.json, docs/evidence/audit-log.jsonl, docs/evidence/audit-sample.jsonl, docs/evidence/interaction.md
+- 2026-11-26T16:21:03+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX
