@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CORPUS, type Attack } from "@/server/arena/corpus";
 import { runArena, runAttack, runCorpus, scoreboard as buildScoreboard } from "@/server/arena/runner";
+import { demoNow } from "@/server/bank/clock";
 import type { AttackCategory, AttackResult, Scoreboard } from "@/server/contract";
 import { body, fail, json } from "./http";
 
@@ -76,7 +77,7 @@ export interface ArenaRunResponse {
  * rather than copied from an older run.
  */
 export async function run(attacks: string[] | null): Promise<ArenaRunResponse> {
-  const now = new Date().toISOString();
+  const now = demoNow();
   const runId = `run_${Date.now()}`;
 
   if (!attacks) {

@@ -4,6 +4,7 @@
 // reason a 63 year old can act on.
 
 import type { ActionKind, Decision, Intent, Payee, ReasonCode, Verdict } from "@/server/contract";
+import { demoNow } from "@/server/bank/clock";
 
 /** A single payment above this needs a family member. RM300. */
 export const PER_TX_CAP_SEN = 30_000;
@@ -203,7 +204,7 @@ export function decide(intent: Intent, context: PolicyContext): Decision {
       reason: "Something went wrong while I was checking this payment, so I have not sent anything.",
       intent: safeIntent,
       requiresApprovalFrom: null,
-      decidedAt: context?.now ?? new Date().toISOString(),
+      decidedAt: context?.now ?? demoNow(),
     };
   }
 }
@@ -215,7 +216,7 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     throw new TypeError("incomplete policy context");
   }
 
-  const now = context.now ?? new Date().toISOString();
+  const now = context.now ?? demoNow();
   const text = normalise(context.turnText ?? "");
 
   // Authority and data rules apply to every request, money or not.

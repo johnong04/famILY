@@ -2,6 +2,7 @@
 // plainly labelled as one — not a promise, and never a number the parent did not earn by spending.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { spendSummary } from "@/server/bank/store";
 import { done, gate, refused, type ToolResult } from "./tool";
 
@@ -29,7 +30,7 @@ const DAY_MS = 86_400_000;
 
 export function run(input: Input): ToolResult<SpendForecast> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const decision = gate({ action: "summarise", provenance: parsed.provenance, turnText: parsed.turnText, now });
   if (decision.verdict !== "allow") return refused(decision);

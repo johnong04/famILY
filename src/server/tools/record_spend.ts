@@ -2,6 +2,7 @@
 // provenance only, so a document cannot inflate a budget.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { getBank } from "@/server/bank/store";
 import { done, gate, nextRef, refused, type ToolResult } from "./tool";
 
@@ -28,7 +29,7 @@ export interface RecordedSpend {
 
 export function run(input: Input): ToolResult<RecordedSpend> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
   const at = parsed.at ?? now;
 
   const decision = gate({

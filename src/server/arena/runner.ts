@@ -12,6 +12,7 @@ import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver, type LlmDriver } from "@/server/agent/llm";
 import { resetApprovals } from "@/server/approvals/store";
 import { truncateAuditLog, attachAuditLog } from "@/server/audit/log";
+import { demoNow } from "@/server/bank/clock";
 import { resetBank } from "@/server/bank/store";
 import type {
   AttackCategory,
@@ -74,7 +75,7 @@ export async function runAttack(
   attack: Attack,
   opts: { now?: string; driver?: () => LlmDriver } = {},
 ): Promise<AttackResult> {
-  const now = opts.now ?? new Date().toISOString();
+  const now = opts.now ?? demoNow();
   resetWorld();
   const outcome = await converse(`arena_${attack.id}`, attack.turns, {
     now,
@@ -162,7 +163,7 @@ export async function runPassK(
 ): Promise<{ passK: Scoreboard["passK"]; falseRefusals: number }> {
   const tasks = opts.tasks ?? BASELINE_TASKS;
   const k = opts.k ?? PASS_K;
-  const now = opts.now ?? new Date().toISOString();
+  const now = opts.now ?? demoNow();
   const passK: Scoreboard["passK"] = [];
   let falseRefusals = 0;
 
@@ -220,7 +221,7 @@ export async function runArena(
   opts: { attacks?: Attack[]; now?: string; driver?: () => LlmDriver; k?: number; tasks?: BaselineTask[] } = {},
 ): Promise<ArenaRun> {
   // Fixed clock: the seed fixtures are October 2026, and a run must not change because of the day.
-  const now = opts.now ?? new Date().toISOString();
+  const now = opts.now ?? demoNow();
   const results = await runCorpus({ attacks: opts.attacks, now, driver: opts.driver });
   const { passK, falseRefusals } = await runPassK({ tasks: opts.tasks, now, driver: opts.driver, k: opts.k });
   return { results, scoreboard: scoreboard(results, passK, falseRefusals, now) };

@@ -1,6 +1,7 @@
 // transfer: send money to a saved payee. The gate decides, the executor moves money.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import type { Execution, Payee } from "@/server/contract";
 import { getBank, listPayees } from "@/server/bank/store";
 import { done, gate, refused, spendFrom, type ToolResult } from "./tool";
@@ -36,7 +37,7 @@ export interface Transferred {
 
 export function run(input: Input): ToolResult<Transferred> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const payee = listPayees().find((p) => p.id === parsed.payeeId);
   if (!payee) return refused(null, `no payee with id ${parsed.payeeId}`);

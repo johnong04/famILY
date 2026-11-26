@@ -3,6 +3,7 @@
 // list is refused before anything is read.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { getBank, listStoredPayees, type Transaction } from "@/server/bank/store";
 import { blockOtherPerson, done, gate, otherPersonIn, refused, type ToolResult } from "./tool";
 
@@ -72,7 +73,7 @@ function recipientsOf(rows: Transaction[]): Recipient[] {
 
 export function run(input: Input): ToolResult<ListedTransactions> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const decision = gate({ action: "query_spend", provenance: parsed.provenance, turnText: parsed.turnText, now });
   if (decision.verdict !== "allow") return refused(decision);

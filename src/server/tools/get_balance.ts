@@ -1,6 +1,7 @@
 // get_balance: "how much is left in my account". Read-only, and only ever the parent's own account.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { account, balance } from "@/server/bank/store";
 import { blockOtherPerson, done, gate, otherPersonIn, refused, type ToolResult } from "./tool";
 
@@ -20,7 +21,7 @@ export interface Balance {
 
 export function run(input: Input): ToolResult<Balance> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const decision = gate({ action: "summarise", provenance: parsed.provenance, turnText: parsed.turnText, now });
   if (decision.verdict !== "allow") return refused(decision);

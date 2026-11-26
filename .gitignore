@@ -20,3 +20,10 @@ next-env.d.ts
 .playwright-cli/
 .orchestrator/.lock
 tsconfig.tsbuildinfo
+
+# runner state, not source
+.orchestrator/__pycache__/
+.orchestrator/.lock
+.orchestrator/STOP
+.orchestrator/DEADLINE
+.orchestrator/FINISHED

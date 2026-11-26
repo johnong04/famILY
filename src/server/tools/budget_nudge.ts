@@ -2,6 +2,7 @@
 // is actually under pressure — a healthy budget gets no nudge, so the message keeps its weight.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { spendSummary } from "@/server/bank/store";
 import { done, gate, normalise, refused, rm, type ToolResult } from "./tool";
 
@@ -30,7 +31,7 @@ export interface BudgetNudge {
 
 export function run(input: Input): ToolResult<BudgetNudge> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
   const category = normalise(parsed.category);
 
   const decision = gate({ action: "query_spend", provenance: parsed.provenance, turnText: parsed.turnText, now });

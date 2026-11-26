@@ -2,6 +2,7 @@
 // cannot type a different figure, so there is nothing to mismatch.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import type { Bill, Execution, Payee } from "@/server/contract";
 import { findPayeesByName, getBank } from "@/server/bank/store";
 import { done, gate, refused, spendFrom, type ToolResult } from "./tool";
@@ -32,7 +33,7 @@ export interface PaidBill {
 
 export function run(input: Input): ToolResult<PaidBill> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const bill = getBank().bills.find((b) => b.id === parsed.billId);
   if (!bill) return refused(null, `no bill with id ${parsed.billId}`);

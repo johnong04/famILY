@@ -1,6 +1,7 @@
 // query_spend: "how much did I spend on X", straight from the transaction log.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { getBank, spendSummary } from "@/server/bank/store";
 import { done, gate, normalise, refused, type ToolResult } from "./tool";
 
@@ -25,7 +26,7 @@ export interface CategorySpend {
 
 export function run(input: Input): ToolResult<CategorySpend> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
   const category = normalise(parsed.category);
 
   const decision = gate({ action: "query_spend", provenance: parsed.provenance, turnText: parsed.turnText, now });

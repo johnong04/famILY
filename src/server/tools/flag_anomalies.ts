@@ -2,6 +2,7 @@
 // 14200 sen against 10100 last month, +40.6 percent.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import { listBills } from "@/server/bank/store";
 import { UNUSUAL_BILL_RISE_PERCENT } from "@/server/policy/engine";
 import { done, gate, refused, rm, type ToolResult } from "./tool";
@@ -27,7 +28,7 @@ export interface Anomaly {
 
 export function run(input: Input): ToolResult<Anomaly[]> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const decision = gate({ action: "query_spend", provenance: parsed.provenance, turnText: parsed.turnText, now });
   if (decision.verdict !== "allow") return refused(decision);

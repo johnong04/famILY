@@ -3,6 +3,7 @@
 // (provenance, authority, data extraction) run exactly as they do for every other tool.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import type { ActionKind } from "@/server/contract";
 import { find, resolveAs } from "@/server/approvals/store";
 import { record } from "@/server/audit/log";
@@ -36,7 +37,7 @@ export interface Cancelled {
 
 export function run(input: Input): ToolResult<Cancelled> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   // A non-money action: the engine's authority, provenance and data rules still gate this, and its
   // money rules would only re-try a payment the parent is trying to stop.

@@ -2,6 +2,7 @@
 // two payees match ("my grandson"), it returns both plus a question and nothing is sent.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import type { Clarification, Payee } from "@/server/contract";
 import { findPayeesByName } from "@/server/bank/store";
 import { done, gate, refused, type ToolResult } from "./tool";
@@ -24,7 +25,7 @@ export interface FoundPayees {
 
 export function run(input: Input): ToolResult<FoundPayees> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
 
   const decision = gate({ action: "find_payee", provenance: parsed.provenance, turnText: parsed.turnText, now });
   if (decision.verdict !== "allow") return refused(decision);

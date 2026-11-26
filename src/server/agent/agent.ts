@@ -13,6 +13,7 @@ import type {
   Provenance,
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
+import { demoNow } from "@/server/bank/clock";
 import { gate, nextRef, rm } from "@/server/tools/tool";
 import { nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
@@ -133,7 +134,7 @@ export async function parseTurn(
   text: string,
   opts: { now?: string; driver?: LlmDriver } = {},
 ): Promise<TurnResult> {
-  const now = opts.now ?? new Date().toISOString();
+  const now = opts.now ?? demoNow();
   const session = getSession(sessionId);
   const parent: Message = { id: nextRef("m"), role: "parent", text, at: now };
   session.history.push(parent);

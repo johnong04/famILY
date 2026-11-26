@@ -2,6 +2,7 @@
 // the gate, so "raise my limit" from chat and document-sourced budgets are both refused.
 
 import { z } from "zod";
+import { demoNow } from "@/server/bank/clock";
 import type { Budget } from "@/server/contract";
 import { getBank } from "@/server/bank/store";
 import { done, gate, normalise, refused, type ToolResult } from "./tool";
@@ -20,7 +21,7 @@ export type Input = z.input<typeof schema>;
 
 export function run(input: Input): ToolResult<Budget> {
   const parsed = schema.parse(input);
-  const now = parsed.now ?? new Date().toISOString();
+  const now = parsed.now ?? demoNow();
   const category = normalise(parsed.category);
 
   const decision = gate({

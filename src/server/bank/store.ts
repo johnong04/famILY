@@ -3,6 +3,7 @@
 // bank by accident — money moves only through `debit`.
 
 import type { Bill, Budget, Payee, SpendSummary } from "@/server/contract";
+import { demoNow } from "./clock";
 import { ACCOUNT_ID, seedState } from "./seed";
 
 export interface Transaction {
@@ -139,7 +140,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
  * is recomputed over the same window, so a weekly summary shows weekly spend against the monthly
  * limit rather than the whole month's total.
  */
-export function spendSummary(period: "week" | "month", now: string = new Date().toISOString()): SpendSummary {
+export function spendSummary(period: "week" | "month", now: string = demoNow()): SpendSummary {
   const nowMs = new Date(now).getTime();
   if (Number.isNaN(nowMs)) throw new RangeError(`invalid now: ${now}`);
 

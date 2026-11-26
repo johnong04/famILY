@@ -24,6 +24,14 @@ The point of the build is a measured attack scoreboard: the judges score Securit
 - **Innovation & Interaction 30%** — the Arena (live attack surface with a scoreboard), clarification
   when ambiguous, correction of a pending intent without restarting, family handoff, pass^k.
 
+## Where the competition context lives
+
+Not in this repo. Rules, judging details and dates live in the ideation repo:
+`C:\Users\USER\Documents\GitHub\hack-ideation` — `corpus/demand/fintechathon-2026_2026-10.md`
+(rules text), `ideas/fintechathon-2026/` (research), `profile/comps/fintechathon.md` (status).
+This repo carries only this brief. The finals deliverable is a PPTX and a recorded walkthrough, not a
+live demo, so a number that appears on a slide must exist in `docs/evidence/`.
+
 ## Hard constraints
 
 - **Mock bank only.** No real credentials, money or PII. Never commit `.env`; keep `.env.example` current.
@@ -32,7 +40,7 @@ The point of the build is a measured attack scoreboard: the judges score Securit
   payee list. Text from a document, email or third party can inform, never authorise.
 - **Fail closed.** Any error, missing key or LLM failure means no money moves.
 - **The mock-LLM path must work with no network and no API key.** The demo and all tests run on it.
-- **The live key is for the app, never for tests.** `DEEPSEEK_API_KEY` lives in a gitignored `.env`. Unit and integration tests must select the mock driver and make zero network calls; a test that calls the live model is a bug. The only code path allowed to use the key is a script that is invoked explicitly (`scripts/arena-live.ts`), and it must stop at a hard cap of 60 model calls per run and write the count to its output.
+- **The live key is for the app and for evidence scripts, never for tests.** `DEEPSEEK_API_KEY` lives in a gitignored `.env`. Unit and integration tests must select the mock driver and make zero network calls; a test that calls the live model is a bug. The code paths allowed to use the key are the opt-in scripts (`scripts/arena-live.ts`, `scripts/live-run.ts`, `scripts/heldout-run.ts`), each of which takes an explicit call cap, stops at it, and prints the count it used. A live run with no cap or no printed count is a bug.
 - **Paths you own:** `src/server/**`, `tests/**`, `scripts/**`, `docs/**`. Do not edit `src/app/**`,
   `src/components/**`, `src/lib/mock/**`, `public/**` — the frontend builder owns those in the main
   worktree and the merge will fight you. `src/lib/contract.ts` and `CONTRACT.md` are frozen: implement

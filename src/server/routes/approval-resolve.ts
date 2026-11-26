@@ -6,6 +6,7 @@
 import type { Decision, Execution, ResolveResponse } from "@/server/contract";
 import { find, publicApproval, resolveAs } from "@/server/approvals/store";
 import { record } from "@/server/audit/log";
+import { demoNow } from "@/server/bank/clock";
 import { getBank } from "@/server/bank/store";
 import * as payBill from "@/server/tools/pay_bill";
 import * as transfer from "@/server/tools/transfer";
@@ -31,7 +32,7 @@ export async function POST(request: Request, context?: Params): Promise<Response
     return fail(400, "BAD_REQUEST", "Add the family member's name in `by`.");
   }
 
-  const now = new Date().toISOString();
+  const now = demoNow();
   const intent = stored.decision.intent;
 
   if (answer === "deny" || answer === "call") {
