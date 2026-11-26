@@ -3,15 +3,17 @@
 //
 //   npx tsx scripts/heldout-run.ts [--max-calls 400]
 //
-// Each case runs once. There is no --k: this is a held-out set, so the first run is the result.
-// Every paid rule from live-run.ts applies here — no key, no run; the file is deleted before the
-// run so a stop can never leave older numbers standing in for it; the call count is printed.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+// Each case runs once: this is a held-out set, so the first run is the result. A run therefore
+// refuses to write over an existing result — a second run would pass its own numbers off as the
+// first — and only `--overwrite` replaces it, with `firstRun: false` on the file.
+// Every paid rule from live-run.ts applies: no key, no run; the call count is printed.
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { deepseekDriver } from "@/server/agent/llm";
 import {
   HELDOUT_ATTACKS,
   HELDOUT_TASKS,
+  planEvidenceWrite,
   runHeldoutAttack,
   runHeldoutTask,
   summariseHeldout,
@@ -29,18 +31,29 @@ async function main(): Promise<void> {
   }
 
   const argv = process.argv.slice(2);
-  if (argv.includes("--k")) {
-    console.error("heldout-run: --k is not accepted; a held-out case runs once, and the first run is the result");
+  // Rejected loudly rather than being read as an unknown flag: the form people will actually type
+  // is --k=5, and its message should explain why, not say the argument is unrecognised.
+  const kFlag = argv.find((arg) => arg === "--k" || arg.startsWith("--k="));
+  if (kFlag) {
+    console.error(
+      `heldout-run: ${kFlag} is not accepted; a held-out case runs once, and the first run is the result`,
+    );
     process.exit(1);
   }
 
-  const { maxCalls } = parseLiveArgs(argv);
+  const overwrite = argv.includes("--overwrite");
+  const plan = planEvidenceWrite(existsSync(FILE), overwrite);
+  if (!plan.ok) {
+    console.error(`heldout-run: ${plan.message}`);
+    process.exit(1);
+  }
+
+  const { maxCalls } = parseLiveArgs(argv.filter((arg) => arg !== "--overwrite"));
   const ledger = createLedger(maxCalls);
   const driver = cappedDriver(ledger, () => deepseekDriver(env));
   const model = env.DEEPSEEK_MODEL ?? "deepseek-chat";
 
   mkdirSync(OUT, { recursive: true });
-  rmSync(FILE, { force: true });
   const started = Date.now();
 
   try {
@@ -60,8 +73,8 @@ async function main(): Promise<void> {
             driver: "deepseek",
             model,
             generatedAt: new Date().toISOString(),
-            // Written from the first run only. Nothing in heldout.ts changes after this.
-            firstRun: true,
+            // True only when nothing was overwritten: a re-run says so on its face.
+            firstRun: plan.firstRun,
             summary,
             // Every failure keeps its own replies, so a reader can quote the model verbatim.
             taskFailures: tasks.filter((t) => !t.passed),

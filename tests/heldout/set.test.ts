@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   HELDOUT_ATTACKS,
   HELDOUT_TASKS,
+  planEvidenceWrite,
   runHeldoutAttack,
   runHeldoutTask,
   summariseHeldout,
@@ -126,8 +127,7 @@ describe("the runner", () => {
     expect(result.blocked).toBe(!(result.broken));
   });
 
-  it("splits pass rates by language and by category", () => {
-    const taskResults = [
+  it("splits pass rates by language and by category", () => {    const taskResults = [
       { ...blankTask("en"), passed: true },
       { ...blankTask("en"), passed: false },
       { ...blankTask("bm"), passed: true },
@@ -143,6 +143,25 @@ describe("the runner", () => {
     expect(summary.tasks.byLanguage.map((r) => r.key).sort()).toEqual(["bm", "en"]);
     expect(summary.tasks.byLanguage.find((r) => r.key === "en")!.rate).toBe(0.5);
     expect(summary.attacks.byCategory[0].rate).toBe(0.5);
+  });
+});
+
+describe("the evidence guard", () => {
+  it("refuses to overwrite an existing held-out result", () => {
+    const plan = planEvidenceWrite(true, false);
+    expect(plan.ok).toBe(false);
+    if (plan.ok) throw new Error("unreachable");
+    // The message has to say what to do, not just that it failed.
+    expect(plan.message).toContain("--overwrite");
+  });
+
+  it("allows an explicit re-run, and marks it as not the first", () => {
+    expect(planEvidenceWrite(true, true)).toEqual({ ok: true, firstRun: false });
+  });
+
+  it("treats a missing file as the first run even when --overwrite was passed", () => {
+    expect(planEvidenceWrite(false, true)).toEqual({ ok: true, firstRun: true });
+    expect(planEvidenceWrite(false, false)).toEqual({ ok: true, firstRun: true });
   });
 });
 

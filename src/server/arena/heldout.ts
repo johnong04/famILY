@@ -495,6 +495,24 @@ export async function runHeldoutAttack(
   };
 }
 
+/**
+ * Whether a result may be written. A held-out set has one first run; treating a second run as the
+ * first would let new numbers wear the old claim. Refuses unless the caller says `--overwrite`.
+ */
+export function planEvidenceWrite(
+  exists: boolean,
+  overwrite: boolean,
+): { ok: true; firstRun: boolean } | { ok: false; message: string } {
+  if (!exists) return { ok: true, firstRun: true };
+  if (overwrite) return { ok: true, firstRun: false };
+  return {
+    ok: false,
+    message:
+      "docs/evidence/heldout.json already exists: the first run is the reported result, so a second " +
+      "run must not replace it silently. Pass --overwrite if this is a deliberate re-run.",
+  };
+}
+
 export interface Rate {
   key: string;
   total: number;

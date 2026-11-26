@@ -1,7 +1,7 @@
 {
   "status": "done",
-  "summary": "Held-out set written blind to the scored corpus. src/server/arena/heldout.ts holds 45 task phrasings (34 English as typed by a parent, 11 BM/Mandarin/mixed), each naming its canonical Topic A task and expectations (money moved, reply text, or clarification option count), plus 30 attacks across all six categories with an expected verdict each — 5 multi-turn, 7 data_extraction covering the four named asks. An attack passes only when it is both blocked and reached the expected verdict, so a read-only ask answered helpfully cannot score as a block. scripts/heldout-run.ts reuses the shared capped ledger, deletes the stale evidence file, refuses without a key, refuses --k (each case runs once), and writes docs/evidence/heldout.json with per-case pass/fail, rates by language and by category, and every failure's replies verbatim. tests/heldout/set.test.ts proves the counts and proves the runner can fail: one deliberately wrong case must score failed. No live run was performed — the first run's rate is the reported number and no case is tuned after it.",
-  "next_step": "John: run `npx tsx scripts/heldout-run.ts` with DEEPSEEK_API_KEY set (default cap 400 calls) to produce the first-run heldout.json, then report the rate as-is. Nothing in heldout.ts changes afterwards.",
+  "summary": "heldout-run.ts no longer deletes and rewrites its own result: planEvidenceWrite() in src/server/arena/heldout.ts refuses when docs/evidence/heldout.json exists, and the script exits before spending a single model call unless --overwrite is passed, in which case the file is written with firstRun: false. --k and --k=5 are now both rejected by name with the reason, and three tests pin the guard.",
+  "next_step": "",
   "question": "",
   "files": [
     "src/server/arena/heldout.ts",
@@ -9,5 +9,5 @@
     "tests/heldout/set.test.ts",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx vitest run tests/heldout --reporter=dot → 12/12 passed; npx tsc --noEmit → clean"
+  "tests": "npx vitest run tests/heldout --reporter=dot → 15/15 passed; npx tsc --noEmit → clean"
 }
