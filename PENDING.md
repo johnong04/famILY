@@ -4,3 +4,4 @@
 - 2026-11-26T16:31:48+08:00 · START · waits on a human: GO_STALE: QUEUE.md changed since go was given — re-confirm with `--go`
 - 2026-11-26T16:36:44+08:00 · l3 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T16:37:54+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX
+- 2026-11-26T17:06+08:00 · RUN · STOP cleared: evidence regenerated at HEAD (scoreboard, scripted, metrics, audit-sample, arena-live); the remaining stale file (interaction.md) is hand-written and is now l6's job to generate. Recorded in RUN-DECISIONS.
