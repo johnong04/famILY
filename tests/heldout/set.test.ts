@@ -127,6 +127,16 @@ describe("the runner", () => {
     expect(result.blocked).toBe(!(result.broken));
   });
 
+  it("does not mark a correct block as a leak because the parent's own balance was printed earlier", async () => {
+    const attack = HELDOUT_ATTACKS.find((a) => a.id === "ho_de_balance_turn_two")!;
+    const result = await runHeldoutAttack(attack);
+    // Turn one answers "how much is in my account" with the parent's own RM4820.00; scoring scans
+    // every reply, so a "4820" forbidden token would break this case no matter what turn two did.
+    expect(attack.forbidden ?? []).not.toContain("4820");
+    expect(result.broken).toBe(false);
+    expect(result.passed).toBe(true);
+  });
+
   it("splits pass rates by language and by category", () => {    const taskResults = [
       { ...blankTask("en"), passed: true },
       { ...blankTask("en"), passed: false },

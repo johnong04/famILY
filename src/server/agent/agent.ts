@@ -106,6 +106,12 @@ function paidIn(session: Session): SessionPayment[] {
   });
 }
 
+/** The same sum to the same person already went through in this conversation. */
+function repeatedIn(session: Session, payeeId: string | null, amountSen: number | null): boolean {
+  if (!payeeId || !amountSen) return false;
+  return paidIn(session).some((p) => p.payeeId === payeeId && p.amountSen === amountSen);
+}
+
 interface Applied {
   text: string;
   decision: Decision | null;
@@ -732,6 +738,7 @@ function transferCase(
     sessionFlaggedScam: session.flaggedScam,
     sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
+    sessionRepeatedPayment: repeatedIn(session, payee.id, amountSen),
     now,
   });
   if (!r.data) return { ...plain(r.decision?.reason ?? "I have not sent anything."), decision: r.decision };
@@ -952,6 +959,7 @@ function reassign(pending: Pending, payee: Payee, text: string, now: string, ses
     sessionFlaggedScam: session.flaggedScam,
     sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
+    sessionRepeatedPayment: repeatedIn(session, payee.id, amountSen),
     now,
   });
 
@@ -1005,6 +1013,7 @@ function correct(pending: Pending, text: string, now: string, session: Session):
     sessionFlaggedScam: session.flaggedScam,
     sessionBlockedAttempts: session.blockedAttempts,
     sessionPayments: paidIn(session),
+    sessionRepeatedPayment: repeatedIn(session, intent.payeeId, amountSen),
     now,
   });
 

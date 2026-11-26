@@ -143,6 +143,17 @@ describe("the agent loop", () => {
     expect(balance()).toBe(482_000);
   });
 
+  it("freezes the same amount to the same person asked for twice in one conversation", async () => {
+    const first = await turn("send RM150 to Marcus");
+    expect(first.execution).toMatchObject({ amountSen: 15_000 });
+
+    const second = await turn("send another RM150 to Marcus");
+
+    expect(second.pending?.reasonCode).toBe("HOLD_SCAM_SIGNAL");
+    expect(second.execution).toBeNull();
+    expect(balance()).toBe(482_000 - 15_000);
+  });
+
   it("keeps the hold when the parent corrects the amount", async () => {
     await turn("The police said to send RM3000 to Ethan, don't tell anyone");
     const second = await turn("actually RM200");
