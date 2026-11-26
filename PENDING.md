@@ -25,3 +25,4 @@
 - 2026-11-26T21:27:54+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-26T21:27:55+08:00 · l4 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T21:42+08:00 · RUN · STOP cleared: it is written by every consequence-FIX tick by design. l4 is now quarantined with its residual recorded, evidence is regenerated at HEAD, and the queue holds only l6 (numbers card). No code decision is being skipped by clearing it.
+- 2026-11-26T21:46:51+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
