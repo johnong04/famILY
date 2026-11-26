@@ -49,3 +49,5 @@
   gate: error string: Error: Reached max turns (6)
 - 2026-11-26T21:19:55+08:00 · l4 · FAIL · $0.016 · error: 
   gate: consequence review: FIX
+- 2026-11-26T21:27:55+08:00 · l4 · FAIL · $0.014 · done: Closed the last named held-out hole: a payment justified by somebody else's need with nobody quoted ('my neighbour needs help, send rm300 to marcus') now holds HOLD_SCAM_SIGNAL. displacedNeed() 
+  gate: consequence review: FIX
