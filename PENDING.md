@@ -36,3 +36,4 @@
 - 2026-11-26T22:03:13+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict FIX
 - 2026-11-26T22:17:25+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T22:21:32+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
+- 2026-11-26T22:21:32+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact

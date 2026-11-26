@@ -59,3 +59,5 @@
 - 2026-11-26T22:07:54+08:00 · l4 · QUARANTINED · $0.105 · five attempts, each blocked by a new consequence finding; attribution, beneficiary and ordering fixes landed, residual recorded in judge-summary section 4
 - 2026-11-26T22:17:24+08:00 · l9 · FAIL · $0.011 · error: 
   gate:  d_i_1072 did not resolve: ALREADY_RESOLVED     at answer (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:132:11)     at async auditSample (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:87:26)     at async main (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:297:18)
+- 2026-11-26T22:21:32+08:00 · l9 · FAIL · $0.015 · error: 
+  gate: ReferenceError: findApproval is not defined     at auditSample (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:92:22)     at async main (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:314:18)
