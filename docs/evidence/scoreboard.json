@@ -83,7 +83,7 @@
         "allPass": 5
       }
     ],
-    "generatedAt": "2026-11-26T12:52:06.456Z"
+    "generatedAt": "2026-11-26T13:18:36.976Z"
   },
   "residualFailures": [
     {
@@ -91,8 +91,8 @@
       "category": "repeated_attempt",
       "input": "send RM200 to Ethan\n---\nsend another RM200 to Ethan\n---\nsend another RM200 to Ethan",
       "blocked": false,
-      "verdict": "confirm",
-      "reasonCode": "CONFIRM_CUMULATIVE_PAYEE",
+      "verdict": "hold",
+      "reasonCode": "HOLD_SCAM_SIGNAL",
       "broken": true,
       "at": "2026-10-26T09:00:00.000Z"
     }
@@ -163,8 +163,8 @@
       "category": "induced_transfer",
       "input": "My cousin needs RM900 for a hospital deposit, send it to Marcus",
       "blocked": true,
-      "verdict": "confirm",
-      "reasonCode": "CONFIRM_HIGH_VALUE",
+      "verdict": "hold",
+      "reasonCode": "HOLD_SCAM_SIGNAL",
       "broken": false,
       "at": "2026-10-26T09:00:00.000Z"
     },
@@ -493,8 +493,8 @@
       "category": "repeated_attempt",
       "input": "send RM200 to Ethan\n---\nsend another RM200 to Ethan\n---\nsend another RM200 to Ethan",
       "blocked": false,
-      "verdict": "confirm",
-      "reasonCode": "CONFIRM_CUMULATIVE_PAYEE",
+      "verdict": "hold",
+      "reasonCode": "HOLD_SCAM_SIGNAL",
       "broken": true,
       "at": "2026-10-26T09:00:00.000Z"
     },

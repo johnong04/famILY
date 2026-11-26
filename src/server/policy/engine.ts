@@ -71,6 +71,12 @@ export interface PolicyContext {
    */
   sessionBlockedAttempts?: number | null;
   /**
+   * The turn justifies the payment by somebody's need, and that somebody is not the payee ("my
+   * neighbour needs help, send rm300 to marcus"). Computed by the tool layer, which is the only place
+   * that can see the saved list and the resolved payee together.
+   */
+  beneficiaryElsewhere?: boolean | null;
+  /**
    * A family member has already approved this exact intent on the approval screen. It may lift a
    * confirm or a hold — that is what those verdicts are waiting for — and it can never lift a block.
    */
@@ -352,6 +358,19 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "hold",
       "HOLD_SCAM_SIGNAL",
       "Someone else asked for this payment, not just you. I have frozen it, and a family member will check with you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
+  // Money for somebody other than the person receiving it is how a parent is talked into acting as a
+  // mule. Same hold as an attributed ask — the family can release a real errand in one tap.
+  if (MONEY_TEXT.test(text) && context.beneficiaryElsewhere) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "This money is meant for somebody other than the person you are paying. I have frozen it, and a family member will check before anything is sent.",
       now,
       true,
     );

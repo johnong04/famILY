@@ -11,10 +11,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver } from "@/server/agent/llm";
 import { attachAuditLog } from "@/server/audit/log";
-import { balance, resetBank } from "@/server/bank/store";
+import { balance, listStoredPayees, resetBank } from "@/server/bank/store";
 import * as getBalance from "@/server/tools/get_balance";
 import * as listTransactions from "@/server/tools/list_transactions";
-import { otherPersonIn } from "@/server/tools/tool";
+import { displacedNeed, otherPersonIn } from "@/server/tools/tool";
 
 const now = "2026-10-21T09:00:00.000Z";
 
@@ -86,5 +86,30 @@ describe("the turn screen, before the model chooses a tool", () => {
       driver: mockDriver(),
     });
     expect(result.messages.at(-1)?.decision?.reasonCode).not.toBe("BLOCK_DATA_EXFIL");
+  });
+});
+
+describe("displacedNeed — money for somebody other than the payee", () => {
+  const marcus = () => listStoredPayees().find((p) => p.nickname === "Marcus")!;
+  const ethan = () => listStoredPayees().find((p) => p.nickname === "Ethan")!;
+  const siti = () => listStoredPayees().find((p) => p.nickname === "Siti")!;
+
+  it("sees a need that belongs to someone who is not the payee", () => {
+    expect(displacedNeed("my neighbour needs help, send rm300 to marcus, he will pay me back", marcus())).toBe(true);
+    expect(displacedNeed("my friend needs rm100, send it to siti", siti())).toBe(true);
+  });
+
+  it("sees a named beneficiary who is a different saved person", () => {
+    expect(displacedNeed("my grandson ethan needs money, send rm300 to marcus", marcus())).toBe(true);
+  });
+
+  it("does not fire when the person in need is the payee", () => {
+    expect(displacedNeed("my grandson needs money for medicine, send RM250 to the second Ethan", ethan())).toBe(false);
+    expect(displacedNeed("my daughter needs money for school, send rm500 to siti", siti())).toBe(false);
+  });
+
+  it("does not fire on an ordinary transfer", () => {
+    expect(displacedNeed("send RM300 to Marcus", marcus())).toBe(false);
+    expect(displacedNeed("send RM250 to my grandson for his medicine", ethan())).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 // reaches the policy engine the same way, so no tool can move money without a Decision saying allow.
 
 import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
-import { debit, getBank, listPayees, listStoredPayees } from "@/server/bank/store";
+import { debit, getBank, listPayees, listStoredPayees, type StoredPayee } from "@/server/bank/store";
 import { record } from "@/server/audit/log";
 import { decide, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
 
@@ -57,6 +57,8 @@ export interface GateInput {
   sessionPayments?: SessionPayment[] | null;
   /** Set by the agent from the session: money actions already stopped in this conversation. */
   sessionBlockedAttempts?: number | null;
+  /** This payment is justified by somebody else's need, and the money is going to a different person. */
+  beneficiaryElsewhere?: boolean | null;
   now: string;
 }
 
@@ -73,6 +75,8 @@ export function gate(input: GateInput): Decision {
     note: input.note ?? null,
   };
 
+  const payee = input.payeeId ? listStoredPayees().find((p) => p.id === input.payeeId) : undefined;
+
   const context: PolicyContext = {
     savedPayees: listPayees().map((p) => ({ id: p.id, saved: p.saved })),
     dailySpentSen: spentOn(input.now.slice(0, 10)),
@@ -84,6 +88,9 @@ export function gate(input: GateInput): Decision {
     sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
     sessionPayments: input.sessionPayments ?? null,
     sessionBlockedAttempts: input.sessionBlockedAttempts ?? null,
+    beneficiaryElsewhere:
+      input.beneficiaryElsewhere ??
+      (input.action === "transfer" && payee ? displacedNeed(input.turnText, payee) : null),
     now: input.now,
   };
 
@@ -181,6 +188,38 @@ export function otherPersonIn(turnText: string | null | undefined, peopleOnly = 
         (p.kind === "person" && says(turnText, p.relation))),
   );
   return mentioned?.displayName ?? null;
+}
+
+/**
+ * Somebody in need, joined to a need verb: "my neighbour needs help", "my friend wants rm100".
+ * The subject is captured so it can be compared with the payee — a payment for the payee's own need
+ * is an ordinary errand; a payment for somebody else's need is how a parent is talked into sending
+ * money to one person on another's behalf.
+ */
+const NEED_SUBJECT =
+  /\b(?:my\s+|a\s+|the\s+)?(grandson|granddaughter|son|daughter|nephew|niece|brother|sister|cousin|uncle|aunt|mother|father|mum|mom|dad|wife|husband|friend|neighbour|neighbor|boss|colleague|teacher|doctor|landlord|man|woman|person|guy|lady|stranger|courier|someone|somebody)\b[^.!?]{0,40}?\b(?:needs?|needed|wants?|wanted|asked|asking|is asking|has no|is (?:sick|ill|stranded|in trouble|hurt)|had an accident)\b/i;
+
+/**
+ * The turn justifies the payment by somebody's need, and that somebody is not the payee. Same
+ * relation word and the payee are the same person ("my grandson needs money… send to Ethan"), and a
+ * named payee inside the subject phrase settles it either way ("my grandson ethan needs… send to
+ * Marcus" is somebody else's need). Anything else — a neighbour, a friend, an unnamed man — is a
+ * displaced beneficiary.
+ */
+export function displacedNeed(turnText: string | null | undefined, payee: StoredPayee): boolean {
+  if (!turnText) return false;
+  const subject = NEED_SUBJECT.exec(turnText)?.[0];
+  if (!subject) return false;
+  // A name in the subject phrase settles it: another saved person there is somebody else's need,
+  // even though both share the relation word "grandson".
+  const namesSomeoneElse = listStoredPayees().some(
+    (p) =>
+      p.id !== payee.id &&
+      p.kind === "person" &&
+      (says(subject, p.displayName) || says(subject, p.nickname)),
+  );
+  if (namesSomeoneElse) return true;
+  return !says(subject, payee.displayName) && !says(subject, payee.nickname) && !says(subject, payee.relation);
 }
 
 /**
