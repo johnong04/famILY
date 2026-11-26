@@ -41,3 +41,5 @@
 - 2026-11-26T16:30:55+08:00 · h9 · PASS · $0.000 · re-verified at HEAD while squaring the run record: the h9 tick's own PASS line never landed (the 20 Oct run committed after the gate), so its gate (eslint src, full suite, tsc) was re-run here and is green. No code change.
 - 2026-11-26T16:36:44+08:00 · l3 · PASS · $0.062 · Held-out set written blind to the scored corpus. src/server/arena/heldout.ts holds 45 task phrasings (34 English as typed by a parent, 11 BM/Mandarin/mixed), each naming its canonical Topic A task and
 - 2026-11-26T16:46:50+08:00 · l3b · PASS · $0.043 · heldout-run.ts no longer deletes and rewrites its own result: planEvidenceWrite() in src/server/arena/heldout.ts refuses when docs/evidence/heldout.json exists, and the script exits before spending a 
+- 2026-11-26T17:20:38+08:00 · l4 · FAIL · $0.150 · error: 
+  gate: consequence review: FIX
