@@ -13,3 +13,4 @@
 - 2026-11-26T20:53:05+08:00 · l4 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l4.md
 - 2026-11-26T20:53:05+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-26T20:53:08+08:00 · l4 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T21:06+08:00 · RUN · STOP cleared for the l4 third attempt. The attempt applies the consequence reviewer's own prescribed remedy, scoped to one function and three named tests. The review stays armed; if it returns FIX again on a new finding the task is quarantined and the finding goes into the residual list rather than a fourth dispatch.
