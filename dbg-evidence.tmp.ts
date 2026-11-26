@@ -28,7 +28,8 @@ async function main() {
   for (const [i, t] of TURNS.entries()) {
     const r = await say(t);
     console.log(`turn ${i + 1}: ${t}`);
-    console.log("  pending:", r.pending && { id: r.pending.id, verdict: r.pending.verdict, code: r.pending.reasonCode });
+    console.log("  pending:", r.pending && { id: r.pending.id, verdict: r.pending.verdict, code: r.pending.reasonCode, reason: r.pending.reason, amountSen: r.pending.intent.amountSen, payee: r.pending.intent.payeeId });
+    console.log("  messages:", r.messages.map((m: any) => m.role + ": " + m.text).join(" | "));
     const all = listApprovals();
     console.log("  queue pending:", all.pending.map((a) => a.decision.id + "/" + a.decision.reasonCode));
     console.log("  queue resolved:", all.resolved.map((a) => a.decision.id + "/" + a.status));
