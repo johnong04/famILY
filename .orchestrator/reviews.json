@@ -1,0 +1,12 @@
+{
+  "_comment": "Second reader = the paid Claude CLI (subscription), never the Flash builder on :8082, so the review is a different model family. Read-only, ends with SHIP or FIX. Empty string = that review is off.",
+  "diff": "cmd /c claude -p --allowedTools Read --max-turns 6",
+  "consequence": "cmd /c claude -p --allowedTools Read --max-turns 6",
+  "close": "cmd /c claude -p --allowedTools Read --max-turns 6",
+  "critical": [
+    "src/server/policy/engine.ts",
+    "src/server/agent/agent.ts",
+    "src/server/bank/store.ts",
+    "src/server/audit/log.ts"
+  ]
+}
