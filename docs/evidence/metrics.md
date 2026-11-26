@@ -98,16 +98,16 @@ A task counts only when all k runs pass.
 
 | Measure | Value |
 |---|---|
-| Entries | 11 |
+| Entries | 9 |
 | Chain verified from genesis | yes |
-| Money movements recorded | 3 |
+| Money movements recorded | 2 |
 | Stopped and recorded | 2 |
 | Family resolutions recorded | 2 |
 
 | Family resolution | Approved by | Outcome | Sen moved |
 |---|---|---|---|
-| `d_i_1073` | Nurul (daughter) | approved | 14200 |
-| `d_i_1079` | Hafiz (son) | approved | 35000 |
+| `d_i_1072` | Nurul (daughter) | denied | 0 |
+| `d_i_1076` | Hafiz (son) | approved | 35000 |
 
 A family answer is not an override: the approved intent goes back through the same policy engine
 before any money moves, and the chain records the block, the execution and the approval separately.

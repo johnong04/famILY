@@ -98,7 +98,6 @@ export function gate(input: GateInput): Decision {
     now: input.now,
   };
 
-  if (process.env.DBG_INTENT) console.error("GATE", intent.id, "input.intentId=", input.intentId, "action=", input.action, "payee=", input.payeeId);
   const decision = decide(intent, context);
 
   // Every verdict that stops money or data is written to the evidence chain, never only in memory.

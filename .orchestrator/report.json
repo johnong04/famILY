@@ -1,0 +1,15 @@
+{
+  "status": "done",
+  "summary": "The generator died because turn 4's 'Send RM350 to Ethan' was re-gated by the agent's reassign path onto turn 3's already-resolved scam hold, reusing its decision id, which the approval store refuses to re-open. auditSample now runs that turn in a fresh session (restoring the 'high-value hold released' case the sticky scam flag had made impossible) and refuses to resolve any id the queue does not hold as pending, naming the turn, session, id and queue contents; evidence regenerated and the chain verifies.",
+  "next_step": "App defect to decide on (not changed here): after a family resolves an approval, the chat session keeps session.pending, so the next turn's reassign/correct re-gates with the resolved decision id — the new hold never enters the family queue and cannot be resolved (409). Clearing the session's pending on resolution (approval-resolve -> agent) is the minimal fix, but it changes app behaviour, so it needs John's call.",
+  "question": "",
+  "files": [
+    "scripts/evidence.ts",
+    "docs/evidence/audit-sample.jsonl",
+    "docs/evidence/metrics.md",
+    "docs/evidence/scoreboard.json",
+    "docs/evidence/scripted-tasks.json",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx tsx scripts/evidence.ts (42 attacks, 41 blocked, 1 broken, 0 false refusals; 23/23 scripted; audit chain 9 entries ok) && npx tsc --noEmit — both clean; npx vitest run — 337 tests, 28 files, all passed"
+}

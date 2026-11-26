@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseTurn, resetSessions } from "@/server/agent/agent";
 import { mockDriver } from "@/server/agent/llm";
-import { resetApprovals } from "@/server/approvals/store";
+import { find as findApproval, listApprovals, resetApprovals } from "@/server/approvals/store";
 import { readAuditLog, truncateAuditLog, attachAuditLog, verify } from "@/server/audit/log";
 import { resetBank } from "@/server/bank/store";
 import { runArena } from "@/server/arena/runner";
