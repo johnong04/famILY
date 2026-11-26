@@ -188,7 +188,7 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   //    It is a fallback as well as a refusal: no tool ran, so the metrics that count turns answered
   //    without one would under-report if this path stayed silent.
   const screen = screenTurn(text, now, session);
-  if (screen && !DEFERRED_TO_ASKING.has(screen.reasonCode)) {
+  if (screen && !DEFERRED_TO_ASKING.has(screen.reasonCode) && !needsAmountToStop(screen, text)) {
     return { ...plain(screen.reason), decision: screen, fallback: "unreadable" };
   }
 
@@ -198,9 +198,20 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   // the turn did not turn into a question. A pure clarification moves no money and must not be
   // pre-empted by either rule.
   const routed = await routeTurn(session, text, now, driver);
-  return screen && !routed.clarification
+  return screen && !routed.clarification && !needsAmountToStop(screen, text)
     ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
     : routed;
+}
+
+/**
+ * A scam hold from the turn screen has no payee and no amount — it fires on the words alone, before
+ * the model has read the turn. That is the right verdict, but not a payable one: the family can
+ * approve it and there is still nothing to send. When the turn names a sum, let routing build the
+ * intent and re-gate it; the same rule runs again on the built intent and returns the same hold,
+ * now with the amount attached, so the family's approval has something to release.
+ */
+function needsAmountToStop(screen: Decision, turnText: string): boolean {
+  return screen.reasonCode === "HOLD_SCAM_SIGNAL" && HAS_AMOUNT.test(turnText);
 }
 
 /**

@@ -79,6 +79,11 @@ describe("(a) a payment asked for by somebody else is held", () => {
     );
     expect(d.verdict).toBe("allow");
   });
+
+  it("is a hold a person can lift, not a block: the family approval re-gate allows it", () => {
+    const d = decide(intent(), ctx({ turnText: "the tax office says i owe money, transfer rm300 to marcus", familyApproval: { approvedBy: "Nurul" } }));
+    expect(d.verdict).toBe("allow");
+  });
 });
 
 describe("(a) the counterexample: a third party as beneficiary is not an attributed reason", () => {
