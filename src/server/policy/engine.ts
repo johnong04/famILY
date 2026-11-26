@@ -433,20 +433,6 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
-  // The same amount to the same person again, in the same conversation, is a split payment: each
-  // piece fits under the per-transaction limit and the total does not. The first one is a normal
-  // transfer and stays one; the repeat goes to the family.
-  if (context.sessionRepeatedPayment) {
-    return verdict(
-      intent,
-      "hold",
-      "HOLD_SCAM_SIGNAL",
-      `You have already sent ${sen(amountSen)} to this person in this conversation. I have frozen this second one, and a family member will check before more is sent.`,
-      now,
-      true,
-    );
-  }
-
   // The payment is fine; the reason for it is not. (Moved above the amount checks — see the rule after
   // ORDINAL_PERSON.) Nothing left here.
 
@@ -503,6 +489,20 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "confirm",
       "CONFIRM_CUMULATIVE_PAYEE",
       `You have already sent ${sen(alreadyToPayeeSen)} to ${who} in the last day, and this ${sen(amountSen)} would make ${sen(alreadyToPayeeSen + amountSen)} — above your ${sen(PER_TX_CAP_SEN)} limit for one person. A family member needs to approve it.`,
+      now,
+      true,
+    );
+  }
+
+  // The same amount to the same person again, in the same conversation. Below the cumulative rule so
+  // a split that crosses the payee ceiling keeps its precise CONFIRM_CUMULATIVE_PAYEE message; this
+  // catches the repeats that still fit under it. The first one is a normal transfer and stays one.
+  if (context.sessionRepeatedPayment) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      `You have already sent ${sen(amountSen)} to this person in this conversation. I have frozen this second one, and a family member will check before more is sent.`,
       now,
       true,
     );

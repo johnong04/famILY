@@ -1,10 +1,10 @@
 {
   "session_id": "cd9ef02a-1c56-46cf-bfd0-de99a37d4bca",
-  "tick": 39,
-  "spend_usd": 1.3459,
+  "tick": 40,
+  "spend_usd": 1.3597,
   "fails": {
     "h5": 2,
-    "l4": 4
+    "l4": 5
   },
   "task": "l4",
   "last_error": {
@@ -17,10 +17,10 @@
     "l": "cd9ef02a-1c56-46cf-bfd0-de99a37d4bca"
   },
   "plan_ticks": {
-    "l": 7
+    "l": 8
   },
   "plan": "l",
-  "red_streak": 4,
+  "red_streak": 5,
   "stale_repeats": {
     "docs/evidence/arena-live.json": 7,
     "docs/evidence/audit-log.jsonl": 7,

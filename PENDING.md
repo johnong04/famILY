@@ -21,3 +21,5 @@
 - 2026-11-26T21:19:54+08:00 · l4 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l4.md
 - 2026-11-26T21:19:54+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-26T21:19:55+08:00 · l4 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T21:27:54+08:00 · l4 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l4.md
+- 2026-11-26T21:27:54+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
