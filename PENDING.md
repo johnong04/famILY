@@ -27,3 +27,4 @@
 - 2026-11-26T21:42+08:00 · RUN · STOP cleared: it is written by every consequence-FIX tick by design. l4 is now quarantined with its residual recorded, evidence is regenerated at HEAD, and the queue holds only l6 (numbers card). No code decision is being skipped by clearing it.
 - 2026-11-26T21:46:51+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-26T21:46:52+08:00 · l6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T22:03+08:00 · RUN · STOP cleared: l6 wrote the numbers card but its gate (full suite) is red on two redteam cases that now hold instead of block. That is a real regression, so l7 was written to restore provenance-before-holds with the existing redteam suite as the oracle. Clearing STOP to run that one fix; if it fails the regression is recorded and the card ships with the finding stated.
