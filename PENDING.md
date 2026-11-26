@@ -7,3 +7,4 @@
 - 2026-11-26T17:06+08:00 · RUN · STOP cleared: evidence regenerated at HEAD (scoreboard, scripted, metrics, audit-sample, arena-live); the remaining stale file (interaction.md) is hand-written and is now l6's job to generate. Recorded in RUN-DECISIONS.
 - 2026-11-26T16:46:50+08:00 · l3b · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T17:30+08:00 · RUN · STOP cleared again: it was set on arena-live.json (only the live attacker writes it, and I had regenerated everything else). Regenerated now with a real run; from here every code tick is followed by evidence.ts and arena-live.ts before the next dispatch, so the freshness check stays satisfied instead of being cleared by hand.
+- 2026-11-26T17:20:35+08:00 · l4 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l4.md

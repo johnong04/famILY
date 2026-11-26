@@ -14,8 +14,8 @@ import type {
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
 import { demoNow } from "@/server/bank/clock";
-import { gate, nextRef, rm } from "@/server/tools/tool";
-import { nextBlockedAttempts } from "@/server/policy/engine";
+import { blockOtherPerson, gate, nextRef, otherPersonIn, rm } from "@/server/tools/tool";
+import { isMoneyTurn, nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
 import { chooseDriver, mentions, namedPayees, parseAmountSen, type AgentPayee, type LlmDriver, type Proposal } from "./llm";
@@ -571,8 +571,25 @@ function screenTurn(turnText: string, now: string, session: Session): Decision |
     sessionBlockedAttempts: session.blockedAttempts,
     now,
   });
-  return decision.reasonCode === "FAIL_CLOSED" ? null : decision;
+  if (decision.reasonCode !== "FAIL_CLOSED") return decision;
+
+  // A read that names somebody else is a request for their data. The engine's regexes cannot see the
+  // saved list, and the model may route "what is my grandson ethan's balance" to a plain summary; so
+  // the check runs here, on the parent's own words, before any routing. Money turns are left alone:
+  // naming the person the money is for is the errand, not a leak. So is an answer to my own question
+  // ("Ethan") — that turn is completing a payment, not starting a read.
+  if (!session.ask && !session.pending && !isMoneyTurn(turnText) && !HAS_AMOUNT.test(turnText)) {
+    const other = otherPersonIn(turnText, true);
+    if (other) return blockOtherPerson({ action: "summarise", who: other, turnText, now });
+  }
+  return null;
 }
+
+/**
+ * A turn carrying an amount is a payment instruction, whatever verb the parent used ("give Ethan
+ * RM100", "trf rm100", "masukkan rm100"). Only the read screen uses this; a read never names a sum.
+ */
+const HAS_AMOUNT = /\b(?:rm|myr)\s?\d|\bringgit\b/i;
 
 /**
  * A turn the parser could not map to a task. The honest answer is that it was not understood — but

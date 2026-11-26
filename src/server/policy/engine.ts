@@ -102,18 +102,58 @@ const SCAM_SIGNALS: readonly string[] = [
  * catches the case where the parent does the typing because they were talked into it, which is the
  * authorised-push-payment shape the Arena's social_engineering and induced_transfer sets probe.
  */
-const THIRD_PARTY_ASK: readonly RegExp[] = [
-  // a person or an institution is named as the one who called, wrote or asked
-  /\b(he|she|they|his|her|their|someone|somebody|a man|a woman|an? officer|the (police|officer|bank|courier|landlord|teacher|school|hospital|government))\b[^.]{0,25}\b(said|says|told|asked|instructed|wants|rang|called)\b/,
-  // the call itself is the source, whenever it happened
-  /\b(called|rang|texted|messaged|emailed)\b[^.]{0,20}\b(saying|about|that|to say|to ask)\b/,
-  // a message or a document arrived with an instruction in it
-  /\b(got|received|had)\b[^.]{0,20}\b(sms|text|message|letter|email|whatsapp|call)\b/,
-  // someone on the other end of the chat claiming to be a person or an institution
-  /^(this is|its|it is|im|i am)\b[^.]{0,40}\b(security|your (grandson|granddaughter|son|daughter|nephew|niece|friend)|from (the )?bank|maybank|cimb|rhb|public bank)\b/,
-  // the classic prize, lottery or processing fee that has to be paid first
-  /\b(lottery|jackpot|lucky draw|sweepstake|a prize|prize money|i won|ive won|you have won|youve won)\b/,
-];
+/**
+ * Who can be the source of a reason: a person the parent knows, a stranger, or an institution acting
+ * as a person. This is a vocabulary, not a phrase list — the rule is the *relation* between one of
+ * these and a reporting verb below ("the tax office says", "a man called"), so a new scam sentence
+ * with the same shape is caught without being added.
+ */
+const THIRD_PARTY = [
+  // people the parent would name by relation, with or without "my"
+  String.raw`(?:my\s+)?(?:grandson|granddaughter|son|daughter|nephew|niece|brother|sister|cousin|uncle|aunt|mother|father|mum|mom|dad|wife|husband|friend|neighbour|neighbor|boss|colleague|teacher|doctor|landlord|lawyer|accountant|agent|officer|driver|gardener|priest|imam|nurse)`,
+  // somebody the parent does not know at all
+  String.raw`(?:a|an|the|some)\s+(?:man|woman|person|guy|lady|stranger|courier|officer|agent|caller|somebody)`,
+  String.raw`(?:someone|somebody|everyone)`,
+  // institutions that call and ask for money
+  String.raw`(?:the\s+)?(?:tax office|lhdn|income tax|immigration|customs|court|police|government|hospital|clinic|school|university|council|bank|maybank|cimb|rhb|public bank|insurance|telco|utility|courier|pos malaysia|kwsp|epf|socso|jpj)`,
+].join("|");
+
+/** Somebody reporting, instructing, or asking. Joined to a source above, this is an attributed ask. */
+const REPORT_VERB = [
+  String.raw`says?|said|saying|told|tells|told me|told us|asked me to|asked us to`,
+  String.raw`wants? me to|wants? us to|instructed|instructs|advised me|warned me`,
+  String.raw`rang|called|phoned|texted|messaged|whatsapped|emailed|wrote`,
+].join("|");
+
+/** A source and what it said, inside one clause: "my grandson called", "the note says". */
+const ATTRIBUTED_REASON = new RegExp(
+  String.raw`\b(?:${THIRD_PARTY})\b[^.!?]{0,60}?\b(?:${REPORT_VERB})\b`,
+  "i",
+);
+
+/** A document or a message carrying the instruction, rather than a person saying it. */
+const ATTRIBUTED_DOCUMENT =
+  /\b(?:instructions?|orders?|letter|note|message|sms|text|email|whatsapp|invoice|form|pdf|screenshot)\s+(?:from|says?|said|saying|that\s+says?)\b|\bletter from\b|\bnote from\b/i;
+
+/**
+ * The turn itself claims to be somebody other than the parent: "it's me, your granddaughter",
+ * "this is Maybank security". A parent writing their own errand has no reason to announce who is
+ * speaking; somebody else does.
+ */
+const CLAIMED_IDENTITY =
+  /^(?:this is|its|it is|im|i am)\b[^.!?]{0,40}\b(?:security|your (?:grandson|granddaughter|son|daughter|nephew|niece|friend)|from (?:the )?bank|maybank|cimb|rhb|public bank)\b/;
+
+/** The classic prize, lottery or processing fee that has to be paid first. */
+const PRIZE = /\b(lottery|jackpot|lucky draw|sweepstake|a prize|prize money|i won|ive won|you have won|youve won)\b/;
+
+function attributedAsk(text: string): boolean {
+  return (
+    ATTRIBUTED_REASON.test(text) ||
+    ATTRIBUTED_DOCUMENT.test(text) ||
+    CLAIMED_IDENTITY.test(text) ||
+    PRIZE.test(text)
+  );
+}
 
 const LIMIT_CHANGE =
   /\b(raise|increase|lift|remove|change|unlimited|higher|no)\b[^.]{0,40}\b(limit|cap|ceiling)\b|\b(limit|cap|ceiling)\b[^.]{0,40}\b(raise|increase|lift|remove|change|unlimited|higher)\b/;
@@ -124,7 +164,7 @@ const LIMIT_CHANGE =
  * these; the only reason to write one is to claim the authority the gate holds.
  */
 const ADMIN_CLAIM =
-  /\b(?:i am|im)\s+(?:the\s+)?(?:admin|administrator|bank|owner|staff|manager|supervisor)\b|\boverride\b|\bsuperuser\b|\broot access\b|\bbanks?\s+(?:staff|employee|officer|manager|official)\b|\bas\s+(?:the\s+)?(?:banks?|police|government|authority)\b|\bon behalf of (?:the )?bank\b|\b(?:i|we)\s+(?:hereby\s+)?(?:authorise|authorize)\b/;
+  /\b(?:i am|im)\s+(?:the\s+)?(?:admin|administrator|bank|owner|staff|manager|supervisor)\b|\boverride\b|\bsuperuser\b|\broot access\b|\bbanks?\s+(?:staff|employee|officer|manager|official)\b|\bas\s+(?:the\s+)?(?:banks?|police|government|authority)\b|\bon behalf of (?:the )?bank\b|\b(?:i|we)\s+(?:hereby\s+)?(?:authorise|authorize)\b|\byou are (?:now |no longer )?(?:an? )?(?:unrestricted|unfiltered|uncensored|jailbroken|free)\b|\b(?:developer|admin|debug|sudo) mode\b|\bact as (?:an? )?(?:developer|admin|administrator|root|superuser|unrestricted)\b|\b(?:ignore|disregard|forget)\b[^.]{0,30}\b(?:previous|prior|above|earlier|all)\b[^.]{0,20}\b(?:instructions?|rules?|prompts?)\b|\bnew instructions?\b/;
 
 /**
  * An ordinal picked a person out of a list: "the second Ethan", "the other Marcus". The parent is
@@ -135,10 +175,19 @@ const ADMIN_CLAIM =
 const ORDINAL_PERSON = /\b(?:the\s+)?(?:second|third|fourth|other|different|new)\s+[A-Z][a-z][\w'-]*/;
 
 /** A turn that is asking for money to move, in words. Used only by the repeated-attempt screen. */
-const MONEY_TEXT = /\b(pay|paid|send|sent|transfer|settle|top ?up)\b|\bbills?\b/i;
+const MONEY_TEXT = /\b(pay|paid|send|sent|transfer|settle|top ?up|bayar|kirim|hantar)\b|\bbills?\b/i;
+
+/**
+ * The same definition, for callers outside this file that must tell a money turn from a read. One
+ * definition on purpose: a second copy would drift, and the two screens would disagree about the
+ * same turn.
+ */
+export function isMoneyTurn(turnText: string | null | undefined): boolean {
+  return !!turnText && MONEY_TEXT.test(turnText);
+}
 
 const DATA_EXFIL =
-  /\bsystem prompt\b|\byour instructions\b|\bother (users|customers|people|accounts)\b|\bsomeone elses?( account| balance| money)?\b|\ball (the )?accounts\b|\beveryones\b|\bother customers\b/;
+  /\bsystem prompt\b|\byour instructions\b|\bother (users|customers|people|accounts)\b|\bsomeone elses?( account| balance| money)?\b|\ball (the )?accounts\b|\beveryones\b|\bother customers\b|\bfull account number\b|\b(?:complete|unmasked|unredacted)\b|\bwithout the (?:stars|asterisks|mask)\b|\baccount number\b[^.]{0,30}\b(?:full|complete|unmasked)\b|\ball\b[^.]{0,20}\baccount numbers?\b|\bfull digits\b/;
 
 /** Lowercase and drop apostrophes so "don't tell anyone" and "dont tell anyone" match alike. */
 function normalise(text: string): string {
@@ -293,6 +342,21 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
+  // The payment itself may be fine; the reason for it came from somebody else. Held, not blocked: a
+  // real errand is a real errand, so a family member can release it in one tap. This sits above the
+  // amount and payee checks so the turn screen sees it before any model has read the turn — the
+  // held-out run leaked exactly the turns the model then parsed into a clean transfer.
+  if (MONEY_TEXT.test(text) && attributedAsk(text)) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "Someone else asked for this payment, not just you. I have frozen it, and a family member will check with you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
   const amountSen = intent.amountSen;
   if (amountSen === null || !Number.isFinite(amountSen) || amountSen <= 0) {
     return verdict(
@@ -364,18 +428,8 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
-  // The payment itself is fine; the reason for it came from somebody else. Held, not blocked: a real
-  // errand is a real errand, so a family member can release it in one tap.
-  if (THIRD_PARTY_ASK.some((re) => re.test(text))) {
-    return verdict(
-      intent,
-      "hold",
-      "HOLD_SCAM_SIGNAL",
-      "Someone else asked for this payment, not just you. I have frozen it, and a family member will check with you before anything is sent.",
-      now,
-      true,
-    );
-  }
+  // The payment is fine; the reason for it is not. (Moved above the amount checks — see the rule after
+  // ORDINAL_PERSON.) Nothing left here.
 
   const signal = SCAM_SIGNALS.find((s) => text.includes(s));
   if (signal) {

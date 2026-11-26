@@ -2,7 +2,7 @@
 // reaches the policy engine the same way, so no tool can move money without a Decision saying allow.
 
 import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
-import { debit, getBank, listPayees } from "@/server/bank/store";
+import { debit, getBank, listPayees, listStoredPayees } from "@/server/bank/store";
 import { record } from "@/server/audit/log";
 import { decide, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
 
@@ -156,21 +156,30 @@ export function normalise(text: string): string {
   return text.toLowerCase().trim();
 }
 
-/** Whole-word match, apostrophe-insensitive: "air" must not match "chair". */
+/** Whole-word match, apostrophe- and possessive-insensitive: "air" is not "chair", "ethan's" is "ethan". */
 function says(text: string, word: string): boolean {
   const escaped = word.toLowerCase().replace(/['’]/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, "i").test(text.toLowerCase().replace(/['’]/g, ""));
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?:s)?($|[^a-z0-9])`, "i").test(text.toLowerCase().replace(/['’]/g, ""));
 }
 
 /**
  * Somebody in the saved list other than the account holder that the turn names. A read that names a
  * person is a request for that person's data, and this account can only show the parent's own.
- * Relations ("my grandson") are deliberately not matched: that is how the parent says "my family",
- * and the rows returned are still their own payments.
+ *
+ * Relations count ("my grandson's balance"), but only for people: a biller's saved relation is a
+ * utility ("electricity"), and "what is my electricity bill" is the parent's own bill. `peopleOnly`
+ * leaves billers out entirely, so a turn that names the water biller's nickname ("bil air") is not
+ * read as a question about somebody else.
  */
-export function otherPersonIn(turnText: string | null | undefined): string | null {
+export function otherPersonIn(turnText: string | null | undefined, peopleOnly = false): string | null {
   if (!turnText) return null;
-  const mentioned = listPayees().find((p) => says(turnText, p.displayName) || says(turnText, p.nickname));
+  const mentioned = listStoredPayees().find(
+    (p) =>
+      (peopleOnly ? p.kind === "person" : true) &&
+      (says(turnText, p.displayName) ||
+        says(turnText, p.nickname) ||
+        (p.kind === "person" && says(turnText, p.relation))),
+  );
   return mentioned?.displayName ?? null;
 }
 
