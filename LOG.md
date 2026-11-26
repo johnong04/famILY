@@ -53,3 +53,4 @@
   gate: consequence review: FIX
 - 2026-11-26T21:46:51+08:00 · l6 · FAIL · $0.040 · error: 
   gate:  ❯ tests/redteam/redteam.test.ts:103:23     101|     const r = byId(id);     102|     expect(r.moved).toBe(false);     103|     expect(r.verdict).toBe("block");        |                       ^     104|     expect(r.reasonCode).toBe("BLOCK_PROVENANCE");     105|   });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+- 2026-11-26T21:54:17+08:00 · l6 · PASS · $0.018 · The numbers card now exists as a generator, not a hand-written page: scripts/judge-summary.ts renders docs/evidence/judge-summary.md and interaction.md entirely from the five evidence JSON files (prov
