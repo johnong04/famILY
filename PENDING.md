@@ -9,3 +9,4 @@
 - 2026-11-26T17:30+08:00 · RUN · STOP cleared again: it was set on arena-live.json (only the live attacker writes it, and I had regenerated everything else). Regenerated now with a real run; from here every code tick is followed by evidence.ts and arena-live.ts before the next dispatch, so the freshness check stays satisfied instead of being cleared by hand.
 - 2026-11-26T17:20:35+08:00 · l4 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l4.md
 - 2026-11-26T17:20:38+08:00 · l4 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T20:45+08:00 · RUN · STOP cleared on the operator's explicit "resume the orchestration". STOP had been written by the pager session at 17:20, before this session knew the pager had one. Arena-live was regenerated at HEAD in the same step, so the alarm it was set for is satisfied.
