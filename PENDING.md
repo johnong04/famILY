@@ -1,0 +1,1 @@
+- 2026-11-26T16:15:41+08:00 · START · waits on a human: GO_REQUIRED: no `.orchestrator/GO` — the operator has not said go yet (`--go`)
