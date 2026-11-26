@@ -30,3 +30,4 @@
 - 2026-11-26T22:03+08:00 · RUN · STOP cleared: l6 wrote the numbers card but its gate (full suite) is red on two redteam cases that now hold instead of block. That is a real regression, so l7 was written to restore provenance-before-holds with the existing redteam suite as the oracle. Clearing STOP to run that one fix; if it fails the regression is recorded and the card ships with the finding stated.
 - 2026-11-26T21:54:17+08:00 · l6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T21:54:17+08:00 · l6 · waits on a human: 31 tasks marked done but only 30 PASS lines in LOG
+- 2026-11-26T22:18+08:00 · RUN · STOP cleared for the last item: one dead binding in judgeSummary.ts. Everything else is green (337 tests, tsc, redteam 19/19). Freeze after this tick.
