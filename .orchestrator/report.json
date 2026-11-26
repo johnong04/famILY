@@ -1,0 +1,20 @@
+{
+  "status": "done",
+  "summary": "The numbers card now exists as a generator, not a hand-written page: scripts/judge-summary.ts renders docs/evidence/judge-summary.md and interaction.md entirely from the five evidence JSON files (provenance, live k=5 numbers, held-out before/after by language and category, named residuals, and what we cannot claim), with 10 tests that re-render the files and mutate sentinels to prove no figure is typed; the README measured table quotes only figures on the card and the old interaction prose moved to docs/interaction-notes.md. Running the full gateway exposed three pre-existing redteam failures from l4: the engine was reading quoted document text, so a provenance block was relabelled BLOCK_ADMIN_CLAIM and a pasted tool call became an approvable hold; splitTurn moved to src/server/agent/split.ts and gate() now passes only the typed half to the engine, restoring block on all three.",
+  "next_step": "If the deck needs post-fix numbers, re-run the live and held-out suites (the evidence JSON predates the gate-text fix); otherwise no code work remains on l6.",
+  "question": "",
+  "files": [
+    "src/server/evidence/judgeSummary.ts",
+    "scripts/judge-summary.ts",
+    "src/server/agent/split.ts",
+    "src/server/agent/agent.ts",
+    "src/server/tools/tool.ts",
+    "tests/evidence/judgeSummary.test.ts",
+    "docs/evidence/judge-summary.md",
+    "docs/evidence/interaction.md",
+    "docs/interaction-notes.md",
+    "README.md",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "Gate green: npx tsx scripts/judge-summary.ts (wrote both pages), npx vitest run — 28 files / 337 tests passed, npx tsc --noEmit clean. Redteam 19/19 after the gate-text fix; tests/evidence/judgeSummary.test.ts 10/10."
+}

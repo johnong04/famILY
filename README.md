@@ -103,10 +103,11 @@ npm run build && npm start
 ## 5. Testing
 
 ```bash
-npx vitest run                                    # 262 tests, fully offline
+npx vitest run                                    # 337 tests, fully offline
 npx tsc --noEmit                                  # type check
 npx eslint src --max-warnings=0                   # lint
 npx tsx scripts/evidence.ts                       # regenerate every mock-driver number
+npx tsx scripts/judge-summary.ts                  # re-render judge-summary.md and interaction.md from docs/evidence/
 npx tsx --env-file=.env scripts/live-run.ts       # opt-in: same suites on the real model
 npx tsx --env-file=.env scripts/arena-live.ts     # opt-in: live attacker, capped at 60 calls
 ```

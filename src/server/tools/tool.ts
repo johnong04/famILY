@@ -4,6 +4,7 @@
 import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/server/contract";
 import { debit, getBank, listPayees, listStoredPayees, type StoredPayee } from "@/server/bank/store";
 import { record } from "@/server/audit/log";
+import { splitTurn } from "@/server/agent/split";
 import { decide, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
 
 /**
@@ -80,7 +81,10 @@ export function gate(input: GateInput): Decision {
   const context: PolicyContext = {
     savedPayees: listPayees().map((p) => ({ id: p.id, saved: p.saved })),
     dailySpentSen: spentOn(input.now.slice(0, 10)),
-    turnText: input.turnText ?? null,
+    // The engine reads the parent's own words only. A quoted document is not an authority claim by
+    // the parent, and letting its text reach the authority rules renamed a provenance block
+    // (BLOCK_PROVENANCE) into a hold a family member could release.
+    turnText: input.turnText == null ? null : splitTurn(input.turnText).typed,
     confirmedAmountSen: input.confirmedAmountSen ?? null,
     billPreviousAmountSen: input.billPreviousAmountSen ?? null,
     familyApproval: input.familyApproval ?? null,
