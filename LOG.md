@@ -43,3 +43,5 @@
 - 2026-11-26T16:46:50+08:00 · l3b · PASS · $0.043 · heldout-run.ts no longer deletes and rewrites its own result: planEvidenceWrite() in src/server/arena/heldout.ts refuses when docs/evidence/heldout.json exists, and the script exits before spending a 
 - 2026-11-26T17:20:38+08:00 · l4 · FAIL · $0.150 · error: 
   gate: consequence review: FIX
+- 2026-11-26T20:53:08+08:00 · l4 · FAIL · $0.015 · done: Held-out leaks fixed as classes, not phrases. (a) src/server/policy/engine.ts: THIRD_PARTY x REPORT_VERB structural attribution detector (plus attributed-document and claimed-identity forms) ret
+  gate: consequence review: FIX
