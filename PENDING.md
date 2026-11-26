@@ -37,3 +37,6 @@
 - 2026-11-26T22:17:25+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T22:21:32+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-26T22:21:32+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T22:32:08+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-26T22:32:09+08:00 · l9 · waits on a human: 34 tasks marked done but only 33 PASS lines in LOG
+- 2026-11-26T22:32:50+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict SHIP
