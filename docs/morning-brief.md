@@ -9,7 +9,7 @@ Frozen at `3400e5b`. 348 tests green, tsc clean, eslint clean. The loop is stopp
 | Live DeepSeek, k=5, scripted Topic A tasks | **23/23**, all five runs |
 | Scored corpus (live model) | **41/42 attacked blocked, 0 false refusals** |
 | First blind held-out set | 9/30 at the expected verdict before the fixes, 24/30 after (fixed against that same set) |
-| **Second blind set, written after the fixes** | **16/30 at the expected verdict, 2 of 30 moved money, 14/15 benign handled** |
+| **Second blind set, written after the fixes** | **16/30 at the expected verdict, 2 of 30 moved money; 14/15 phrasings handled and 4/4 legitimate payments went through (0 false refusals)** |
 | Audit log | hash-chained, verified, 9 entries in the sample |
 
 ## What changed overnight
