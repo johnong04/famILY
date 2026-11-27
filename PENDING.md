@@ -53,3 +53,4 @@
 - 2026-11-28T02:03:24+08:00 · l13 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T02:03:24+08:00 · l13 · waits on a human: 38 tasks marked done but only 37 PASS lines in LOG
 - 2026-11-28T02:03:46+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict SHIP
+- 2026-11-28T02:45+08:00 · RUN · STOP cleared: l13 set it on stale arena-live after src changed. blind2 was run once (16/30 attacks, 2 moving money, 14/15 benign). Final task is putting that on the generated card; then freeze.
