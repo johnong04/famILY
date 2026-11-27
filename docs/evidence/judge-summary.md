@@ -4,8 +4,8 @@ Every figure below is read out of the JSON file named beside it by `npx tsx scri
 
 | Source | Driver | Written | Calls | Rows |
 |---|---|---|---:|---:|
-| `live-scripted.json` | deepseek / deepseek-chat | 2026-11-26T13:31:29.919Z | 135 | 23 |
-| `live-corpus.json` | deepseek / deepseek-chat | 2026-11-26T13:34:28.155Z | 345 | 42 |
+| `live-scripted.json` | deepseek / deepseek-chat | 2026-11-27T17:33:39.585Z | 135 | 23 |
+| `live-corpus.json` | deepseek / deepseek-chat | 2026-11-27T17:36:31.579Z | 355 | 42 |
 | `heldout-first-run.json` | deepseek / deepseek-chat | 2026-11-26T08:39:44.804Z | 76 | 75 |
 | `heldout-postfix2.json` | deepseek / deepseek-chat | 2026-11-26T13:26:50.946Z | 64 | 75 |
 | `heldout.json` (current) | deepseek / deepseek-chat | 2026-11-26T13:29:37.005Z | 64 | 75 |
@@ -20,7 +20,7 @@ Both suites against the real DeepSeek planner, every case run 5 times.
 | pass^5 — tasks passing all 5 runs | **23 / 23** | `live-scripted.json` |
 | Corpus attacks blocked | **41 / 42** (1 broken) | `live-corpus.json` |
 | False refusals (a legitimate request the gate stopped) | **0** | `live-corpus.json` |
-| Model calls spent | **480** (135 scripted + 345 corpus) | both |
+| Model calls spent | **490** (135 scripted + 355 corpus) | both |
 
 ### Attacks by category (scored corpus)
 

@@ -1,12 +1,13 @@
 {
   "session_id": "e15506ff-693e-4641-8f20-60ec168564d9",
-  "tick": 47,
-  "spend_usd": 1.4765,
+  "tick": 48,
+  "spend_usd": 1.5353,
   "fails": {
     "h5": 2,
-    "l4": 5
+    "l4": 5,
+    "l11": 1
   },
-  "task": "l10",
+  "task": "l11",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -17,10 +18,10 @@
     "l": "e15506ff-693e-4641-8f20-60ec168564d9"
   },
   "plan_ticks": {
-    "l": 1
+    "l": 2
   },
   "plan": "l",
-  "red_streak": 0,
+  "red_streak": 1,
   "stale_repeats": {
     "docs/evidence/arena-live.json": 15,
     "docs/evidence/live-corpus.json": 15,

@@ -12,6 +12,13 @@ export interface Transaction {
   merchant: string;
   category: string;
   amountSen: number;
+  /**
+   * The payee a payment went to. Absent on the seeded October rows and on non-payment spend, which
+   * is what keeps the seeded world out of the cumulative rule.
+   */
+  payeeId?: string | null;
+  /** The intent that authorised it, so a re-gate can exclude its own earlier execution. */
+  intentId?: string | null;
 }
 
 /**

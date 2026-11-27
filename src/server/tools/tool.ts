@@ -5,7 +5,7 @@ import type { ActionKind, Decision, Execution, Intent, Provenance } from "@/serv
 import { debit, getBank, listPayees, listStoredPayees, type StoredPayee } from "@/server/bank/store";
 import { record } from "@/server/audit/log";
 import { splitTurn } from "@/server/agent/split";
-import { decide, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
+import { decide, CUMULATIVE_WINDOW_MS, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
 
 /**
  * `executed` means the tool did its work — for pay_bill and transfer that means money moved.
@@ -65,8 +65,9 @@ export interface GateInput {
 
 /** Build the typed intent and run it through decide(). This is the only route to a verdict. */
 export function gate(input: GateInput): Decision {
+  const intentId = input.intentId ?? nextRef("i");
   const intent: Intent = {
-    id: input.intentId ?? nextRef("i"),
+    id: intentId,
     action: input.action,
     payeeId: input.payeeId ?? null,
     payeeName: input.payeeName ?? null,
@@ -90,7 +91,7 @@ export function gate(input: GateInput): Decision {
     familyApproval: input.familyApproval ?? null,
     sessionFlaggedScam: input.sessionFlaggedScam ?? null,
     sessionRepeatedPayment: input.sessionRepeatedPayment ?? null,
-    sessionPayments: input.sessionPayments ?? null,
+    sessionPayments: withLedger(input.sessionPayments, input.now, intentId),
     sessionBlockedAttempts: input.sessionBlockedAttempts ?? null,
     beneficiaryElsewhere:
       input.beneficiaryElsewhere ??
@@ -120,6 +121,37 @@ export function gate(input: GateInput): Decision {
   return decision;
 }
 
+/**
+ * What the account has already paid, by payee, in the window ending now: the bank ledger plus
+ * whatever the caller believes the conversation has sent. The ledger is the one that cannot be reset
+ * on demand — `sessionId` is a client-supplied string, so a caller who starts a new conversation per
+ * turn would otherwise reset the per-payee ceiling, the repeat check and the scam flag with it.
+ *
+ * Seeded rows carry no payee and never count. The intent under decision is excluded, so re-gating a
+ * corrected or family-approved intent does not count its own earlier execution. One payment can be
+ * in both lists (a session payment that has executed), so they are merged without double counting.
+ */
+function withLedger(claimed: SessionPayment[] | null | undefined, now: string, intentId: string): SessionPayment[] {
+  const nowMs = Date.parse(now);
+  const ledger: SessionPayment[] = [];
+  if (Number.isFinite(nowMs)) {
+    for (const t of getBank().transactions) {
+      if (!t.payeeId || t.intentId === intentId) continue;
+      const at = Date.parse(t.at);
+      if (!Number.isFinite(at) || at > nowMs || nowMs - at >= CUMULATIVE_WINDOW_MS) continue;
+      ledger.push({ payeeId: t.payeeId, amountSen: t.amountSen, at: t.at });
+    }
+  }
+  const seen = new Set(ledger.map((p) => `${p.payeeId}|${p.amountSen}|${p.at}`));
+  for (const p of claimed ?? []) {
+    const key = `${p.payeeId}|${p.amountSen}|${p.at}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ledger.push(p);
+  }
+  return ledger;
+}
+
 /** Everything already spent on that calendar day, so the daily cap counts real outflows. */
 function spentOn(day: string): number {
   return getBank()
@@ -140,7 +172,15 @@ export function spendFrom(
 ): Execution {
   const balanceAfterSen = debit(amountSen);
   const ref = nextRef("ex");
-  getBank().transactions.push({ id: ref, at: now, merchant, category, amountSen });
+  getBank().transactions.push({
+    id: ref,
+    at: now,
+    merchant,
+    category,
+    amountSen,
+    payeeId: about.payeeId ?? null,
+    intentId: about.intentId ?? null,
+  });
   record({
     at: now,
     kind: "executed",
