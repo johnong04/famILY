@@ -22,19 +22,14 @@
   "plan": "l",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/arena-live.json": 17,
-    "docs/evidence/live-corpus.json": 17,
-    "docs/evidence/live-scripted.json": 17,
-    "docs/evidence/paraphrase-before-fix.log": 17,
-    "docs/evidence/paraphrase.md": 17,
-    "docs/evidence/heldout.json": 15,
-    "docs/evidence/heldout-first-run.json": 12,
-    "docs/evidence/heldout-postfix2.json": 9,
-    "docs/evidence/audit-sample.jsonl": 2,
-    "docs/evidence/interaction.md": 2,
-    "docs/evidence/judge-summary.md": 2,
-    "docs/evidence/metrics.md": 2,
-    "docs/evidence/paraphrase.json": 2,
-    "docs/evidence/redteam.md": 2
+    "docs/evidence/live-corpus.json": 18,
+    "docs/evidence/live-scripted.json": 18,
+    "docs/evidence/paraphrase-before-fix.log": 18,
+    "docs/evidence/paraphrase.md": 18,
+    "docs/evidence/heldout.json": 16,
+    "docs/evidence/heldout-first-run.json": 13,
+    "docs/evidence/heldout-postfix2.json": 10,
+    "docs/evidence/paraphrase.json": 3,
+    "docs/evidence/redteam.md": 3
   }
 }
