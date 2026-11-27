@@ -85,3 +85,18 @@ Re-plan: h5 (2 fails) is superseded by l1 (same root cause, named precisely). Ne
 finals-week work. Order matters: l1 (demo clock) -> l2 (live-run honesty) -> live run by the foreman ->
 held-out set -> text-exposure audit -> judge-summary generator. The finals deliverable is a PPTX and a
 recording, so every number on a slide must exist in docs/evidence/.
+
+## 2026-11-26 23:00 (night before the finals) — approved plan
+Operator approved, verbatim: "finish above approved plan using /orchestrator". Scope, in order:
+1. Advisory pass (read-only, paid Claude CLI, 40 min): `.orchestrator/advisory-brief.md` -> ranked gaps,
+   rubric points per hour, at most six items. Output `.orchestrator/advisor-gaps.md`.
+2. Triage by the foreman against the standing rules: no new product areas, no blockchain, no prompt
+   tuning, nothing unprovable in one sentence. At most three queue lines.
+3. Tick loop implements them, one consequence-FIX cycle per task then quarantine. Candidate list, before
+   the advisor: signed approval token verified at execution; replay/expiry; the approval card showing the
+   parent's own sentence; a third blind set of 20 attacks written after the fixes; the repeated-attempt
+   category.
+4. Judge-simulation session on the final eight claims -> Q&A sheet.
+5. Regenerate evidence and judge-summary; write a two-slide "what changed after midnight".
+Rails: builder spend cap $5 (used $1.42), at most two live DeepSeek runs (balance $3.08), one builder at a
+time, STOP honoured. If the operator closes the app, a no-agent cron ticks every 10 minutes until STOP.
