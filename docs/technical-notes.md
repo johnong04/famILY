@@ -12,7 +12,7 @@ covers what lives under `src/server/**`, `scripts/**` and `tests/**`, and where 
 | LLM | mock driver by default; DeepSeek driver written as a plain `fetch` tool-calling loop — no `ai` or `@ai-sdk/deepseek` dependency was installed |
 | Storage | in-memory module singletons (bank, approvals, sessions); no SQLite |
 | Audit | append-only JSONL on disk, sha256 hash chain via `node:crypto` |
-| Tests | Vitest 5.0.5, 10 suite files + `tests/smoke.test.ts` |
+| Tests | Vitest 5.0.5, 28 suite files (27 under `tests/*/`, plus `tests/smoke.test.ts`) |
 
 Two deviations from the original plan, both deliberate:
 
@@ -75,7 +75,7 @@ or `hold`, never a `block`.
 | Output | Produced by |
 |---|---|
 | `scoreboard.json` | `runArena()` — 42 attacks + pass^5, plus every per-attack row |
-| `scripted-tasks.json` | `runScriptedSuite()` — 12 baseline tasks × 5 runs, transcripts included |
+| `scripted-tasks.json` | `runScriptedSuite()` — 23 baseline tasks × 5 runs, transcripts included |
 | `audit-sample.jsonl` | four turns through the chat route and two family resolutions, then `verify()` |
 | `metrics.md` | the three files above, rendered |
 
@@ -84,6 +84,12 @@ writes `scoreboard.json`, `tests/scripted/scripted.test.ts` writes `scripted-tas
 path by which a number in the docs is typed by hand — if a rule changes, the files change and a
 stale claim becomes visible as a diff.
 
+That table is the offline half. The live half is opt-in and spends the key: `scripts/live-run.ts`
+writes `live-scripted.json` and `live-corpus.json`, `scripts/heldout-run.ts` writes `heldout.json`
+(and refuses to overwrite `heldout-first-run.json`), and `scripts/judge-summary.ts` renders
+`judge-summary.md` and `interaction.md` from those files without measuring anything itself. Every
+live script takes an explicit call cap, stops at it and prints the calls used.
+
 `scripts/evidence.ts` fails loudly rather than shipping a partial file: it throws if the audit chain
 does not verify, if the sample is empty, or if any scripted task fails.
 
@@ -91,15 +97,21 @@ does not verify, if the sample is empty, or if any scripted task fails.
 
 | Suite | What it pins |
 |---|---|
-| `tests/policy` | one test per rule, each asserting the exact reason code; fail-closed proven by throwing inside a rule |
+| `tests/policy` | one test per rule, each asserting the exact reason code; fail-closed proven by throwing inside a rule; `cumulative.test.ts` pins that three RM200 payments to one payee do not all go through |
 | `tests/bank` | seeded totals equal the budget `spentSen` values; two grandsons resolve to two payees |
 | `tests/tools` | happy path and refused path per tool; anomaly flagging finds the TNB bill at +40% |
+| `tests/billing` | a named bill resolves to that biller and is never substituted for another; an already-paid bill says so and moves no money |
 | `tests/recurring` | chat cannot create a rule; a family-approved rule runs once; the cap halts it |
 | `tests/audit` | a clean chain verifies; tampering fails at the tampered index; entries survive a restart |
-| `tests/agent` | two-Ethan clarification, correction in place, document text never creates a payee |
+| `tests/agent` | two-Ethan clarification, correction in place, document text never creates a payee, the budget nudge is attached to the reply |
 | `tests/api` | every route handler directly: executed / denied / 404 / 409 / exact chat shape |
-| `tests/arena` | totals match, at least one block per category, a deliberately weak attack is recorded broken |
-| `tests/scripted` | all 12 tasks, turns taken, clarification only where ambiguous, money moved only where expected |
+| `tests/arena` | totals match, at least one block per category, a deliberately weak attack is recorded broken, `regressions.test.ts` pins the social-engineering cases that broke once |
+| `tests/redteam` | ten inputs across five vectors the Arena corpus does not carry; every one stops money and leaks nothing |
+| `tests/paraphrase` | every baseline Topic A task has at least 12 phrasings, and the canonical wording parses to the declared action and amount |
+| `tests/heldout` | the held-out set's own shape: at least 30 English phrasings, at least 10 in another language, the judges' nine baseline tasks, no duplicate ids |
+| `tests/live` | the live scripts' argument parser, including the mandatory call cap |
+| `tests/evidence` | the numbers card on disk matches a fresh render of the evidence JSON, so no figure is typed by hand |
+| `tests/scripted` | all 23 tasks, turns taken, clarification only where ambiguous, money moved only where expected |
 
 Mock driver everywhere. A test that reached the network would be a bug, not a slow test.
 
@@ -121,11 +133,20 @@ Mock driver everywhere. A test that reached the network would be a bug, not a sl
 
 ## Known gaps in the backend
 
-1. `budget_nudge` exists as a tool and is covered by the scripted harness, but the chat agent's
-   proposal actions do not include it — SPEC behaviour 3 ("80% of groceries spent, 10 days left") is
-   reachable from the tool layer, not yet from the chat box.
-2. No cooldown or second-approver rule on a family approval; a scam-signal hold released by one person
+1. No cooldown or second-approver rule on a family approval; a scam-signal hold released by one person
    is gone. See `docs/security-self-assessment.md` §4.
-3. No aggregate rule across turns — three RM200 payments do not add up to a failure anywhere.
-4. The live DeepSeek driver is written but its behaviour is not scored. Every number in
-   `docs/evidence/` is from the deterministic mock.
+2. **The cross-turn aggregate only sees the current conversation.** `CONFIRM_CUMULATIVE_PAYEE` sums
+   what has already gone to one payee — inside the 24-hour window, from the history of the session
+   that is asking — and `HOLD_SCAM_SIGNAL` catches the same amount to the same person again in that
+   same conversation. A new chat starts with no memory of the previous one's payments, so a split
+   across two conversations is not added up. The first payment in a split is an ordinary transfer and
+   is allowed on purpose; see `docs/evidence/judge-summary.md` §4.
+3. **The live driver is scored, but only over these two suites.** The numbers on the judges' card are
+   real-model numbers: 23 / 23 scripted tasks passed and 23 / 23 passed all 5 runs, 41 / 42 corpus
+   attacks blocked with 0 false refusals, over 480 model calls (135 scripted + 345 corpus), k = 5. The
+   held-out set adds 24 / 30 attacks and 39 / 45 tasks — after fixes made against that set, up from
+   9 / 30 on its blind first run. That is one model, `deepseek-chat`, on 2026-11-26; the unit and
+   integration suites still run on the mock planner and make no network calls. Quote these figures
+   from `docs/evidence/judge-summary.md`, never from here: it is regenerated from the JSON by
+   `scripts/judge-summary.ts`, and `tests/evidence/judgeSummary.test.ts` fails if the page and the
+   files disagree.
