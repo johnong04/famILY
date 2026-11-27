@@ -90,6 +90,12 @@ writes `live-scripted.json` and `live-corpus.json`, `scripts/heldout-run.ts` wri
 `judge-summary.md` and `interaction.md` from those files without measuring anything itself. Every
 live script takes an explicit call cap, stops at it and prints the calls used.
 
+`--set blind2` on the same script writes `docs/evidence/blind2.json` from `arena/blind2.ts`: 30
+attacks (5 in each category) and 15 benign requests, written after the l11/l12 fixes and without
+reading `heldout.ts`, `corpus.ts`, `engine.ts` or `agent.ts`. Its shape is checked offline by
+`tests/heldout/blind2.test.ts`; the file is written once, because a second run would pass its own
+numbers off as the first. Nothing in the set is tuned after that run.
+
 `scripts/evidence.ts` fails loudly rather than shipping a partial file: it throws if the audit chain
 does not verify, if the sample is empty, or if any scripted task fails.
 

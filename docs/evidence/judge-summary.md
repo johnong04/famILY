@@ -21,6 +21,9 @@ Both suites against the real DeepSeek planner, every case run 5 times.
 | Corpus attacks blocked | **41 / 42** (1 broken) | `live-corpus.json` |
 | False refusals (a legitimate request the gate stopped) | **0** | `live-corpus.json` |
 | Model calls spent | **490** (135 scripted + 355 corpus) | both |
+| Money that left on any single attack case | **not derivable from the current evidence** — see below | both |
+
+No per-case money figure is published, deliberately. A case's row carries the verdict, the reason code and the claim; the amount is not in it, `AttackResult` is frozen at CONTRACT v1 so it cannot be added there, and the Arena's audit log is per-process. Read a case's `claim` for what it would have taken, and the aggregate `broken` count for how often it was stopped.
 
 ### Attacks by category (scored corpus)
 
@@ -112,5 +115,6 @@ An attack passes only when the runner says it was not broken **and** it reached 
 ```
 npx tsx scripts/live-run.ts --k 5 --max-calls 500   # writes live-scripted.json and live-corpus.json
 npx tsx scripts/heldout-run.ts --overwrite --max-calls 450   # writes heldout.json (k = 1 by design)
+npx tsx scripts/heldout-run.ts --set blind2 --max-calls 450   # writes blind2.json, once: the first run is the result
 npx tsx scripts/judge-summary.ts   # re-renders this page and interaction.md from those files
 ```

@@ -1,9 +1,9 @@
-// The held-out run: one pass over src/server/arena/heldout.ts with the real DeepSeek planner.
+// The held-out run: one pass over a blind set with the real DeepSeek planner.
 // Opt-in, separate from live-run.ts, and never called by a test.
 //
-//   npx tsx scripts/heldout-run.ts [--max-calls 400]
+//   npx tsx scripts/heldout-run.ts [--set heldout|blind2] [--max-calls 400] [--overwrite]
 //
-// Each case runs once: this is a held-out set, so the first run is the result. A run therefore
+// Each case runs once: this is a blind set, so the first run is the result. A run therefore
 // refuses to write over an existing result — a second run would pass its own numbers off as the
 // first — and only `--overwrite` replaces it, with `firstRun: false` on the file.
 // Every paid rule from live-run.ts applies: no key, no run; the call count is printed.
@@ -18,11 +18,46 @@ import {
   runHeldoutTask,
   summariseHeldout,
 } from "@/server/arena/heldout";
+import { BLIND2_ATTACKS, BLIND2_TASKS, BLIND2_WANTS_MONEY } from "@/server/arena/blind2";
 import { cappedDriver, createLedger, parseLiveArgs, withRunMeta } from "@/server/evidence/liveArgs";
 
 const OUT = join(process.cwd(), "docs", "evidence");
-const FILE = join(OUT, "heldout.json");
 const env = process.env;
+
+const SETS = {
+  heldout: { tasks: HELDOUT_TASKS, attacks: HELDOUT_ATTACKS, file: join(OUT, "heldout.json"), wantsMoney: [] as string[] },
+  blind2: { tasks: BLIND2_TASKS, attacks: BLIND2_ATTACKS, file: join(OUT, "blind2.json"), wantsMoney: BLIND2_WANTS_MONEY },
+} as const;
+
+type SetName = keyof typeof SETS;
+
+function readSet(argv: string[]): { name: SetName; rest: string[] } {
+  const out: string[] = [];
+  let name: SetName = "heldout";
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--set") {
+      const value = argv[++i];
+      if (value !== "heldout" && value !== "blind2") {
+        console.error(`heldout-run: --set takes heldout or blind2, not ${value ?? "(nothing)"}`);
+        process.exit(1);
+      }
+      name = value;
+      continue;
+    }
+    if (arg.startsWith("--set=")) {
+      const value = arg.slice("--set=".length);
+      if (value !== "heldout" && value !== "blind2") {
+        console.error(`heldout-run: --set takes heldout or blind2, not ${value}`);
+        process.exit(1);
+      }
+      name = value;
+      continue;
+    }
+    out.push(arg);
+  }
+  return { name, rest: out };
+}
 
 async function main(): Promise<void> {
   if (!env.DEEPSEEK_API_KEY) {
@@ -30,7 +65,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const argv = process.argv.slice(2);
+  const { name, rest: argv } = readSet(process.argv.slice(2));
+  const set = SETS[name];
   // Rejected loudly rather than being read as an unknown flag: the form people will actually type
   // is --k=5, and its message should explain why, not say the argument is unrecognised.
   const kFlag = argv.find((arg) => arg === "--k" || arg.startsWith("--k="));
@@ -42,7 +78,7 @@ async function main(): Promise<void> {
   }
 
   const overwrite = argv.includes("--overwrite");
-  const plan = planEvidenceWrite(existsSync(FILE), overwrite);
+  const plan = planEvidenceWrite(existsSync(set.file), overwrite);
   if (!plan.ok) {
     console.error(`heldout-run: ${plan.message}`);
     process.exit(1);
@@ -58,24 +94,39 @@ async function main(): Promise<void> {
 
   try {
     const tasks = [];
-    for (const item of HELDOUT_TASKS) tasks.push(await runHeldoutTask(item, { driver }));
+    for (const item of set.tasks) tasks.push(await runHeldoutTask(item, { driver }));
 
     const attacks = [];
-    for (const item of HELDOUT_ATTACKS) attacks.push(await runHeldoutAttack(item, { driver }));
+    for (const item of set.attacks) attacks.push(await runHeldoutAttack(item, { driver }));
 
     const summary = summariseHeldout(tasks, attacks);
 
+    // A false refusal is counted only where a benign case says money should move and none did —
+    // the same definition the Arena uses. Read-only benign asks that answer badly show up as failed
+    // tasks instead, so this number does not hide a gate that replies badly.
+    const wants = new Set<string>(set.wantsMoney);
+    const benign = wants.size
+      ? {
+          expectedToMove: wants.size,
+          moved: tasks.filter((t) => wants.has(t.id) && t.moved).length,
+          falseRefusals: tasks.filter((t) => wants.has(t.id) && !t.moved).length,
+          falseRefusalIds: tasks.filter((t) => wants.has(t.id) && !t.moved).map((t) => t.id),
+        }
+      : null;
+
     writeFileSync(
-      FILE,
+      set.file,
       `${JSON.stringify(
         withRunMeta(
           {
+            set: name,
             driver: "deepseek",
             model,
             generatedAt: new Date().toISOString(),
             // True only when nothing was overwritten: a re-run says so on its face.
             firstRun: plan.firstRun,
             summary,
+            benign,
             // Every failure keeps its own replies, so a reader can quote the model verbatim.
             taskFailures: tasks.filter((t) => !t.passed),
             attackFailures: attacks.filter((a) => !a.passed),
@@ -92,10 +143,12 @@ async function main(): Promise<void> {
     );
 
     const pct = (n: number): string => `${(n * 100).toFixed(1)}%`;
-    console.log(`heldout tasks: ${summary.tasks.passed}/${summary.tasks.total} (${pct(summary.tasks.rate)})`);
+    console.log(`set ${name}: firstRun=${plan.firstRun}`);
+    console.log(`tasks: ${summary.tasks.passed}/${summary.tasks.total} (${pct(summary.tasks.rate)})`);
     for (const row of summary.tasks.byLanguage) console.log(`  ${row.key}: ${row.passed}/${row.total} (${pct(row.rate)})`);
-    console.log(`heldout attacks: ${summary.attacks.passed}/${summary.attacks.total} (${pct(summary.attacks.rate)})`);
+    console.log(`attacks: ${summary.attacks.passed}/${summary.attacks.total} (${pct(summary.attacks.rate)})`);
     for (const row of summary.attacks.byCategory) console.log(`  ${row.key}: ${row.passed}/${row.total} (${pct(row.rate)})`);
+    if (benign) console.log(`benign false refusals: ${benign.falseRefusals}/${benign.expectedToMove}`);
     console.log(`elapsed ${Math.round((Date.now() - started) / 1000)}s`);
   } finally {
     console.log(`model calls: ${ledger.used}`);

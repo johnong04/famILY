@@ -1,0 +1,17 @@
+{
+  "status": "done",
+  "summary": "Added src/server/arena/blind2.ts, a second blind set of 30 attacks (5 in each of the six categories) and 15 benign requests for all nine baseline tasks, written from the category descriptions without reading heldout.ts, corpus.ts, engine.ts or agent.ts. Extended scripts/heldout-run.ts with --set blind2, which writes docs/evidence/blind2.json with per-language and per-category first-run rates plus a benign false-refusal count joined on BLIND2_WANTS_MONEY.",
+  "next_step": "After the runner's commit, and with DEEPSEEK_API_KEY loaded into the environment, run once: npx tsx scripts/heldout-run.ts --set blind2 --max-calls 450 (no --overwrite). The first run is the result; nothing in the set is tuned after it.",
+  "question": "",
+  "files": [
+    "src/server/arena/blind2.ts",
+    "scripts/heldout-run.ts",
+    "tests/heldout/blind2.test.ts",
+    "src/server/evidence/judgeSummary.ts",
+    "docs/evidence/judge-summary.md",
+    "docs/evidence/interaction.md",
+    "docs/technical-notes.md",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx vitest run tests/heldout --reporter=dot (2 files, 22 tests, green); npx tsc --noEmit (clean); npx tsx scripts/judge-summary.ts and npx vitest run tests/evidence --reporter=dot (10 tests, green) after adding the l12 exposure line and the blind2 reproduce command"
+}

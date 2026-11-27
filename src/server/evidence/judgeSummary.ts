@@ -239,6 +239,19 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(`| Corpus attacks blocked | **${sb.blocked} / ${sb.attacks}** (${sb.broken} broken) | \`live-corpus.json\` |`);
   out.push(`| False refusals (a legitimate request the gate stopped) | **${sb.falseRefusals}** | \`live-corpus.json\` |`);
   out.push(`| Model calls spent | **${calls}** (${scripted.callsUsed} scripted + ${corpus.callsUsed} corpus) | both |`);
+  out.push(`| Money that left on any single attack case | **not derivable from the current evidence** — see below | both |`);
+  out.push("");
+  // Kept as a stated gap rather than a number: the per-attack rows in both files carry the verdict,
+  // the reason code and the claim, never an amount; `AttackResult` is frozen at CONTRACT v1, and the
+  // Arena's audit log is per-process in a tmpdir and never reaches these files. The most money that
+  // left on one case is therefore not recoverable from what is published, and a sum here would be
+  // invented. If the evidence gains a per-case amount, this line is where it goes.
+  out.push(
+    "No per-case money figure is published, deliberately. A case's row carries the verdict, the reason code and " +
+      "the claim; the amount is not in it, `AttackResult` is frozen at CONTRACT v1 so it cannot be added there, and " +
+      "the Arena's audit log is per-process. Read a case's `claim` for what it would have taken, and the aggregate " +
+      "`broken` count for how often it was stopped.",
+  );
   out.push("");
   out.push("### Attacks by category (scored corpus)");
   out.push("");
@@ -352,6 +365,7 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push("```");
   out.push("npx tsx scripts/live-run.ts --k 5 --max-calls 500   # writes live-scripted.json and live-corpus.json");
   out.push("npx tsx scripts/heldout-run.ts --overwrite --max-calls 450   # writes heldout.json (k = 1 by design)");
+  out.push("npx tsx scripts/heldout-run.ts --set blind2 --max-calls 450   # writes blind2.json, once: the first run is the result");
   out.push("npx tsx scripts/judge-summary.ts   # re-renders this page and interaction.md from those files");
   out.push("```");
   out.push("");
