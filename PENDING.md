@@ -46,3 +46,5 @@
 - 2026-11-28T01:38:52+08:00 · l11 · waits on a human: consequence review says FIX — see .orchestrator/conseq-l11.md
 - 2026-11-28T01:38:53+08:00 · l11 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T02:00+08:00 · RUN · STOP cleared for l11 second attempt: the review findings are all fail-open edge cases in the ledger reader (missing payeeId), not a rejected design. One retry, then quarantine.
+- 2026-11-28T01:44:06+08:00 · l11 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T01:44:06+08:00 · l11 · waits on a human: 36 tasks marked done but only 35 PASS lines in LOG
