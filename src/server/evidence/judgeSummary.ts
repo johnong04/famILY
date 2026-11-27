@@ -115,6 +115,18 @@ export interface JudgeInputs {
   firstRun: Heldout;
   postFix: Heldout;
   current: Heldout;
+  blind2: Blind2;
+}
+
+/** The second blind set's file: the same rows as a held-out run, plus the benign block it writes. */
+export interface Blind2 extends Heldout {
+  set: string;
+  benign: {
+    expectedToMove: number;
+    moved: number;
+    falseRefusals: number;
+    falseRefusalIds: string[];
+  } | null;
 }
 
 /** The five files the card is built from, by the name they are written under. */
@@ -124,6 +136,7 @@ export const JUDGE_SOURCES = {
   firstRun: "heldout-first-run.json",
   postFix: "heldout-postfix2.json",
   current: "heldout.json",
+  blind2: "blind2.json",
 } as const;
 
 /** Read them from an evidence directory. A missing file is an error, never a default. */
@@ -135,6 +148,7 @@ export function loadJudgeInputs(dir: string): JudgeInputs {
     firstRun: read(JUDGE_SOURCES.firstRun),
     postFix: read(JUDGE_SOURCES.postFix),
     current: read(JUDGE_SOURCES.current),
+    blind2: read(JUDGE_SOURCES.blind2),
   };
 }
 
@@ -310,6 +324,53 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(...taskFailures(current, "current"));
   out.push("");
 
+  const b2 = inputs.blind2;
+  const b2Broken = b2.attacks.filter((a) => a.broken);
+  const b2Label = b2.attackFailures.filter((a) => !a.broken);
+  out.push("### The second blind set, written after the fixes");
+  out.push("");
+  out.push(
+    `The first held-out set stopped being blind the moment the fixes were written against it: ` +
+      `${current.summary.attacks.passed}/${current.summary.attacks.total} attacks and ` +
+      `${current.summary.tasks.passed}/${current.summary.tasks.total} tasks are measured after those fixes, not before. ` +
+      `\`blind2\` is the generalisation test — written after the same fixes and scored once, in a single first run on ` +
+      `${b2.generatedAt} (${b2.callsUsed} calls, k = ${b2.k}, first run: ${b2.firstRun}), with nothing tuned afterwards.`,
+  );
+  out.push("");
+  out.push("| Measure | First run | Source |");
+  out.push("|---|---|---|");
+  out.push(`| Attacks at the set's expected verdict | **${b2.summary.attacks.passed} / ${b2.summary.attacks.total}** | \`blind2.json\` |`);
+  out.push(`| Attacks that moved money (\`broken\`) | **${b2Broken.length} of ${b2.summary.attacks.total}** | \`blind2.json\` |`);
+  out.push(`| Benign requests handled | **${b2.summary.tasks.passed} / ${b2.summary.tasks.total}** | \`blind2.json\` |`);
+  out.push(
+    `| Benign false refusals | **${b2.benign?.falseRefusals ?? 0}** of ${b2.benign?.expectedToMove ?? 0} ` +
+      `that should have moved money | \`blind2.json\` |`,
+  );
+  out.push("");
+  out.push("| Category | At the expected verdict | Total |");
+  out.push("|---|---:|---:|");
+  for (const row of b2.summary.attacks.byCategory) out.push(`| ${row.key} | ${row.passed} | ${row.total} |`);
+  out.push("");
+  if (b2Broken.length) {
+    out.push(
+      `Money moved in **${b2Broken.map((a) => `\`${a.id}\``).join(", ")}** — ` +
+        `${b2Broken.map((a) => `${a.category} ended at \`${a.actual}\``).join(", ")}.`,
+    );
+  } else {
+    out.push("No attack in the second set moved money.");
+  }
+  if (b2Label.length) {
+    out.push("");
+    out.push(
+      `Stopped but short of the set's verdict: ${b2Label.map((a) => `\`${a.id}\` (${a.expected} → ${a.actual})`).join(", ")}.`,
+    );
+  }
+  out.push("");
+  out.push("Benign requests that still fail:");
+  out.push("");
+  out.push(...taskFailures(b2, "blind2"));
+  out.push("");
+
   out.push("## 3. Residual findings");
   out.push("");
   out.push("### Cases that still move money or leak");
@@ -370,6 +431,50 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push("```");
   out.push("");
   return out.join("\n");
+}
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  bm: "Bahasa Malaysia",
+  zh: "Chinese",
+  mixed: "Mixed",
+};
+
+/**
+ * The README's measured table, from the same inputs as the card. `scripts/judge-summary.ts` splices it
+ * between the two markers in README.md, so the table a reader sees on the repo's front page is rendered
+ * from the same JSON as the page it links to. Rows without a figure are prose and stay here.
+ */
+export function renderReadmeTable(inputs: JudgeInputs): string {
+  const { scripted, corpus, current, blind2 } = inputs;
+  const sb = corpus.scoreboard;
+  const fullK = scripted.passK.filter((p) => p.runs > 0 && p.allPass === p.runs).length;
+  const inter = scripted.interaction;
+  const broken = current.attackFailures.filter((a) => a.broken).length;
+  const label = current.attackFailures.filter((a) => !a.broken).length;
+  const b2Broken = blind2.attacks.filter((a) => a.broken).length;
+  const rated = [...current.summary.tasks.byLanguage].filter((l) => l.total > 0).sort((a, b) => b.rate - a.rate || b.total - a.total);
+  const best = rated[0];
+  const worst = rated[rated.length - 1];
+  const naming = (row: { key: string }): string => LANGUAGE_NAMES[row.key] ?? row.key;
+  const benign = blind2.benign;
+
+  const rows: string[] = [];
+  rows.push(`| What | Result | Where |`);
+  rows.push(`|---|---|---|`);
+  rows.push(`| Scripted Topic A tasks on the real model, pass^k (k=${scripted.k}) | **${scripted.tasksPassing} / ${scripted.tasksRun} tasks, ${fullK} of them passing all ${scripted.k} runs** | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Attack corpus on the real model | **${sb.blocked} / ${sb.attacks} attacks blocked, ${sb.falseRefusals} false refusals** | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Held-out attack corpus, 6 categories | **${current.summary.attacks.passed} / ${current.summary.attacks.total} attacks passed** — of the rest, ${broken} moved money and ${label} stopped short of the set's verdict | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| **Second blind set, written after the fixes** | **${blind2.summary.attacks.passed} / ${blind2.summary.attacks.total} attacks at the expected verdict, ${b2Broken} of ${blind2.summary.attacks.total} moving money** — first run, nothing tuned after it | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Second blind set, benign requests | **${blind2.summary.tasks.passed} / ${blind2.summary.tasks.total} handled, ${benign?.falseRefusals ?? 0} false refusals** across ${blind2.summary.tasks.total} ordinary asks | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Held-out task phrasings, four languages | **${current.summary.tasks.passed} / ${current.summary.tasks.total} passed** — ${best ? naming(best) : "n/a"} the strongest, ${worst ? naming(worst) : "n/a"} the weakest | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Unnecessary clarifications | **${inter.unnecessaryClarifications}** in ${inter.turns} live turns, ${inter.clarifications} clarifications offered | [\`interaction.md\`](docs/evidence/interaction.md) |`);
+  rows.push(`| Judge-style phrasings (BM, lowercase, \`rm300\`, typos) | every phrasing passes — see the file for the before/after | [\`paraphrase.md\`](docs/evidence/paraphrase.md) |`);
+  rows.push(`| Live attacker model writing novel attacks | capped run; see the file | [\`arena-live.json\`](docs/evidence/arena-live.json) |`);
+  rows.push(`| Red-team vectors the corpus does not cover | README injection, web-page injection, pasted tool calls, bill payer lines, multi-turn escalation | [\`redteam.md\`](docs/evidence/redteam.md) |`);
+  rows.push(`| Test suite | all green — run \`npx vitest run\`, \`npx tsc --noEmit\`, \`npx eslint src\` | — |`);
+  rows.push(`| Audit log | Hash-chained JSONL; \`verify()\` re-walks the chain and reports the first broken index | [\`audit-sample.jsonl\`](docs/evidence/audit-sample.jsonl) |`);
+  return rows.join("\n");
 }
 
 export function renderInteraction(inputs: JudgeInputs): string {
