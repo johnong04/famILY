@@ -40,3 +40,6 @@
 - 2026-11-26T22:32:08+08:00 · l9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-26T22:32:09+08:00 · l9 · waits on a human: 34 tasks marked done but only 33 PASS lines in LOG
 - 2026-11-26T22:32:50+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict SHIP
+- 2026-11-28T01:03:44+08:00 · l10 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T01:03:44+08:00 · l10 · waits on a human: 35 tasks marked done but only 34 PASS lines in LOG
+- 2026-11-28T01:25+08:00 · RUN · STOP cleared: arena-live.json stale twice because only the live attacker writes it. Regenerated (with evidence.ts) at HEAD. The 35-vs-34 count is the quarantined l4 box, documented. Proceeding with l11.

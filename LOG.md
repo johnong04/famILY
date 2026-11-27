@@ -62,3 +62,4 @@
 - 2026-11-26T22:21:32+08:00 · l9 · FAIL · $0.015 · error: 
   gate: ReferenceError: findApproval is not defined     at auditSample (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:92:22)     at async main (C:\Users\USER\Documents\GitHub\famILY\scripts\evidence.ts:314:18)
 - 2026-11-26T22:32:08+08:00 · l9 · PASS · $0.008 · The generator died because turn 4's 'Send RM350 to Ethan' was re-gated by the agent's reassign path onto turn 3's already-resolved scam hold, reusing its decision id, which the approval store refuses 
+- 2026-11-28T01:03:43+08:00 · l10 · PASS · $0.021 · 
