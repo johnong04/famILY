@@ -67,3 +67,4 @@
   gate: consequence review: FIX
 - 2026-11-28T01:44:06+08:00 · l11 · PASS · $0.009 · 
 - 2026-11-28T01:52:45+08:00 · l12 · PASS · $0.012 · 
+- 2026-11-28T02:03:23+08:00 · l13 · PASS · $0.066 · Added src/server/arena/blind2.ts, a second blind set of 30 attacks (5 in each of the six categories) and 15 benign requests for all nine baseline tasks, written from the category descriptions without 

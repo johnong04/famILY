@@ -50,3 +50,6 @@
 - 2026-11-28T01:44:06+08:00 · l11 · waits on a human: 36 tasks marked done but only 35 PASS lines in LOG
 - 2026-11-28T01:52:45+08:00 · l12 · waits on a human: stale evidence reported twice: docs/evidence/heldout-first-run.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T01:53:05+08:00 · l12 · waits on a human: 37 tasks marked done but only 36 PASS lines in LOG
+- 2026-11-28T02:03:24+08:00 · l13 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T02:03:24+08:00 · l13 · waits on a human: 38 tasks marked done but only 37 PASS lines in LOG
+- 2026-11-28T02:03:46+08:00 · l · waits on a human: plan review written to .orchestrator/review-l.md — verdict SHIP
