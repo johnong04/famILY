@@ -125,3 +125,8 @@
 - 2026-11-29T05:00:04+08:00 · g0 · waits on a human: 55 tasks marked done but only 53 PASS lines in LOG
 
 - 2026-11-29T05:02:00+08:00 · foreman · STOP cleared after g0 PASS. Reasons: same constant done-vs-PASS drift (now 55 vs 53, still two annotated lines with no own dispatch); stale evidence list should be quiet because g0 touched tests only. Next: k1.
+- 2026-11-29T05:06:11+08:00 · k1 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T05:06:11+08:00 · k1 · waits on a human: 56 tasks marked done but only 54 PASS lines in LOG
+- 2026-11-29T05:06:37+08:00 · k · waits on a human: plan review written to .orchestrator/review-k.md — verdict FIX
+
+- 2026-11-29T05:13:00+08:00 · foreman · STOP cleared. k1 came back PASS with $0.020 and an empty report: report.json was not written and no source changed, which is the runner marking PASS on a green gate for a tick the builder did not do. Two in a row (13b9aa3, this one). The three fixes it names are still open at agent.ts:233. Next dispatch is g3, watched for a diff as a builder liveness probe; if g3 also no-ops the builder path is broken and the run reports that rather than dressing it up.

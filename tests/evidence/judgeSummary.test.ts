@@ -84,6 +84,19 @@ describe("every figure comes from the JSON", () => {
     expect(page).toContain(`**${inputs.postfix.summary.attacks.passed} / ${inputs.postfix.summary.attacks.total}**`);
   });
 
+  it("prints the guardian's totals and its cases from guardian.json", () => {
+    const page = renderJudgeSummary(
+      withInputs((i) => {
+        i.guardian.totals.leaks = 4;
+        i.guardian.totals.leaksFlagged = 1;
+        i.guardian.totals.falseAlarms = 2;
+        i.guardian.cases[0].guardianVerdict = "raise";
+      }),
+    );
+    expect(page).toContain("**1 of 4** leaks flagged, **2 of");
+    expect(page).toContain(`| \`${loadJudgeInputs(EVIDENCE).guardian.cases[0].id}\` | leak |`);
+  });
+
   it("builds the before/after table from all three held-out runs", () => {
     const page = renderJudgeSummary(
       withInputs((i) => {

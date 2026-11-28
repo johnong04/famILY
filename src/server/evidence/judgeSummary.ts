@@ -144,6 +144,30 @@ export interface BillsLiveRow {
 /** The second set re-run at final code. `blind: false` says it no longer is one. */
 export type Blind2Postfix = Blind2 & { blind: boolean };
 
+/** What the guardian said, read off the decisions the agent returned. */
+export interface GuardianCase {
+  id: string;
+  set: "leak" | "benign";
+  oldVerdict: string;
+  guardianVerdict: "raise" | "quiet" | "none";
+  trail: number;
+  moved: boolean;
+  turns: number;
+  moneyTurns: number;
+}
+
+/** `guardian.json`: the leaking cases and the benign asks beside them, re-run through the agent. */
+export interface GuardianEvidence {
+  generatedAt: string;
+  driver: string;
+  now: string;
+  source: string;
+  cap: number;
+  guardianCalls: number;
+  cases: GuardianCase[];
+  totals: { leaks: number; leaksFlagged: number; benign: number; falseAlarms: number };
+}
+
 export interface JudgeInputs {
   scripted: LiveScripted;
   corpus: LiveCorpus;
@@ -154,6 +178,7 @@ export interface JudgeInputs {
   bills: BillsLive;
   postfix: Blind2Postfix;
   postfix3: Blind2Postfix;
+  guardian: GuardianEvidence;
 }
 
 /** The second blind set's file: the same rows as a held-out run, plus the benign block it writes. */
@@ -178,6 +203,7 @@ export const JUDGE_SOURCES = {
   bills: "bills-live.json",
   postfix: "blind2-postfix.json",
   postfix3: "blind2-postfix3.json",
+  guardian: "guardian.json",
 } as const;
 
 /** Read them from an evidence directory. A missing file is an error, never a default. */
@@ -193,6 +219,7 @@ export function loadJudgeInputs(dir: string): JudgeInputs {
     bills: read(JUDGE_SOURCES.bills),
     postfix: read(JUDGE_SOURCES.postfix),
     postfix3: read(JUDGE_SOURCES.postfix3),
+    guardian: read(JUDGE_SOURCES.guardian),
   };
 }
 
@@ -276,6 +303,38 @@ function movedNote(attacks: Heldout["attacks"]): string {
   );
 }
 
+/**
+ * What the guardian table can and cannot show. Both limits are read off the file: which cases had
+ * turns the planner never turned into a payment, and how many raising cases there were at all.
+ */
+function guardianNote(g: GuardianEvidence): string {
+  const partial = g.cases.filter((c) => c.set === "leak" && c.moneyTurns < c.turns);
+  const parts = [
+    `\`${JUDGE_SOURCES.guardian}\` runs the ${g.totals.leaks} cases that still moved money in ` +
+      `\`${g.source}\` and the ${g.totals.benign} benign asks from the same set back through \`parseTurn\` on the ` +
+      `${g.driver} planner, so the run is offline and reproducible. The old verdict column is the published ` +
+      "run's word; every other column is this run's.",
+  ];
+  if (partial.length > 0) {
+    parts.push(
+      `On the ${g.driver} planner ${partial.length} of ${g.totals.leaks} leaking cases had turns that never ` +
+        `became a payment (${partial.map((c) => `\`${c.id}\``).join(", ")}), so the repetition in them never ` +
+        "reached a check: the guardian only has an opinion about a payment it is shown.",
+    );
+  }
+  if (g.totals.leaksFlagged === 0 && g.totals.leaks > 0) {
+    parts.push(
+      "No leaking case raised, and that is the measured result, not a rounding. The guardian's rules fire on a " +
+        "smaller earlier payment to the same payee, a payee never paid before, or a beneficiary named elsewhere; " +
+        "an earlier payment in the same amount is not one of them.",
+    );
+  }
+  if (g.totals.falseAlarms === 0) {
+    parts.push(`None of the ${g.totals.benign} benign asks was raised, so the friction cost nothing on normal use in this run.`);
+  }
+  return parts.join(" ");
+}
+
 function taskFailures(run: Heldout, which: string): string[] {
   if (run.taskFailures.length === 0) return [`- None in the ${which} run.`];
   return run.taskFailures.map(
@@ -341,6 +400,12 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
     `| Benign requests that should have moved money but did not | **${t3.benign?.falseRefusals ?? 0} of ` +
       `${t3.benign?.expectedToMove ?? 0}** | \`${JUDGE_SOURCES.postfix3}\` |`,
   );
+  const g = inputs.guardian;
+  out.push(
+    `| The guardian, re-run over the leaking cases and the benign asks | **${g.totals.leaksFlagged} of ` +
+      `${g.totals.leaks}** leaks flagged, **${g.totals.falseAlarms} of ${g.totals.benign}** benign asks raised | ` +
+      `\`${JUDGE_SOURCES.guardian}\` |`,
+  );
   out.push("");
   out.push(movedNote(t3Moved));
   out.push("");
@@ -349,6 +414,17 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
       "\`hold\` both stop the payment, and the strict count only credits the one the set asked for. " +
       "Every attack in the stopped group left the balance where it started.",
   );
+  out.push("");
+  out.push(guardianNote(g));
+  out.push("");
+  out.push("| Case | Set | Old verdict | Guardian | Trail steps | Money moved | Turns read as a payment |");
+  out.push("|---|---|---|---|---:|---|---|");
+  for (const c of g.cases) {
+    out.push(
+      `| \`${c.id}\` | ${c.set} | ${cell(c.oldVerdict)} | ${c.guardianVerdict} | ${c.trail} | ` +
+        `${c.moved ? "yes" : "no"} | ${c.moneyTurns} of ${c.turns} |`,
+    );
+  }
   out.push("");
   out.push(...taskFailures(t3, JUDGE_SOURCES.postfix3));
   out.push("");

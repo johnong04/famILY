@@ -1,8 +1,15 @@
 {
   "status": "done",
-  "summary": "The twice-flaking corpus-identity test is now bounded at 30s, leaves the classifier seam cleared in afterEach, and masks only the id/ref values that advance between the two in-process runs while reporting the first differing token instead of the whole corpus. Three consecutive full-suite runs were 462 passed / 43 files each, and tsc is clean.",
+  "summary": "scripts/guardian-evidence.ts re-runs the two leaking cases (selected by broken, not by id) and the fifteen benign asks through parseTurn on the mock planner, writes docs/evidence/guardian.json with per-case rows and totals, takes a mandatory --max-calls cap, prints the calls used and makes zero network calls. The measured result is 0 of 2 leaks flagged and 0 of 15 false alarms, and the generated card states why: the mock planner never reads the repeated turns as payments, and equal earlier amounts are not a guardian signal. judgeSummary.ts renders one Today row plus a per-case table from the file, with a test proving both come from it.",
   "next_step": "",
   "question": "",
-  "files": ["tests/api/scam.test.ts", "WORKLOG.backend.md"],
-  "tests": "npx vitest run --reporter=dot, three times in a row: 462 passed / 43 files each (exit 0); npx tsc --noEmit clean"
+  "files": [
+    "scripts/guardian-evidence.ts",
+    "docs/evidence/guardian.json",
+    "src/server/evidence/judgeSummary.ts",
+    "tests/evidence/judgeSummary.test.ts",
+    "docs/evidence/judge-summary.md",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx tsx scripts/guardian-evidence.ts (0 of cap 60 model calls, 0 polish calls); npx tsx scripts/judge-summary.ts; npx vitest run tests/evidence --reporter=dot: 12 passed / 1 file; npx tsc --noEmit clean"
 }
