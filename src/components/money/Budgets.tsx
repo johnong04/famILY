@@ -1,7 +1,7 @@
 "use client";
 
 import type { Budget, SpendSummary } from "@/lib/contract";
-import { formatRMText } from "@/lib/format";
+import { daysLeftFor, formatRMText } from "@/lib/format";
 import { Chip } from "../ui/Chip";
 import { Money } from "../ui/Money";
 import { Panel } from "../ui/Panel";
@@ -9,11 +9,11 @@ import { Empty, Loading, LoadError } from "./states";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-type View = { s?: SpendSummary; error: boolean; loading: boolean; retry: () => void };
+type View = { s?: SpendSummary & { asOf: string }; error: boolean; loading: boolean; retry: () => void };
 
-function BudgetRow({ b, now, top }: { b: Budget; now: number; top?: boolean }) {
+function BudgetRow({ b, asOf, top }: { b: Budget; asOf: string; top?: boolean }) {
   const pct = b.limitSen > 0 ? Math.round((b.spentSen / b.limitSen) * 100) : 0;
-  const daysLeft = Math.max(0, Math.floor((Date.parse(b.periodEnd) - now) / 86400000));
+  const daysLeft = daysLeftFor(b.periodEnd, asOf);
   const left = b.limitSen - b.spentSen;
   const nudge = pct >= 80 && left > 0 && daysLeft > 0;
   return (
@@ -59,7 +59,6 @@ export function Budgets({ s, error, loading, retry }: View) {
         <Loading label="Loading budgets" h={160} />
       </Panel>
     );
-  const now = Date.parse(s.to);
   const used = (b: Budget) => (b.limitSen > 0 ? b.spentSen / b.limitSen : 0);
   const topCat = s.budgets.reduce<Budget | null>((m, b) => (!m || used(b) > used(m) ? b : m), null)?.category;
   return (
@@ -69,7 +68,7 @@ export function Budgets({ s, error, loading, retry }: View) {
       ) : (
         <ul className="bud-list">
           {s.budgets.map((b) => (
-            <BudgetRow key={b.category} b={b} now={now} top={b.category === topCat} />
+            <BudgetRow key={b.category} b={b} asOf={s.asOf} top={b.category === topCat} />
           ))}
         </ul>
       )}

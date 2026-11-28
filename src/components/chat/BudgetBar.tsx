@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Budget, SpendSummary } from "@/lib/contract";
-import { formatRMText } from "@/lib/format";
+import { daysLeftFor, formatRMText } from "@/lib/format";
 
 /** Agent attachment for a grocery answer: hatched track, solid fill for the share used. Data from /api/spend. */
 export function BudgetBar({ category, onSettled }: { category: string; onSettled?: () => void }) {
@@ -11,11 +11,11 @@ export function BudgetBar({ category, onSettled }: { category: string; onSettled
   useEffect(() => {
     let live = true;
     fetch("/api/spend?period=month")
-      .then((r) => (r.ok ? (r.json() as Promise<SpendSummary>) : Promise.reject(new Error("spend"))))
+      .then((r) => (r.ok ? (r.json() as Promise<SpendSummary & { asOf: string }>) : Promise.reject(new Error("spend"))))
       .then((s) => {
         const b = s.budgets.find((x) => x.category === category);
         if (!b) throw new Error("no budget");
-        const daysLeft = Math.max(0, Math.floor((Date.parse(b.periodEnd) - Date.parse(s.to)) / 86400000));
+        const daysLeft = daysLeftFor(b.periodEnd, s.asOf);
         if (live) setState({ b, daysLeft });
       })
       .catch(() => live && setState("error"));

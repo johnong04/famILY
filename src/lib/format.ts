@@ -22,3 +22,13 @@ export function formatRMText(sen: number): string {
   const { int, dec } = formatRM(sen);
   return int + dec;
 }
+
+/**
+ * Calendar days from the demo clock to a budget's period end, matching the rule the chat's nudge
+ * uses (`src/server/tools/budget_nudge.ts`). Whole milliseconds between the two instants gave 9 for
+ * a 09:00 demo clock and a midnight period end; the parent's screen and the chat must agree.
+ */
+export function daysLeftFor(periodEnd: string, asOf: string): number {
+  const day = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  return Math.max(0, Math.round((day(periodEnd) - day(asOf)) / 86_400_000));
+}

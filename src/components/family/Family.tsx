@@ -37,7 +37,7 @@ export function Family() {
 
   const load = useCallback(() => {
     Promise.all([
-      fetch("/api/approvals").then((r) => (r.ok ? (r.json() as Promise<ApprovalsResponse>) : null)),
+      fetch("/api/approvals").then((r) => (r.ok ? (r.json() as Promise<ApprovalsResponse & { asOf: string }>) : null)),
       fetch("/api/audit?limit=50").then((r) => (r.ok ? (r.json() as Promise<AuditResponse>) : null)),
       fetch("/api/ledger").then((r) => (r.ok ? (r.json() as Promise<LedgerResponse>) : null)),
       fetch("/api/scam").then((r) => (r.ok ? (r.json() as Promise<{ notices: Notice[] }>) : null)),
@@ -48,12 +48,14 @@ export function Family() {
         if (ap) {
           setPending(ap.pending);
           setResolved(ap.resolved);
+          // The demo world is October 2026. Counting "held for" from the wall clock reads tens of
+          // thousands of minutes, so the card counts from the clock the server judged with.
+          setNow(Date.parse(ap.asOf));
         }
         if (au) {
           setEntries(au.entries);
           setVerified(au.verified);
         }
-        setNow(Date.now());
         setLoaded(true);
       })
       .catch(() => {});
