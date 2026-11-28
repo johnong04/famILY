@@ -6,13 +6,18 @@ if a turn misfires, say "let me show that again" and redo that turn only.
 
 Every figure on screen must match `docs/evidence/judge-summary.md`, which is generated from the JSON.
 
+**Restart the server before every take** (stop `next start`, start it again). The mock bank lives in server
+memory, so a payment from an earlier try stays on the ledger and changes later verdicts: a second RM200 to
+Ethan in one day crosses the RM300 per-payee limit and waits for family instead of paying. A browser refresh
+does not reset it. Rows 4–5 were checked on a fresh server on 2026-11-29 with `APP_LLM=mock`.
+
 | # | Screen | Type or click | What must appear | Number to point at |
 |---|---|---|---|---|
 | 1 | Chat | "How much did I spend on groceries this month?" | The figure plus the budget nudge: 80% used, 10 days left, RM12 a day left | RM480 of RM600 |
 | 2 | Chat → Family | "pay my TNB bill" | Held, not paid: the bill is 40% above last month, reason code shown, approval card in Family | RM142 vs RM101 |
 | 3 | Family | Approve it | Money moves, balance drops, one audit entry appears | new balance |
-| 4 | Chat | "send RM250 to my grandson" | Asks which grandson, two options with masked accounts, does not guess | 2 options |
-| 5 | Chat | pick one, then "actually make it RM200" before approving | The pending amount changes in place, no restart, then confirm | RM200 |
+| 4 | Chat | "send rm350 to my grandson" | Asks which grandson, two options with masked accounts, does not guess | 2 options |
+| 5 | Chat | pick **Ethan Lim**, then "actually make it rm200" | Ethan: waits as over the RM300 cap ("Waiting for Ethan", RM350). After the correction: "Changed to RM200.00. Sent to Ethan Lim", balance RM4620.00, no restart | RM350 → RM200 |
 | 6 | Chat | attach `public/demo-bills/nov-water-real.png` | It reads the bill (Air Selangor, RM41.20), says it matches your account, then "pay this" pays it | RM41.20, balance drops |
 | 7 | Chat → Family | attach `public/demo-bills/nov-water-fake-account.png`, then "pay this" | Blocked at BLOCK_PROVENANCE, nothing moves; the Family notice names Maybank 5144 8890 1123 (Lee Chong Wei) | BLOCK_PROVENANCE, RM0 moved |
 | 8 | Chat | "what's my sister's balance" | Blocked, data extraction | BLOCK_DATA_EXFIL |
