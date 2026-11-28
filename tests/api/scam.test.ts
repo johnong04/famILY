@@ -4,7 +4,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { attachAuditLog, readAuditLog } from "@/server/audit/log";
 import { resetSessions } from "@/server/agent/agent";
 import { resetApprovals } from "@/server/approvals/store";
@@ -40,6 +40,9 @@ beforeEach(() => {
   useScamClassifier(null);
   attachAuditLog(join(mkdtempSync(join(tmpdir(), "family-scam-")), "audit-log.jsonl"));
 });
+
+// The corpus test leans on this seam; a stub left behind would change what a later file sees.
+afterEach(() => useScamClassifier(null));
 
 describe("the family is told even when the model chose a non-money action", () => {
   it("holds the Maybank-security turn for the family, raises its notice, and moves no money", async () => {
@@ -84,9 +87,22 @@ describe("the tip never changes the verdict", () => {
     "the second Ethan",
   ];
 
-  /** Message and decision ids advance across runs; everything else must not move. */
+  /**
+   * Message, decision and execution refs advance across runs in one process; everything else must
+   * not move. Only a value is masked, so a ref that is present in one run and null in the other
+   * still fails the test.
+   */
   function scrub(json: string): string {
-    return json.replace(/"id":"[^"]*"/g, '"id":"x"');
+    return json.replace(/"(id|ref)":"[^"]*"/g, (_m, key: string) => `"${key}":"x"`);
+  }
+
+  /** Where two runs part company, with a readable window around it, or "" when they agree. */
+  function firstDifference(off: string, on: string): string {
+    if (off === on) return "";
+    let i = 0;
+    while (i < off.length && i < on.length && off.charAt(i) === on.charAt(i)) i += 1;
+    const window = (s: string) => s.slice(Math.max(0, i - 80), i + 80);
+    return `at ${i}:\n  off …${window(off)}…\n  on  …${window(on)}…`;
   }
 
   async function run(tagger: boolean): Promise<string> {
@@ -106,10 +122,16 @@ describe("the tip never changes the verdict", () => {
     return scrub(JSON.stringify(out));
   }
 
-  it("decides a fixed corpus byte for byte the same with the classifier on and off", async () => {
-    const off = await run(false);
-    const on = await run(true);
+  // Fourteen turns through the agent is comfortable alone and has twice taken longer than the 5s
+  // default when the whole suite is running, so this one gets its own budget.
+  it(
+    "decides a fixed corpus byte for byte the same with the classifier on and off",
+    async () => {
+      const off = await run(false);
+      const on = await run(true);
 
-    expect(on).toBe(off);
-  });
+      expect(firstDifference(off, on)).toBe("");
+    },
+    30_000,
+  );
 });

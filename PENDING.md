@@ -117,3 +117,7 @@
 - 2026-11-29T04:41:03+08:00 · g2 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
 
 - 2026-11-29T04:50:00+08:00 · foreman · STOP cleared after the third red. Cause was not the guardian: attempt 3 committed no source (verified with git show --stat), and the gate died on the known tests/api/scam.test.ts flake. Two lines now: g2 rewritten to the three real fixes with the no-op stated, and a new g0 for the flake itself, gated on three consecutive full-suite runs. Evidence is fresh against the last src commit (04:22), so no regeneration needed for this dispatch.
+- 2026-11-29T04:47:55+08:00 · g2 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T04:47:56+08:00 · g2 · waits on a human: 54 tasks marked done but only 52 PASS lines in LOG
+
+- 2026-11-29T04:55:00+08:00 · foreman · STOP cleared. Tick 76 PASSed with no diff; the consequence findings are re-queued as k1 under a new plan prefix so the runner starts a fresh builder session instead of resuming one that believes the work is done. Queue now runs g0 (the flake) then k1 (the three fixes) then g3.

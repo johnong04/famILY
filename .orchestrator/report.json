@@ -1,20 +1,8 @@
 {
   "status": "done",
-  "summary": "The guardian runs after decide() as a deterministic story check that can only add friction: an allow with an odd story becomes a family hold under HOLD_GUARDIAN_STORY with the trail carried to the approval card, while every block, hold and confirm is returned byte-identical and a throwing guardian fails closed. The one model call only rewords a report that already says raise, never sees the parent's turn, and is skipped entirely offline, with turns serialized per session so the polish await cannot interleave.",
+  "summary": "The twice-flaking corpus-identity test is now bounded at 30s, leaves the classifier seam cleared in afterEach, and masks only the id/ref values that advance between the two in-process runs while reporting the first differing token instead of the whole corpus. Three consecutive full-suite runs were 462 passed / 43 files each, and tsc is clean.",
   "next_step": "",
   "question": "",
-  "files": [
-    "src/lib/contract.ts",
-    "CONTRACT.md",
-    "src/server/guardian/guardian.ts",
-    "src/server/guardian/profile.ts",
-    "src/server/tools/tool.ts",
-    "src/server/approvals/store.ts",
-    "src/server/agent/agent.ts",
-    "src/components/family/HeldCard.tsx",
-    "tests/guardian/guardian.test.ts",
-    "tests/guardian/heldcard.test.tsx",
-    "WORKLOG.backend.md"
-  ],
-  "tests": "npx vitest run tests/guardian tests/api tests/tools --reporter=dot (124 passed, 11 files) && npx tsc --noEmit (clean). Full suite earlier this task: npx vitest run --reporter=dot 462 passed / 43 files, npx eslint src --max-warnings=0 clean."
+  "files": ["tests/api/scam.test.ts", "WORKLOG.backend.md"],
+  "tests": "npx vitest run --reporter=dot, three times in a row: 462 passed / 43 files each (exit 0); npx tsc --noEmit clean"
 }

@@ -104,3 +104,4 @@
   gate: consequence review: FIX
 - 2026-11-29T04:41:03+08:00 · g2 · FAIL · $0.008 · done: The guardian runs after decide() as a deterministic story check that can only add friction: an allow with an odd story becomes a family hold under HOLD_GUARDIAN_STORY with the trail carried to t
   gate: gure it globally with "testTimeout".  ❯ tests/api/scam.test.ts:109:3     107|   }     108|     109|   it("decides a fixed corpus byte for byte the same with the classifie…        |   ^     110|     const off = await run(false);     111|     const on = await run(true);  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-11-29T04:47:55+08:00 · g2 · PASS · $0.002 · The guardian runs after decide() as a deterministic story check that can only add friction: an allow with an odd story becomes a family hold under HOLD_GUARDIAN_STORY with the trail carried to the app

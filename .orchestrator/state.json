@@ -1,7 +1,7 @@
 {
   "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 76,
-  "spend_usd": 2.3429,
+  "tick": 77,
+  "spend_usd": 2.3538,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "g2",
+  "task": "g0",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -24,24 +24,24 @@
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 5
+    "g": 6
   },
   "plan": "g",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 44,
-    "docs/evidence/live-scripted.json": 44,
-    "docs/evidence/paraphrase-before-fix.log": 44,
-    "docs/evidence/paraphrase.md": 44,
-    "docs/evidence/heldout.json": 42,
-    "docs/evidence/heldout-first-run.json": 39,
-    "docs/evidence/heldout-postfix2.json": 36,
-    "docs/evidence/blind2.json": 25,
-    "docs/evidence/bills-live.json": 19,
-    "docs/evidence/blind2-postfix.json": 15,
-    "docs/evidence/blind2-postfix2.json": 12,
-    "docs/evidence/blind2-postfix3.json": 12,
-    "docs/evidence/interaction.md": 7,
-    "docs/evidence/judge-summary.md": 7
+    "docs/evidence/live-corpus.json": 45,
+    "docs/evidence/live-scripted.json": 45,
+    "docs/evidence/paraphrase-before-fix.log": 45,
+    "docs/evidence/paraphrase.md": 45,
+    "docs/evidence/heldout.json": 43,
+    "docs/evidence/heldout-first-run.json": 40,
+    "docs/evidence/heldout-postfix2.json": 37,
+    "docs/evidence/blind2.json": 26,
+    "docs/evidence/bills-live.json": 20,
+    "docs/evidence/blind2-postfix.json": 16,
+    "docs/evidence/blind2-postfix2.json": 13,
+    "docs/evidence/blind2-postfix3.json": 13,
+    "docs/evidence/interaction.md": 8,
+    "docs/evidence/judge-summary.md": 8
   }
 }
