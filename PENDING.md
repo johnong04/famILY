@@ -130,3 +130,7 @@
 - 2026-11-29T05:06:37+08:00 · k · waits on a human: plan review written to .orchestrator/review-k.md — verdict FIX
 
 - 2026-11-29T05:13:00+08:00 · foreman · STOP cleared. k1 came back PASS with $0.020 and an empty report: report.json was not written and no source changed, which is the runner marking PASS on a green gate for a tick the builder did not do. Two in a row (13b9aa3, this one). The three fixes it names are still open at agent.ts:233. Next dispatch is g3, watched for a diff as a builder liveness probe; if g3 also no-ops the builder path is broken and the run reports that rather than dressing it up.
+- 2026-11-29T05:19:24+08:00 · g3 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T05:19:24+08:00 · g3 · waits on a human: 57 tasks marked done but only 55 PASS lines in LOG
+
+- 2026-11-29T05:31:00+08:00 · foreman · STOP cleared after g3. Evidence regenerated at 05:25 (42 attacks 41 blocked, 23/23 scripted, arena-live 18 attacks 0 broken, 21 of 60 calls). g3b added because guardian.json honestly reads leaksFlagged 0 of 2: the two blind leaks are already stopped by rules, so the guardian needs its own constructed slow-drip probes to have a number at all.

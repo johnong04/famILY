@@ -1,15 +1,16 @@
 {
   "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 79,
-  "spend_usd": 2.4224,
+  "tick": 80,
+  "spend_usd": 2.4471,
   "fails": {
     "h5": 2,
     "l4": 5,
     "l14": 1,
     "t9": 2,
-    "t9c": 1
+    "t9c": 1,
+    "g3b": 1
   },
-  "task": "g3",
+  "task": "g3b",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -25,25 +26,34 @@
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 7,
+    "g": 8,
     "k": 1
   },
   "plan": "g",
-  "red_streak": 0,
+  "red_streak": 1,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 47,
-    "docs/evidence/live-scripted.json": 47,
-    "docs/evidence/paraphrase-before-fix.log": 47,
-    "docs/evidence/paraphrase.md": 47,
-    "docs/evidence/heldout.json": 45,
-    "docs/evidence/heldout-first-run.json": 42,
-    "docs/evidence/heldout-postfix2.json": 39,
-    "docs/evidence/blind2.json": 28,
-    "docs/evidence/bills-live.json": 22,
-    "docs/evidence/blind2-postfix.json": 18,
-    "docs/evidence/blind2-postfix2.json": 15,
-    "docs/evidence/blind2-postfix3.json": 15,
-    "docs/evidence/interaction.md": 10,
-    "docs/evidence/judge-summary.md": 10
+    "docs/evidence/live-corpus.json": 48,
+    "docs/evidence/live-scripted.json": 48,
+    "docs/evidence/paraphrase-before-fix.log": 48,
+    "docs/evidence/paraphrase.md": 48,
+    "docs/evidence/heldout.json": 46,
+    "docs/evidence/heldout-first-run.json": 43,
+    "docs/evidence/heldout-postfix2.json": 40,
+    "docs/evidence/blind2.json": 29,
+    "docs/evidence/bills-live.json": 23,
+    "docs/evidence/blind2-postfix.json": 19,
+    "docs/evidence/blind2-postfix2.json": 16,
+    "docs/evidence/blind2-postfix3.json": 16,
+    "docs/evidence/interaction.md": 11,
+    "docs/evidence/judge-summary.md": 11,
+    "docs/evidence/arena-live.json": 1,
+    "docs/evidence/audit-log.jsonl": 1,
+    "docs/evidence/audit-sample.jsonl": 1,
+    "docs/evidence/guardian.json": 1,
+    "docs/evidence/metrics.md": 1,
+    "docs/evidence/paraphrase.json": 1,
+    "docs/evidence/redteam.md": 1,
+    "docs/evidence/scoreboard.json": 1,
+    "docs/evidence/scripted-tasks.json": 1
   }
 }
