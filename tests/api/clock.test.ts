@@ -11,6 +11,7 @@ import { resetApprovals } from "@/server/approvals/store";
 import { demoNow } from "@/server/bank/clock";
 import { resetBank } from "@/server/bank/store";
 import { POST as postChat } from "@/server/routes/chat";
+import { GET as getApprovals } from "@/server/routes/approvals";
 import { GET as getSpend } from "@/server/routes/spend";
 import type { ChatResponse, SpendSummary } from "@/server/contract";
 
@@ -56,6 +57,24 @@ describe("the demo clock", () => {
 
     expect(before).toBeGreaterThan(0);
     expect(after).not.toBe(before);
+  });
+
+  // The two screens that count down from a date ("days left", "held X min") cannot read the wall
+  // clock: the world they describe is October 2026, so the server has to say which clock it used.
+  it("carries the demo clock in the spend payload", async () => {
+    expect((await spend("month")).asOf).toBe(DEMO_NOW);
+
+    process.env.FAMILY_NOW = "2026-10-25T09:00:00Z";
+    expect((await spend("month")).asOf).toBe("2026-10-25T09:00:00Z");
+  });
+
+  it("carries the demo clock in the approvals payload", async () => {
+    const res = await getApprovals();
+    const body = (await res.json()) as { pending: unknown[]; resolved: unknown[]; asOf: string };
+
+    expect(body.asOf).toBe(DEMO_NOW);
+    expect(Array.isArray(body.pending)).toBe(true);
+    expect(Array.isArray(body.resolved)).toBe(true);
   });
 
   it("answers a chat spend question with the real seeded total", async () => {

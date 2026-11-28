@@ -11,7 +11,7 @@ type Period = "month" | "week";
 
 export function MoneyView() {
   const [period, setPeriod] = useState<Period>("month");
-  const { data, error, loading, retry } = useApi<SpendSummary>(`/api/spend?period=${period}`);
+  const { data, error, loading, retry } = useApi<SpendSummary & { asOf: string }>(`/api/spend?period=${period}`);
   const view = { s: data, error, loading, retry };
   return (
     <>
