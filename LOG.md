@@ -95,3 +95,4 @@
 - 2026-11-28T19:04:02+08:00 · t11 · PASS · $0.011 · 
 - 2026-11-28T19:18:31+08:00 · t11b · FAIL · $0.011 · error: 
   gate: ve'`, which is planned to become the default in a future major version of Vite:   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+- 2026-11-28T19:54:56+08:00 · t11b · PASS · $0.000 · Both clock bugs are fixed at the source this time: /api/spend and /api/approvals now carry asOf (demoNow(), additive on the response object, contract.ts untouched), Family.tsx counts the rail from Dat
