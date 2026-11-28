@@ -23,8 +23,8 @@ describe("a bill that matches the bank's own record", () => {
     const m = matchBill(fields());
     expect(m).not.toBeNull();
     expect(m!.payee.displayName).toBe("Air Selangor");
-    expect(m!.bill.id).toBe("bill_air_nov");
-    expect(m!.bill.amountSen).toBe(4_120);
+    expect(m!.bill?.id).toBe("bill_air_nov");
+    expect(m!.bill?.amountSen).toBe(4_120);
     expect(m!.lastPaid?.id).toBe("bill_air_oct_paid");
   });
 
@@ -38,7 +38,7 @@ describe("a bill that matches the bank's own record", () => {
     const m = matchBill(fields(REAL, { amountDue: "41.00" }))!;
     expect(m.mismatches).toEqual([]);
     expect(m.amountAgrees).toBe(false);
-    expect(m.bill.amountSen).toBe(4_120);
+    expect(m.bill?.amountSen).toBe(4_120);
   });
 
   it("compares ref1 by digits, so spacing is not a mismatch", () => {

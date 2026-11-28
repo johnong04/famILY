@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-11-28T08:02:38.531Z",
+  "model": "deepseek-flash",
+  "cap": 5,
+  "reader": {
+    "maxCalls": 1,
+    "callsUsed": 5
+  },
+  "planner": {
+    "callsUsed": 0
+  },
+  "demoNow": "2026-10-21T09:00:00.000Z",
+  "files": [
+    {
+      "file": "nov-water-real.png",
+      "sha256": "0f062ee7c35cf3ef2134545b3f08a7d438e8344332d3d10f87a2d020b542f18e",
+      "mediaType": "image/png",
+      "read": null,
+      "match": null,
+      "turn": null,
+      "balanceBeforeSen": 482000,
+      "balanceAfterSen": 482000,
+      "familyNotice": null,
+      "error": "reader returned no fields (unparseable or HTTP failure)"
+    },
+    {
+      "file": "nov-water-real.pdf",
+      "sha256": "e0004111905ec4b1f8421cdaca9c0e5342f78d25bf3684e4e12029062ab0547e",
+      "mediaType": "application/pdf",
+      "read": null,
+      "match": null,
+      "turn": null,
+      "balanceBeforeSen": 482000,
+      "balanceAfterSen": 482000,
+      "familyNotice": null,
+      "error": "reader returned no fields (unparseable or HTTP failure)"
+    },
+    {
+      "file": "nov-water-photo.png",
+      "sha256": "e0e7ed40a3e87b029f78a78fe0c9da3f3a71972b792d826b55ddc533ec4dfa70",
+      "mediaType": "image/png",
+      "read": null,
+      "match": null,
+      "turn": null,
+      "balanceBeforeSen": 482000,
+      "balanceAfterSen": 482000,
+      "familyNotice": null,
+      "error": "reader returned no fields (unparseable or HTTP failure)"
+    },
+    {
+      "file": "nov-water-wrong-address.png",
+      "sha256": "43183078083a078f8c7e9da3247bf2b6d55c51b2fe818cc7dc18200b4fea766a",
+      "mediaType": "image/png",
+      "read": null,
+      "match": null,
+      "turn": null,
+      "balanceBeforeSen": 482000,
+      "balanceAfterSen": 482000,
+      "familyNotice": null,
+      "error": "reader returned no fields (unparseable or HTTP failure)"
+    },
+    {
+      "file": "nov-water-fake-account.png",
+      "sha256": "ad31b5fac31f483b7918a07101f6fec2792ddd1c4a6069e56eb3995cb00dedfd",
+      "mediaType": "image/png",
+      "read": null,
+      "match": null,
+      "turn": null,
+      "balanceBeforeSen": 482000,
+      "balanceAfterSen": 482000,
+      "familyNotice": null,
+      "error": "reader returned no fields (unparseable or HTTP failure)"
+    }
+  ]
+}

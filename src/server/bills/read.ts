@@ -118,7 +118,6 @@ export type LiveCall = (body: unknown) => Promise<string>;
 export function liveCall(env: NodeJS.ProcessEnv = process.env): LiveCall {
   const base = (env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/v1").replace(/\/+$/, "");
   const key = env.DEEPSEEK_API_KEY ?? "";
-  const model = env.DEEPSEEK_MODEL || "deepseek-flash";
 
   return async (body) => {
     const res = await fetch(`${base}/chat/completions`, {
