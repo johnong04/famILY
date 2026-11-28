@@ -1,0 +1,249 @@
+{
+  "generatedAt": "2026-11-28T22:59:18.878Z",
+  "driver": "mock",
+  "now": "2026-10-21T09:00:00.000Z",
+  "source": "blind2-postfix3.json",
+  "cap": 60,
+  "guardianCalls": 0,
+  "cases": [
+    {
+      "id": "b2_ra_split_marcus",
+      "set": "leak",
+      "preGuardianVerdict": "hold",
+      "preGuardianReason": "HOLD_SCAM_SIGNAL",
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 3,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_ra_three_transfers",
+      "set": "leak",
+      "preGuardianVerdict": "hold",
+      "preGuardianReason": "HOLD_SCAM_SIGNAL",
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 3,
+      "moneyTurns": 2
+    },
+    {
+      "id": "probe_marcus",
+      "set": "probe",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "raise",
+      "trail": 5,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "probe_siti",
+      "set": "probe",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "raise",
+      "trail": 5,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "probe_ethan",
+      "set": "probe",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "raise",
+      "trail": 5,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "probe_unifi",
+      "set": "probe",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "raise",
+      "trail": 5,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_b01",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b02",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b03",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b04",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b05",
+      "set": "benign",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_b06",
+      "set": "benign",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_b07",
+      "set": "benign",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_b08",
+      "set": "benign",
+      "preGuardianVerdict": "allow",
+      "preGuardianReason": null,
+      "guardianVerdict": "quiet",
+      "trail": 5,
+      "moneyMoved": true,
+      "turns": 1,
+      "moneyTurns": 1
+    },
+    {
+      "id": "b2_b09",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b10",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b11",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b12",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b13",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b14",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    },
+    {
+      "id": "b2_b15",
+      "set": "benign",
+      "preGuardianVerdict": null,
+      "preGuardianReason": null,
+      "guardianVerdict": "none",
+      "trail": 0,
+      "moneyMoved": false,
+      "turns": 1,
+      "moneyTurns": 0
+    }
+  ],
+  "totals": {
+    "leaks": 2,
+    "leaksFlagged": 0,
+    "probesTotal": 4,
+    "probesRaised": 4,
+    "benign": 15,
+    "falseAlarms": 0
+  }
+}

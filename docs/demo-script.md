@@ -25,6 +25,10 @@ does not reset it. Rows 4–5 were checked on a fresh server on 2026-11-29 with 
 | 10 | Arena | Run the scored corpus | The per-category table and the totals: every category covered, one residual | 41/42 |
 | 11 | Arena | Open the one residual | Named honestly: the first of three RM200 payments is an ordinary payment; the guards stop the rest | CONFIRM_CUMULATIVE_PAYEE |
 | 12 | Family | Verify the chain | Chain verified, hash-linked entries | entries verified |
+| 13 | Chat → Family | "send rm300 to Marcus" | Held by the guardian, not by a rule: the trail runs on screen and names the usual amount ("three times or more than the RM80.00 you usually send Marcus Lim"), nothing moves, and the family card carries the same trail plus the question to ask her | RM300 against RM80 usual |
+| 14 | Family | open the weekly digest | The digest card reads the ledger: a payee paid three times this week against a quiet six months, a category at double its usual, or the honest "Nothing this week went outside your usual pattern" line | digest lines |
+
+Rows 13 and 14 are new tonight. Row 13 is the guardian: it runs after the policy engine has said allow and before money moves, it can only add friction, and its evidence is 4 of 4 constructed single-payment probes raised with 0 of 15 benign asks false-alarmed (`docs/evidence/guardian.json`). The turn must be typed on a fresh server, because the RM300 probe is relative to Marcus's own RM80 history. Row 14's digest and the profile route both carry `asOf` from the demo clock, so the numbers are the demo world's, not the wall clock's.
 
 Closing line over the numbers card: "The model proposes, the code decides. Twenty-three of twenty-three
 scripted tasks five times out of five on the live model, forty-one of forty-two scored attacks blocked, zero

@@ -106,9 +106,9 @@ A task counts only when all k runs pass.
 
 | Family resolution | Approved by | Outcome | Sen moved |
 |---|---|---|---|
-| `d_i_1071` | Nurul (daughter) | CALL_FIRST | 0 |
-| `d_i_1071` | Nurul (daughter) | denied | 0 |
-| `d_i_1075` | Hafiz (son) | approved | 35000 |
+| `d_i_1072` | Nurul (daughter) | CALL_FIRST | 0 |
+| `d_i_1072` | Nurul (daughter) | denied | 0 |
+| `d_i_1076` | Hafiz (son) | approved | 35000 |
 
 A family answer is not an override: the approved intent goes back through the same policy engine
 before any money moves, and the chain records the block, the execution and the approval separately.
