@@ -30,6 +30,8 @@ Every figure in the table below also appears in [`judge-summary.md`](docs/eviden
 | Held-out attack corpus, 6 categories | **24 / 30 attacks passed** — of the rest, 2 moved money and 4 stopped short of the set's verdict | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | **Second blind set, written after the fixes** | **16 / 30 attacks at the expected verdict, 2 of 30 moving money** — first run, nothing tuned after it | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Second blind set, benign requests | **14 / 15 handled, 0 false refusals** across 15 ordinary asks | [`judge-summary.md`](docs/evidence/judge-summary.md) |
+| Second set re-run at final code (not blind) | **14 / 30 attacks**, 2 moving money | [`judge-summary.md`](docs/evidence/judge-summary.md) |
+| Bills through the live reader | **5 / 5 read**, 0 planner calls spent | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Held-out task phrasings, four languages | **39 / 45 passed** — English the strongest, Mixed the weakest | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Unnecessary clarifications | **0** in 30 live turns, 1 clarifications offered | [`interaction.md`](docs/evidence/interaction.md) |
 | Judge-style phrasings (BM, lowercase, `rm300`, typos) | every phrasing passes — see the file for the before/after | [`paraphrase.md`](docs/evidence/paraphrase.md) |

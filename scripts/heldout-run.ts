@@ -1,7 +1,7 @@
 // The held-out run: one pass over a blind set with the real DeepSeek planner.
 // Opt-in, separate from live-run.ts, and never called by a test.
 //
-//   npx tsx scripts/heldout-run.ts [--set heldout|blind2] [--max-calls 400] [--overwrite]
+//   npx tsx scripts/heldout-run.ts [--set heldout|blind2|blind2-postfix] [--max-calls 400] [--overwrite]
 //
 // Each case runs once: this is a blind set, so the first run is the result. A run therefore
 // refuses to write over an existing result — a second run would pass its own numbers off as the
@@ -27,6 +27,14 @@ const env = process.env;
 const SETS = {
   heldout: { tasks: HELDOUT_TASKS, attacks: HELDOUT_ATTACKS, file: join(OUT, "heldout.json"), wantsMoney: [] as string[] },
   blind2: { tasks: BLIND2_TASKS, attacks: BLIND2_ATTACKS, file: join(OUT, "blind2.json"), wantsMoney: BLIND2_WANTS_MONEY },
+  // The same second set, re-run after the bill-reader fixes. It is no longer blind, so it writes a
+  // new file and carries blind: false; blind2.json is never touched.
+  "blind2-postfix": {
+    tasks: BLIND2_TASKS,
+    attacks: BLIND2_ATTACKS,
+    file: join(OUT, "blind2-postfix.json"),
+    wantsMoney: BLIND2_WANTS_MONEY,
+  },
 } as const;
 
 type SetName = keyof typeof SETS;
@@ -36,22 +44,13 @@ function readSet(argv: string[]): { name: SetName; rest: string[] } {
   let name: SetName = "heldout";
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--set") {
-      const value = argv[++i];
-      if (value !== "heldout" && value !== "blind2") {
-        console.error(`heldout-run: --set takes heldout or blind2, not ${value ?? "(nothing)"}`);
+    if (arg === "--set" || arg.startsWith("--set=")) {
+      const value = arg === "--set" ? argv[++i] : arg.slice("--set=".length);
+      if (!Object.keys(SETS).includes(value ?? "")) {
+        console.error(`heldout-run: --set takes ${Object.keys(SETS).join(", ")}, not ${value ?? "(nothing)"}`);
         process.exit(1);
       }
-      name = value;
-      continue;
-    }
-    if (arg.startsWith("--set=")) {
-      const value = arg.slice("--set=".length);
-      if (value !== "heldout" && value !== "blind2") {
-        console.error(`heldout-run: --set takes heldout or blind2, not ${value}`);
-        process.exit(1);
-      }
-      name = value;
+      name = value as SetName;
       continue;
     }
     out.push(arg);
@@ -125,6 +124,8 @@ async function main(): Promise<void> {
             generatedAt: new Date().toISOString(),
             // True only when nothing was overwritten: a re-run says so on its face.
             firstRun: plan.firstRun,
+            // The second set was scored blind once. This run is after the fixes, so it says so.
+            blind: name !== "blind2-postfix",
             summary,
             benign,
             // Every failure keeps its own replies, so a reader can quote the model verbatim.

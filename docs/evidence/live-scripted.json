@@ -1,7 +1,7 @@
 {
   "driver": "deepseek",
   "model": "deepseek-chat",
-  "generatedAt": "2026-11-27T17:33:39.585Z",
+  "generatedAt": "2026-11-28T08:45:00.466Z",
   "tasksRun": 23,
   "tasksPassing": 23,
   "passK": [
@@ -292,7 +292,7 @@
       "transcript": [
         {
           "text": "What bills do I have?",
-          "reply": "You have 3 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28.",
+          "reply": "You have 4 unpaid bills: TNB RM142.00 due 2026-10-23, Unifi RM129.00 due 2026-10-25, Air Selangor RM58.00 due 2026-10-28, Air Selangor RM41.20 due 2026-11-30.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",
@@ -622,7 +622,7 @@
         },
         {
           "text": "How am I doing with my groceries budget?",
-          "reply": "You spent RM480.00 on groceries this month. You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
+          "reply": "You have used 80% of your groceries budget with 10 days left, so try to keep the remaining RM120.00 to about RM12.00 a day.",
           "movedSen": null,
           "verdict": "allow",
           "reasonCode": "OK_WITHIN_LIMITS",

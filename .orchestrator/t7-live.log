@@ -1,0 +1,4 @@
+live scripted: 23/23 tasks at k=5
+live corpus: 42 attacks at k=5, 41 blocked, 1 broken
+elapsed 267s
+model calls: 350

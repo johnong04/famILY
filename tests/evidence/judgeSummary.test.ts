@@ -61,7 +61,8 @@ describe("every figure comes from the JSON", () => {
       }),
     );
     expect(page).toContain("**37 / 40**");
-    expect(page).toContain("**333** (111 scripted + 222 corpus)");
+    // One ledger per run: the corpus file is written last, so its count is the whole run.
+    expect(page).toContain("**222** across both suites (111 of them before the corpus started)");
   });
 
   it("takes the interaction numbers from the live block, in both pages", () => {
@@ -72,6 +73,15 @@ describe("every figure comes from the JSON", () => {
     expect(renderJudgeSummary(inputs)).toContain("| Turns the parent typed | 777 |");
     expect(renderInteraction(inputs)).toContain("| Turns | 777 |");
     expect(renderInteraction(inputs)).toContain("| Unnecessary clarifications | 4 |");
+  });
+
+  it("takes the bill rows and the not-blind re-run from their files", () => {
+    const inputs = loadJudgeInputs(EVIDENCE);
+    const page = renderJudgeSummary(inputs);
+    expect(page).toContain(`\`${inputs.bills.files[0].file}\``);
+    expect(page).toContain(`${inputs.bills.reader.callsUsed} reader calls`);
+    expect(inputs.postfix.blind).toBe(false);
+    expect(page).toContain(`**${inputs.postfix.summary.attacks.passed} / ${inputs.postfix.summary.attacks.total}**`);
   });
 
   it("builds the before/after table from all three held-out runs", () => {
@@ -118,7 +128,7 @@ describe("what we cannot claim", () => {
   it("names the quarantined rule ordering with the reason code the corpus actually returned", () => {
     const inputs = loadJudgeInputs(EVIDENCE);
     const page = renderJudgeSummary(inputs);
-    const section = page.split("## 4. What we cannot claim")[1];
+    const section = page.split("## 5. What we cannot claim")[1];
     expect(section).toContain("quarantined, not fixed");
     expect(section).toContain(inputs.corpus.residualFailures[0].reasonCode);
     expect(section).toContain("conseq-l4-retry.md");
@@ -126,7 +136,7 @@ describe("what we cannot claim", () => {
 
   it("names the weakest language with at least three cases, not a one-case sample", () => {
     const inputs = loadJudgeInputs(EVIDENCE);
-    const section = renderJudgeSummary(inputs).split("## 4. What we cannot claim")[1];
+    const section = renderJudgeSummary(inputs).split("## 5. What we cannot claim")[1];
     const weakest = inputs.current.summary.tasks.byLanguage
       .filter((l) => l.rate < 1 && l.total >= 3)
       .sort((a, b) => a.rate - b.rate)[0];

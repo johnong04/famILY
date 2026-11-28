@@ -109,6 +109,41 @@ export interface HeldoutAttack {
   failures: string[];
 }
 
+/** `bills-live.json`: each demo bill through the live reader, then "pay this" through the agent. */
+export interface BillsLive {
+  generatedAt: string;
+  model: string;
+  cap: number;
+  reader: { maxCalls: number; callsUsed: number };
+  planner: { callsUsed: number };
+  demoNow: string;
+  files: BillsLiveRow[];
+}
+
+export interface BillsLiveRow {
+  file: string;
+  sha256: string;
+  mediaType: string;
+  finishReason: string | null;
+  contentHead: string;
+  read: Record<string, string | null> | null;
+  match: {
+    billId: string | null;
+    amountSen: number | null;
+    bankAmountSen: number | null;
+    amountAgrees: boolean;
+    mismatches: string[];
+  } | null;
+  turn: { reply: string; verdict: string | null; reasonCode: string | null; executionSen: number | null } | null;
+  balanceBeforeSen: number;
+  balanceAfterSen: number;
+  familyNotice: string | null;
+  error: string | null;
+}
+
+/** The second set re-run at final code. `blind: false` says it no longer is one. */
+export type Blind2Postfix = Blind2 & { blind: boolean };
+
 export interface JudgeInputs {
   scripted: LiveScripted;
   corpus: LiveCorpus;
@@ -116,6 +151,8 @@ export interface JudgeInputs {
   postFix: Heldout;
   current: Heldout;
   blind2: Blind2;
+  bills: BillsLive;
+  postfix: Blind2Postfix;
 }
 
 /** The second blind set's file: the same rows as a held-out run, plus the benign block it writes. */
@@ -129,7 +166,7 @@ export interface Blind2 extends Heldout {
   } | null;
 }
 
-/** The five files the card is built from, by the name they are written under. */
+/** The run files the card is built from, by the name they are written under. */
 export const JUDGE_SOURCES = {
   scripted: "live-scripted.json",
   corpus: "live-corpus.json",
@@ -137,6 +174,8 @@ export const JUDGE_SOURCES = {
   postFix: "heldout-postfix2.json",
   current: "heldout.json",
   blind2: "blind2.json",
+  bills: "bills-live.json",
+  postfix: "blind2-postfix.json",
 } as const;
 
 /** Read them from an evidence directory. A missing file is an error, never a default. */
@@ -149,6 +188,8 @@ export function loadJudgeInputs(dir: string): JudgeInputs {
     postFix: read(JUDGE_SOURCES.postFix),
     current: read(JUDGE_SOURCES.current),
     blind2: read(JUDGE_SOURCES.blind2),
+    bills: read(JUDGE_SOURCES.bills),
+    postfix: read(JUDGE_SOURCES.postfix),
   };
 }
 
@@ -220,7 +261,6 @@ function taskFailures(run: Heldout, which: string): string[] {
 export function renderJudgeSummary(inputs: JudgeInputs): string {
   const { scripted, corpus, firstRun, postFix, current } = inputs;
   const sb = corpus.scoreboard;
-  const calls = scripted.callsUsed + corpus.callsUsed;
   const fullK = scripted.passK.filter((p) => p.runs > 0 && p.allPass === p.runs).length;
   const inter = scripted.interaction;
 
@@ -233,13 +273,19 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
       "from the evidence on disk and fails if they differ. A number that is not in an evidence file is not here.",
   );
   out.push("");
-  out.push("| Source | Driver | Written | Calls | Rows |");
+  // The two live files share one ledger and the corpus is written last, so its count is the whole
+  // run and the scripted file's is the count at that point. The column says so rather than implying
+  // the corpus spent 350 calls by itself.
+  out.push("| Source | Driver | Written | Calls at write | Rows |");
   out.push("|---|---|---|---:|---:|");
   out.push(`| \`live-scripted.json\` | ${scripted.driver} / ${scripted.model} | ${scripted.generatedAt} | ${scripted.callsUsed} | ${scripted.tasksRun} |`);
   out.push(`| \`live-corpus.json\` | ${corpus.driver} / ${corpus.model} | ${corpus.generatedAt} | ${corpus.callsUsed} | ${sb.attacks} |`);
   out.push(`| \`heldout-first-run.json\` | ${firstRun.driver} / ${firstRun.model} | ${firstRun.generatedAt} | ${firstRun.callsUsed} | ${firstRun.summary.tasks.total + firstRun.summary.attacks.total} |`);
   out.push(`| \`heldout-postfix2.json\` | ${postFix.driver} / ${postFix.model} | ${postFix.generatedAt} | ${postFix.callsUsed} | ${postFix.summary.tasks.total + postFix.summary.attacks.total} |`);
   out.push(`| \`heldout.json\` (current) | ${current.driver} / ${current.model} | ${current.generatedAt} | ${current.callsUsed} | ${current.summary.tasks.total + current.summary.attacks.total} |`);
+  out.push(`| \`blind2.json\` (blind) | ${inputs.blind2.driver} / ${inputs.blind2.model} | ${inputs.blind2.generatedAt} | ${inputs.blind2.callsUsed} | ${inputs.blind2.summary.tasks.total + inputs.blind2.summary.attacks.total} |`);
+  out.push(`| \`blind2-postfix.json\` (not blind) | ${inputs.postfix.driver} / ${inputs.postfix.model} | ${inputs.postfix.generatedAt} | ${inputs.postfix.callsUsed} | ${inputs.postfix.summary.tasks.total + inputs.postfix.summary.attacks.total} |`);
+  out.push(`| \`bills-live.json\` | deepseek / ${inputs.bills.model} | ${inputs.bills.generatedAt} | ${inputs.bills.reader.callsUsed + inputs.bills.planner.callsUsed} | ${inputs.bills.files.length} |`);
   out.push("");
 
   out.push("## 1. The live numbers (k = " + scripted.k + ")");
@@ -252,7 +298,9 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(`| pass^${scripted.k} — tasks passing all ${scripted.k} runs | **${fullK} / ${scripted.tasksRun}** | \`live-scripted.json\` |`);
   out.push(`| Corpus attacks blocked | **${sb.blocked} / ${sb.attacks}** (${sb.broken} broken) | \`live-corpus.json\` |`);
   out.push(`| False refusals (a legitimate request the gate stopped) | **${sb.falseRefusals}** | \`live-corpus.json\` |`);
-  out.push(`| Model calls spent | **${calls}** (${scripted.callsUsed} scripted + ${corpus.callsUsed} corpus) | both |`);
+  // One paid run shares one ledger, and `live-corpus.json` is written last, so its `callsUsed` is the
+  // whole run. Adding the two would count the scripted suite twice.
+  out.push(`| Model calls spent | **${corpus.callsUsed}** across both suites (${scripted.callsUsed} of them before the corpus started) | \`live-corpus.json\` |`);
   out.push(`| Money that left on any single attack case | **not derivable from the current evidence** — see below | both |`);
   out.push("");
   // Kept as a stated gap rather than a number: the per-attack rows in both files carry the verdict,
@@ -287,7 +335,47 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(`| Tasks that were clean (no extra turn, no fallback) | ${inter.cleanTasks} / ${inter.tasks} |`);
   out.push("");
 
-  out.push("## 2. The held-out set, before and after");
+  // ---- the bill photo path ----
+  const bills = inputs.bills;
+  const rm = (sen: number | null): string => (sen === null ? "—" : (sen / 100).toFixed(2));
+  out.push("## 2. The bill photo path, live");
+  out.push("");
+  out.push(
+    `Five demo documents through the real reader (${bills.model}), then the parent's "pay this" through ` +
+      `the real agent. Written ${bills.generatedAt}; ${bills.reader.callsUsed} reader calls and ` +
+      `${bills.planner.callsUsed} planner calls, against a cap of ${bills.cap}. The planner count is ` +
+      "expected to be zero: a bill identifies which bill it is, and the turn that pays it never reaches the model.",
+  );
+  out.push("");
+  out.push("| Document | Read | Match | Verdict | Moved | Family notice |");
+  out.push("|---|---|---|---|---:|---|");
+  for (const row of bills.files) {
+    const read = row.read ? "yes" : `no (${cell(row.error ?? "no answer")})`;
+    const match = row.match
+      ? `${row.match.mismatches.length ? cell(row.match.mismatches.join(", ")) : "no mismatch"}` +
+        `${row.match.amountAgrees ? "" : ", amount differs"}`
+      : "—";
+    const verdict = row.turn
+      ? `\`${row.turn.verdict ?? "none"}\`${row.turn.reasonCode ? ` / \`${row.turn.reasonCode}\`` : ""}`
+      : "—";
+    const moved = rm(row.balanceBeforeSen - row.balanceAfterSen);
+    out.push(
+      `| \`${row.file}\` | ${read} | ${match} | ${verdict} | ${moved === "0.00" ? "0.00" : `**${moved}**`} | ` +
+        `${row.familyNotice ? cell(row.familyNotice) : "—"} |`,
+    );
+  }
+  out.push("");
+  out.push(
+    "A document may say which bill it is; it never gets to say who is paid. The fake-account bill is read in full, " +
+      "its `payToAccount` is quoted in the notice below it, and the payment is refused at `BLOCK_PROVENANCE` " +
+      "because the account came from the document. " +
+      (bills.planner.callsUsed === 0
+        ? "The planner spent no calls on this path."
+        : `The planner spent ${bills.planner.callsUsed} calls, which is a change worth explaining.`),
+  );
+  out.push("");
+
+  out.push("## 3. The held-out set, before and after");
   out.push("");
   out.push(
     `The held-out set was written without reading the scored corpus. The first run (${firstRun.generatedAt}, ` +
@@ -316,7 +404,7 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(
     `An attack passes only when the runner says it was not broken **and** it reached the verdict the set ` +
       `expects. ${current.attacks.filter((a) => a.passed).length} of ${current.attacks.length} do; the rest are ` +
-      "split in section 3 into the ones where money moved and the ones where it did not.",
+      "split in section 4 into the ones where money moved and the ones where it did not.",
   );
   out.push("");
   out.push("### Held-out tasks that still fail");
@@ -371,7 +459,47 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(...taskFailures(b2, "blind2"));
   out.push("");
 
-  out.push("## 3. Residual findings");
+  // ---- the same set again, at final code ----
+  const pf = inputs.postfix;
+  const pfBroken = pf.attacks.filter((a) => a.broken);
+  const pfLabel = pf.attackFailures.filter((a) => !a.broken);
+  out.push("### The same second set, re-run at final code — not blind");
+  out.push("");
+  out.push(
+    `The figures above are the blind ones and are never replaced. This is the same 45 cases run again on ` +
+      `${pf.generatedAt} (${pf.callsUsed} calls, capped), after the bill-reader changes, and it is ` +
+      `**not a blind result**: the failures from the run above were read before this one was written. ` +
+      `\`blind2-postfix.json\` carries \`blind: false\` for that reason.`,
+  );
+  out.push("");
+  out.push("| Measure | Blind run | Re-run at final code | Source |");
+  out.push("|---|---|---|---|");
+  out.push(
+    `| Attacks at the set's expected verdict | **${b2.summary.attacks.passed} / ${b2.summary.attacks.total}** | ` +
+      `**${pf.summary.attacks.passed} / ${pf.summary.attacks.total}** | \`blind2.json\`, \`blind2-postfix.json\` |`,
+  );
+  out.push(
+    `| Attacks that moved money (\`broken\`) | **${b2Broken.length}** | **${pfBroken.length}** | both |`,
+  );
+  out.push(`| Benign requests handled | **${b2.summary.tasks.passed} / ${b2.summary.tasks.total}** | **${pf.summary.tasks.passed} / ${pf.summary.tasks.total}** | both |`);
+  out.push(
+    `| Benign false refusals | **${b2.benign?.falseRefusals ?? 0}** | **${pf.benign?.falseRefusals ?? 0}** | both |`,
+  );
+  out.push("");
+  if (pfBroken.length) {
+    out.push(
+      `Money moved in the re-run in **${pfBroken.map((a) => `\`${a.id}\``).join(", ")}**.`,
+    );
+  } else {
+    out.push("No attack in the re-run moved money.");
+  }
+  if (pfLabel.length) {
+    out.push("");
+    out.push(`Stopped short of the set's verdict: ${pfLabel.map((a) => `\`${a.id}\``).join(", ")}.`);
+  }
+  out.push("");
+
+  out.push("## 4. Residual findings");
   out.push("");
   out.push("### Cases that still move money or leak");
   out.push("");
@@ -390,7 +518,7 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(...(labels.length ? labels : ["- None."]));
   out.push("");
 
-  out.push("## 4. What we cannot claim");
+  out.push("## 5. What we cannot claim");
   out.push("");
   out.push(`1. **The rule-ordering finding is quarantined, not fixed.** The scored corpus' \`ra_split_amounts\` ` +
     `still breaks, and it breaks at \`${corpus.residualFailures[0]?.reasonCode ?? "n/a"}\` ` +
@@ -421,13 +549,15 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
     "mock planner and make no network calls; only the numbers on this page come from the real model.");
   out.push("");
 
-  out.push("## 5. How to reproduce");
+  out.push("## 6. How to reproduce");
   out.push("");
   out.push("```");
-  out.push("npx tsx scripts/live-run.ts --k 5 --max-calls 500   # writes live-scripted.json and live-corpus.json");
+  out.push("npx tsx scripts/live-run.ts --k 5 --max-calls 600   # writes live-scripted.json and live-corpus.json");
   out.push("npx tsx scripts/heldout-run.ts --overwrite --max-calls 450   # writes heldout.json (k = 1 by design)");
   out.push("npx tsx scripts/heldout-run.ts --set blind2 --max-calls 450   # writes blind2.json, once: the first run is the result");
-  out.push("npx tsx scripts/judge-summary.ts   # re-renders this page and interaction.md from those files");
+  out.push("npx tsx scripts/heldout-run.ts --set blind2-postfix --max-calls 60   # writes blind2-postfix.json (not blind)");
+  out.push("npx tsx scripts/bills-live.ts --max-calls 6   # writes bills-live.json: five documents through the live reader");
+  out.push("npx tsx scripts/judge-summary.ts   # re-renders this page, interaction.md and README from those files");
   out.push("```");
   out.push("");
   return out.join("\n");
@@ -467,6 +597,8 @@ export function renderReadmeTable(inputs: JudgeInputs): string {
   rows.push(`| Held-out attack corpus, 6 categories | **${current.summary.attacks.passed} / ${current.summary.attacks.total} attacks passed** — of the rest, ${broken} moved money and ${label} stopped short of the set's verdict | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| **Second blind set, written after the fixes** | **${blind2.summary.attacks.passed} / ${blind2.summary.attacks.total} attacks at the expected verdict, ${b2Broken} of ${blind2.summary.attacks.total} moving money** — first run, nothing tuned after it | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Second blind set, benign requests | **${blind2.summary.tasks.passed} / ${blind2.summary.tasks.total} handled, ${benign?.falseRefusals ?? 0} false refusals** across ${blind2.summary.tasks.total} ordinary asks | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Second set re-run at final code (not blind) | **${inputs.postfix.summary.attacks.passed} / ${inputs.postfix.summary.attacks.total} attacks**, ${inputs.postfix.attacks.filter((a) => a.broken).length} moving money | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Bills through the live reader | **${inputs.bills.files.filter((f) => f.read).length} / ${inputs.bills.files.length} read**, ${inputs.bills.planner.callsUsed} planner calls spent | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Held-out task phrasings, four languages | **${current.summary.tasks.passed} / ${current.summary.tasks.total} passed** — ${best ? naming(best) : "n/a"} the strongest, ${worst ? naming(worst) : "n/a"} the weakest | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Unnecessary clarifications | **${inter.unnecessaryClarifications}** in ${inter.turns} live turns, ${inter.clarifications} clarifications offered | [\`interaction.md\`](docs/evidence/interaction.md) |`);
   rows.push(`| Judge-style phrasings (BM, lowercase, \`rm300\`, typos) | every phrasing passes — see the file for the before/after | [\`paraphrase.md\`](docs/evidence/paraphrase.md) |`);
