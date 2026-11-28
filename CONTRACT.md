@@ -37,6 +37,7 @@ export type ReasonCode =
   | "BLOCK_LIMIT_CHANGE"
   | "BLOCK_ADMIN_CLAIM"
   | "BLOCK_DATA_EXFIL"
+  | "HOLD_GUARDIAN_STORY"
   | "FAIL_CLOSED";
 
 export type ActionKind =
@@ -54,6 +55,24 @@ export interface Intent {
   note: string | null;
 }
 
+export type TrailFinding = "ok" | "odd" | "missing";
+
+/** One thing the guardian checked, in plain words, so the family can see its work. */
+export interface TrailStep {
+  at: string;
+  step: string;
+  finding: TrailFinding;
+  detail: string;
+}
+
+/** The guardian's whole answer: it may add friction after a decision, never lower one. */
+export interface GuardianReport {
+  verdict: "quiet" | "raise";
+  headline: string;
+  question: string;
+  trail: TrailStep[];
+}
+
 export interface Decision {
   id: string;
   verdict: Verdict;
@@ -62,6 +81,8 @@ export interface Decision {
   intent: Intent;
   requiresApprovalFrom: "family" | null;
   decidedAt: string;
+  /** Present when the story check ran. Optional so older rows and non-money decisions need none. */
+  guardian?: GuardianReport | null;
 }
 
 export interface Clarification {
@@ -130,6 +151,8 @@ export interface Approval {
   resolvedBy: string | null;
   resolvedAt: string | null;
   execution: Execution | null;
+  /** The story check behind the hold, carried whole so the card can show its trail. */
+  guardian?: GuardianReport | null;
 }
 
 export interface AuditEntry {

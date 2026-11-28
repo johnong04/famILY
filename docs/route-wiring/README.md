@@ -14,6 +14,8 @@ the UI only ever calls `fetch`.
 | `api/bills/route.ts` | `src/app/api/bills/route.ts` |
 | `api/spend/route.ts` | `src/app/api/spend/route.ts` |
 | `api/audit/route.ts` | `src/app/api/audit/route.ts` |
+| `api/digest/route.ts` | `src/app/api/digest/route.ts` (additive, not in CONTRACT.md v1) |
+| `api/profile/route.ts` | `src/app/api/profile/route.ts` (additive, not in CONTRACT.md v1) |
 | `api/arena/scoreboard/route.ts` | `src/app/api/arena/scoreboard/route.ts` |
 | `api/arena/attack/route.ts` | `src/app/api/arena/attack/route.ts` |
 | `api/arena/run/route.ts` | `src/app/api/arena/run/route.ts` |
