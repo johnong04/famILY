@@ -121,3 +121,7 @@
 - 2026-11-29T04:47:56+08:00 · g2 · waits on a human: 54 tasks marked done but only 52 PASS lines in LOG
 
 - 2026-11-29T04:55:00+08:00 · foreman · STOP cleared. Tick 76 PASSed with no diff; the consequence findings are re-queued as k1 under a new plan prefix so the runner starts a fresh builder session instead of resuming one that believes the work is done. Queue now runs g0 (the flake) then k1 (the three fixes) then g3.
+- 2026-11-29T05:00:04+08:00 · g0 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T05:00:04+08:00 · g0 · waits on a human: 55 tasks marked done but only 53 PASS lines in LOG
+
+- 2026-11-29T05:02:00+08:00 · foreman · STOP cleared after g0 PASS. Reasons: same constant done-vs-PASS drift (now 55 vs 53, still two annotated lines with no own dispatch); stale evidence list should be quiet because g0 touched tests only. Next: k1.

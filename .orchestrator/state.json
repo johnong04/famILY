@@ -1,7 +1,7 @@
 {
-  "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 77,
-  "spend_usd": 2.3538,
+  "session_id": "a7007ca3-0c71-45c9-86f2-4fdd63c86ff4",
+  "tick": 78,
+  "spend_usd": 2.3739,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "g0",
+  "task": "k1",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -19,29 +19,31 @@
   "sessions": {
     "l": "e15506ff-693e-4641-8f20-60ec168564d9",
     "t": "4c658b8b-6732-49e2-b765-dbc25f84fb95",
-    "g": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7"
+    "g": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
+    "k": "a7007ca3-0c71-45c9-86f2-4fdd63c86ff4"
   },
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 6
+    "g": 6,
+    "k": 1
   },
-  "plan": "g",
+  "plan": "k",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 45,
-    "docs/evidence/live-scripted.json": 45,
-    "docs/evidence/paraphrase-before-fix.log": 45,
-    "docs/evidence/paraphrase.md": 45,
-    "docs/evidence/heldout.json": 43,
-    "docs/evidence/heldout-first-run.json": 40,
-    "docs/evidence/heldout-postfix2.json": 37,
-    "docs/evidence/blind2.json": 26,
-    "docs/evidence/bills-live.json": 20,
-    "docs/evidence/blind2-postfix.json": 16,
-    "docs/evidence/blind2-postfix2.json": 13,
-    "docs/evidence/blind2-postfix3.json": 13,
-    "docs/evidence/interaction.md": 8,
-    "docs/evidence/judge-summary.md": 8
+    "docs/evidence/live-corpus.json": 46,
+    "docs/evidence/live-scripted.json": 46,
+    "docs/evidence/paraphrase-before-fix.log": 46,
+    "docs/evidence/paraphrase.md": 46,
+    "docs/evidence/heldout.json": 44,
+    "docs/evidence/heldout-first-run.json": 41,
+    "docs/evidence/heldout-postfix2.json": 38,
+    "docs/evidence/blind2.json": 27,
+    "docs/evidence/bills-live.json": 21,
+    "docs/evidence/blind2-postfix.json": 17,
+    "docs/evidence/blind2-postfix2.json": 14,
+    "docs/evidence/blind2-postfix3.json": 14,
+    "docs/evidence/interaction.md": 9,
+    "docs/evidence/judge-summary.md": 9
   }
 }
