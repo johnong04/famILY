@@ -93,3 +93,5 @@
   gate: consequence review: FIX
 - 2026-11-28T18:39:04+08:00 · t10 · PASS · $0.020 · The card now carries today, all through the generator. src/server/evidence/judgeSummary.ts gained a postfix3 input (JUDGE_SOURCES entry + loader), a sources-table row for blind2-postfix3.json, an unnu
 - 2026-11-28T19:04:02+08:00 · t11 · PASS · $0.011 · 
+- 2026-11-28T19:18:31+08:00 · t11b · FAIL · $0.011 · error: 
+  gate: ve'`, which is planned to become the default in a future major version of Vite:   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
