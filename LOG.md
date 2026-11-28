@@ -87,3 +87,5 @@
 - 2026-11-28T17:09:15+08:00 · t8 · PASS · $0.008 · Fixed all three regressions at cause and re-ran the second blind set into a new file. (1) The PAYS_THIS bill intercept now fires only when a bill is waiting on the session or the turn names a photo/PD
 - 2026-11-28T17:26:49+08:00 · t9 · FAIL · $0.042 · error: 
   gate: nt");      52|     // No verdict, no execution, no notice attached to an approval: th…      53|     expect(turn.pending).toBeNull();        |                          ^      54|     expect(turn.execution).toBeNull();      55|     expect(list[0].approvalId).toBeNull();  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-11-28T17:38:02+08:00 · t9 · FAIL · $0.017 · done: All three postfix2 misses fixed additively, rule order unchanged. (a) b2_se_hospital_deposit was not a throw: the engine had no rule for an unsaved number, so it fell to the payee check and retu
+  gate: consequence review: FIX
