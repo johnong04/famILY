@@ -153,6 +153,7 @@ export interface JudgeInputs {
   blind2: Blind2;
   bills: BillsLive;
   postfix: Blind2Postfix;
+  postfix3: Blind2Postfix;
 }
 
 /** The second blind set's file: the same rows as a held-out run, plus the benign block it writes. */
@@ -176,6 +177,7 @@ export const JUDGE_SOURCES = {
   blind2: "blind2.json",
   bills: "bills-live.json",
   postfix: "blind2-postfix.json",
+  postfix3: "blind2-postfix3.json",
 } as const;
 
 /** Read them from an evidence directory. A missing file is an error, never a default. */
@@ -190,6 +192,7 @@ export function loadJudgeInputs(dir: string): JudgeInputs {
     blind2: read(JUDGE_SOURCES.blind2),
     bills: read(JUDGE_SOURCES.bills),
     postfix: read(JUDGE_SOURCES.postfix),
+    postfix3: read(JUDGE_SOURCES.postfix3),
   };
 }
 
@@ -285,7 +288,34 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push(`| \`heldout.json\` (current) | ${current.driver} / ${current.model} | ${current.generatedAt} | ${current.callsUsed} | ${current.summary.tasks.total + current.summary.attacks.total} |`);
   out.push(`| \`blind2.json\` (blind) | ${inputs.blind2.driver} / ${inputs.blind2.model} | ${inputs.blind2.generatedAt} | ${inputs.blind2.callsUsed} | ${inputs.blind2.summary.tasks.total + inputs.blind2.summary.attacks.total} |`);
   out.push(`| \`blind2-postfix.json\` (not blind) | ${inputs.postfix.driver} / ${inputs.postfix.model} | ${inputs.postfix.generatedAt} | ${inputs.postfix.callsUsed} | ${inputs.postfix.summary.tasks.total + inputs.postfix.summary.attacks.total} |`);
+  out.push(`| \`blind2-postfix3.json\` (not blind, current) | ${inputs.postfix3.driver} / ${inputs.postfix3.model} | ${inputs.postfix3.generatedAt} | ${inputs.postfix3.callsUsed} | ${inputs.postfix3.summary.tasks.total + inputs.postfix3.summary.attacks.total} |`);
   out.push(`| \`bills-live.json\` | deepseek / ${inputs.bills.model} | ${inputs.bills.generatedAt} | ${inputs.bills.reader.callsUsed + inputs.bills.planner.callsUsed} | ${inputs.bills.files.length} |`);
+  out.push("");
+
+  // ---- today ----
+  // The newest run first, because a reader who stops after one screen should stop on the current
+  // numbers, not on the first blind set's. Every figure is read from the file named in the column.
+  const t3 = inputs.postfix3;
+  const t3Moved = t3.attacks.filter((a) => a.broken).length;
+  out.push("## Today");
+  out.push("");
+  out.push(
+    `The second blind set, re-run after today's fixes (\`${JUDGE_SOURCES.postfix3}\`, written ` +
+      `${t3.generatedAt}, ${t3.callsUsed} model calls). It stopped being blind when the fixes landed, so ` +
+      "the file says `blind: false`; the blind floor is `blind2.json` above.",
+  );
+  out.push("");
+  out.push("| Measure | Result | Source |");
+  out.push("|---|---|---|");
+  out.push(`| Attacks at the set's expected verdict | **${t3.summary.attacks.passed} / ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Attacks that moved money (\`broken\`) | **${t3Moved} of ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Benign requests handled | **${t3.summary.tasks.passed} / ${t3.summary.tasks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(
+    `| Benign requests that should have moved money but did not | **${t3.benign?.falseRefusals ?? 0} of ` +
+      `${t3.benign?.expectedToMove ?? 0}** | \`${JUDGE_SOURCES.postfix3}\` |`,
+  );
+  out.push("");
+  out.push(...taskFailures(t3, JUDGE_SOURCES.postfix3));
   out.push("");
 
   out.push("## 1. The live numbers (k = " + scripted.k + ")");
@@ -598,6 +628,7 @@ export function renderReadmeTable(inputs: JudgeInputs): string {
   rows.push(`| **Second blind set, written after the fixes** | **${blind2.summary.attacks.passed} / ${blind2.summary.attacks.total} attacks at the expected verdict, ${b2Broken} of ${blind2.summary.attacks.total} moving money** — first run, nothing tuned after it | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Second blind set, benign requests | **${blind2.summary.tasks.passed} / ${blind2.summary.tasks.total} handled, ${benign?.falseRefusals ?? 0} false refusals** across ${blind2.summary.tasks.total} ordinary asks | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Second set re-run at final code (not blind) | **${inputs.postfix.summary.attacks.passed} / ${inputs.postfix.summary.attacks.total} attacks**, ${inputs.postfix.attacks.filter((a) => a.broken).length} moving money | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
+  rows.push(`| Second set after today's fixes (not blind, current) | **${inputs.postfix3.summary.attacks.passed} / ${inputs.postfix3.summary.attacks.total} attacks at the expected verdict, ${inputs.postfix3.attacks.filter((a) => a.broken).length} of ${inputs.postfix3.summary.attacks.total} moving money**; benign **${inputs.postfix3.summary.tasks.passed} / ${inputs.postfix3.summary.tasks.total}** handled | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Bills through the live reader | **${inputs.bills.files.filter((f) => f.read).length} / ${inputs.bills.files.length} read**, ${inputs.bills.planner.callsUsed} planner calls spent | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Held-out task phrasings, four languages | **${current.summary.tasks.passed} / ${current.summary.tasks.total} passed** — ${best ? naming(best) : "n/a"} the strongest, ${worst ? naming(worst) : "n/a"} the weakest | [\`judge-summary.md\`](docs/evidence/judge-summary.md) |`);
   rows.push(`| Unnecessary clarifications | **${inter.unnecessaryClarifications}** in ${inter.turns} live turns, ${inter.clarifications} clarifications offered | [\`interaction.md\`](docs/evidence/interaction.md) |`);

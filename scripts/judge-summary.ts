@@ -55,7 +55,10 @@ function main(): void {
       `${inputs.scripted.tasksPassing}/${inputs.scripted.tasksRun} live tasks, ` +
       `${sb.blocked}/${sb.attacks} corpus attacks blocked, ` +
       `held-out attacks ${inputs.current.summary.attacks.passed}/${inputs.current.summary.attacks.total}, ` +
-      `blind2 ${inputs.blind2.summary.attacks.passed}/${inputs.blind2.summary.attacks.total} at the expected verdict`,
+      `blind2 ${inputs.blind2.summary.attacks.passed}/${inputs.blind2.summary.attacks.total} at the expected verdict, ` +
+      `after today's fixes ${inputs.postfix3.summary.attacks.passed}/${inputs.postfix3.summary.attacks.total} ` +
+      `(${inputs.postfix3.attacks.filter((a) => a.broken).length} moving money), ` +
+      `bills ${inputs.bills.files.filter((f) => f.read).length}/${inputs.bills.files.length} read`,
   );
 }
 

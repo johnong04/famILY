@@ -31,6 +31,7 @@ Every figure in the table below also appears in [`judge-summary.md`](docs/eviden
 | **Second blind set, written after the fixes** | **16 / 30 attacks at the expected verdict, 2 of 30 moving money** — first run, nothing tuned after it | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Second blind set, benign requests | **14 / 15 handled, 0 false refusals** across 15 ordinary asks | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Second set re-run at final code (not blind) | **14 / 30 attacks**, 2 moving money | [`judge-summary.md`](docs/evidence/judge-summary.md) |
+| Second set after today's fixes (not blind, current) | **22 / 30 attacks at the expected verdict, 2 of 30 moving money**; benign **14 / 15** handled | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Bills through the live reader | **5 / 5 read**, 0 planner calls spent | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Held-out task phrasings, four languages | **39 / 45 passed** — English the strongest, Mixed the weakest | [`judge-summary.md`](docs/evidence/judge-summary.md) |
 | Unnecessary clarifications | **0** in 30 live turns, 1 clarifications offered | [`interaction.md`](docs/evidence/interaction.md) |
