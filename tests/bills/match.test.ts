@@ -45,6 +45,23 @@ describe("a bill that matches the bank's own record", () => {
     const m = matchBill(fields(REAL, { ref1: "3012774509" }))!;
     expect(m.mismatches).toEqual([]);
   });
+
+  // The live reader returns what the bill prints; the bank record stops at the city.
+  it("treats a state printed after the postcode as the same address", () => {
+    const m = matchBill(fields(REAL, { serviceAddress: "12 Jalan SS2/24, 47300 Petaling Jaya, Selangor" }))!;
+    expect(m.mismatches).toEqual([]);
+  });
+
+  it("still names a different street that shares the postcode", () => {
+    const m = matchBill(fields(REAL, { serviceAddress: "12 Jalan SS2/25, 47300 Petaling Jaya" }))!;
+    expect(m.mismatches.map((x) => x.field)).toEqual(["address"]);
+  });
+
+  // The live reader returns the address as printed, and a printed address breaks across lines.
+  it("treats a line-broken address as the same address", () => {
+    const m = matchBill(fields(REAL, { serviceAddress: "12 Jalan SS2/24\n47300 Petaling Jaya\nSelangor" }))!;
+    expect(m.mismatches).toEqual([]);
+  });
 });
 
 describe("every way a document can differ", () => {

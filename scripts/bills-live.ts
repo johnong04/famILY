@@ -50,6 +50,9 @@ interface Row {
   file: string;
   sha256: string;
   mediaType: string;
+  /** What the model returned: without these a null read is an unexplained null. */
+  finishReason: string | null;
+  contentHead: string;
   read: BillFields | null;
   match: {
     billId: string | null;
@@ -75,7 +78,11 @@ async function main(): Promise<void> {
   const model = process.env.DEEPSEEK_MODEL || "deepseek-flash";
   let readerCalls = 0;
 
-  const raw = liveCall();
+  const meta = { finishReason: null as string | null, contentHead: "" };
+  const raw = liveCall(process.env, (m) => {
+    meta.finishReason = m.finishReason;
+    meta.contentHead = m.contentHead;
+  });
   const call: LiveCall = async (body) => {
     if (readerCalls >= maxCalls) throw new Error(`reader call cap of ${maxCalls} reached`);
     readerCalls += 1;
@@ -102,6 +109,8 @@ async function main(): Promise<void> {
       file: file.name,
       sha256,
       mediaType: file.mediaType,
+      finishReason: null,
+      contentHead: "",
       read: null,
       match: null,
       turn: null,
@@ -112,10 +121,20 @@ async function main(): Promise<void> {
     };
 
     try {
-      const fields = await readBill({ sha256, base64: bytes.toString("base64"), mediaType: file.mediaType, call });
+      meta.finishReason = null;
+      meta.contentHead = "";
+      const fields = await readBill({
+        sha256,
+        base64: bytes.toString("base64"),
+        mediaType: file.mediaType,
+        call,
+        onError: (message) => {
+          row.error = message;
+        },
+      });
       row.read = fields;
       if (!fields) {
-        row.error = "reader returned no fields (unparseable or HTTP failure)";
+        row.error ??= "reader returned no fields (unparseable answer)";
       } else {
         const match = matchBill(fields);
         if (match) {
@@ -141,6 +160,10 @@ async function main(): Promise<void> {
     } catch (err) {
       row.error = err instanceof Error ? err.message : String(err);
     }
+
+    // Set even when the read threw: an empty-content or HTTP failure still names what came back.
+    row.finishReason = meta.finishReason;
+    row.contentHead = meta.contentHead;
 
     row.balanceAfterSen = balance();
     rows.push(row);

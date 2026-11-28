@@ -36,6 +36,17 @@ export interface World {
 const digits = (s: string | null | undefined): string => (s ?? "").replace(/\D/g, "");
 const flat = (s: string | null | undefined): string => (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+/**
+ * A bill prints the state after the postcode; the bank's record stops at the city. That is the same
+ * address, so the comparison stops at the postcode too. Without a postcode the whole string counts.
+ */
+const addressKey = (s: string | null | undefined): string => {
+  // The reader returns the address as printed, sometimes across lines, so `.` (which stops at a
+  // newline) is not enough here.
+  const upToPostcode = /^([\s\S]*?\b\d{5}\b)/.exec((s ?? "").toLowerCase());
+  return flat(upToPostcode ? upToPostcode[1] : s);
+};
+
 /** "2026-11" + 1 = "2026-12". Plain arithmetic, because a period is YYYY-MM and nothing else. */
 function nextPeriod(period: string): string | null {
   const m = /^(\d{4})-(\d{2})$/.exec(period);
@@ -92,7 +103,7 @@ export function matchBill(fields: BillFields, w: World = { payees: getBank().pay
     );
   }
 
-  if (lastPaid?.address && flat(fields.serviceAddress) !== flat(lastPaid.address)) {
+  if (lastPaid?.address && addressKey(fields.serviceAddress) !== addressKey(lastPaid.address)) {
     add(
       "address",
       `The bill is for ${fields.serviceAddress ?? "no address"}, but your last bill was for ${lastPaid.address}.`,
