@@ -2,7 +2,7 @@
 
 A money agent for a parent, with the family as the checker. Built for the **2026 Shenzhen International FinTech Competition (FinTechathon)**, International Track, **Topic A** - conversational bookkeeping, budgeting and bill management.
 
-> **Start here, state of the world.** `docs/morning-brief.md` — the headline numbers, what changed most recently, what this deck must not claim, and the known gaps in order. `docs/evidence/judge-summary.md` — every figure, generated from the JSON. `docs/qa-sheet.md` — the twelve hardest judge questions with true answers. `docs/demo-script.md` — the recording shot list. `docs/architecture/` — the one-page diagram for judges. `WORKLOG.backend.md`, `LOG.md` and `RUN-DECISIONS.md` — what was built, when each gate passed, and why each judgement call was made.
+> **Start here.** `STATE.md` — HEAD, freeze status, the numbers, the open items and the claims the deck must not make; it is rewritten each session, not appended to. Then: `docs/evidence/judge-summary.md` — every figure, generated from the JSON. `docs/qa-sheet.md` — the twelve hardest judge questions with true answers. `docs/demo-script.md` — the recording shot list. `docs/architecture/` — the one-page diagram for judges. `WORKLOG.backend.md`, `LOG.md` and `RUN-DECISIONS.md` — what was built, when each gate passed, and why each judgement call was made.
 
 ## 1. Overview
 

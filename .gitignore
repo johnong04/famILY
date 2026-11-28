@@ -39,3 +39,4 @@ tsconfig.tsbuildinfo
 .orchestrator/heldout.log
 .orchestrator/live-k5.log
 .orchestrator/tick-out.log
+CLAUDE.local.md

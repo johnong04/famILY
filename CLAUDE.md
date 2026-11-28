@@ -1,40 +1,60 @@
-# famILY — build session instructions
+@AGENTS.md
 
-Hackathon build with a hard deadline: **2026-10-20 23:59 Beijing (UTC+8) = MYT**. Read [SPEC.md](SPEC.md) first; it is the locked spec (decided with John). **Start here:** read SPEC.md (incl. *Competition context*), then the scope section below. Scaffold is done; UI work waits for John's go (no up-front plan needed). Work with John interactively: plan briefly, then build; do not re-open decisions in SPEC.md without saying why.
+# famILY — build and demo instructions
+
+A money agent for a parent, with the family as the checker. 2026 Shenzhen FinTechathon, International
+Track, Topic A. Finishing now: the graded artefact is a **15-minute presentation of a recording**, so a
+number that is not in `docs/evidence/` does not go on a slide.
+
+**Read `STATE.md` first.** It carries the current HEAD, the freeze status, the numbers and what the deck
+must not claim. Everything below is standing rules, not news.
 
 ## Non-negotiables
-- **Mock bank only.** No real credentials, real money or real PII anywhere. Never commit secrets: keys live in `.env` (gitignored), keep `.env.example` current.
-- **The LLM proposes, code decides.** Money moves only through the deterministic policy engine. Provenance rule: payee/amount only from the user's typed turn or the saved-payee list. Fail closed on any error.
-- **Write the policy engine and its tests FIRST (red, then green)**; the attack suite runs against the engine without needing the LLM.
-- **Do not claim the gate is novel** in any doc (banks, Visa, Mastercard, Google AP2 ship limits/approvals). The edge is execution, the user, and measured results.
-- **Report attack results honestly**, including residual failures. No "100% safe".
-- Mock-LLM fallback must exist so the demo and tests never depend on the network.
 
-## Stack
-Next.js 16 + Vercel AI SDK (`ai` v7, `@ai-sdk/deepseek`) + zod 4 + SQLite/libsql + Vitest, TypeScript throughout. **Versions: install latest stable via the package manager and commit the lockfile. `ai` is v7 and older (v5/6) memory is stale, so check the installed version's docs with context7 before writing AI SDK code, and again whenever a call errors.** LLM: DeepSeek V4 Flash via API (key in `.env`).
+- **Mock bank only.** No real credentials, money or PII. Keys live in `.env` (gitignored).
+- **The LLM proposes, code decides.** Money moves only through the deterministic policy engine.
+  Payee and amount come only from the parent's typed turn or the saved list. Fail closed on error.
+- **Do not claim the gate is novel.** Banks and card networks ship limits and approvals. The edge is
+  execution, the user, and measured results.
+- **Report attacks honestly**, residual failures included. No "100% safe", no "compliant".
+- **The mock path must work with no network and no key.** The demo and every test run on it.
+- **Sentence case, plain words.** No em dashes, no corporate filler, contractions welcome.
 
-## Scope discipline (7 hours)
-Order in SPEC.md "Build order". Core gate, then agent loop, then UI, then Arena + attack suite, then artifacts. Cut polish before cutting the Arena or the tests. Stretch (on-chain anchoring) last, only with spare hours.
+## Working rules now (the tree is frozen)
 
-## Artifacts
-Six deliverables (tech doc, deck, demo video, code+README, security self-assessment, execution evidence). Keep `docs/` for the tech document, security self-assessment, and execution evidence (attack results + audit log), written from real run output.
+- Code is frozen at the HEAD in `STATE.md`. Do not edit `src/**`, `tests/**` or `scripts/**` without an
+  explicit task from John; a doc edit is not an exception to that, it is a different permission.
+- **Tests never touch the network.** The live-model scripts (`scripts/live-run.ts`, `heldout-run.ts`,
+  `arena-live.ts`) each take a call cap and print the count they used. A live run with no cap is a bug.
+- **Evidence is generated, not written.** `scripts/evidence.ts` (offline) and `scripts/judge-summary.ts`
+  (the numbers card and the README table). If a figure cannot be generated, it does not get quoted.
+- `next dev` exits on start to show a Next.js security advisory. Use `npm run build && npm start` for
+  anything a person will look at.
+- Never commit `.env`; never push without being asked.
 
-## Notes
-- Competition source files and the decision log live in C:/Users/USER/Documents/GitHub/hack-ideation/ideas/fintechathon-2026/ (see SPEC.md). Append a one-line dated entry to its `log.md` after each major milestone.
-- AI SDK fallback: if `ai` v7 friction exceeds ~20 minutes, call DeepSeek through its OpenAI-compatible endpoint with a plain fetch tool-calling loop; the LLM only proposes typed intents, so this is small.
+## Where things are
 
-## Two builders, one repo — scope (read before touching any file)
-Two agents build in parallel. **Frontend = Claude Code** (this repo, branch `main`). **Backend = Hermes** (separate git worktree, branch `backend`). They meet only at `CONTRACT.md` + `src/lib/contract.ts` (written by Hermes; **frozen v1**: no field, shape, status-code or integer-sen change by anyone without John).
-
-| Owner | Paths |
+| Need | File |
 |---|---|
-| Frontend (Claude) | `src/app/**` (pages and `api/**` stubs), `src/components/**`, `public/**`, `src/styles/**`, `src/lib/mock/**`, `tests/smoke.test.ts`, `DESIGN.md`, `.impeccable/**`, `WORKLOG.frontend.md` |
-| Backend (Hermes) | `src/server/**`, `tests/**` (except smoke), `scripts/**`, `.orchestrator/**`, `src/lib/contract.ts`, `CONTRACT.md`, `WORKLOG.backend.md` |
-| John | `docs/**`, deck, video, registration, `SPEC.md`, `README.md`, this file |
-| Shared, one-time | Scaffold (`package.json`, lockfile, configs) is Claude's, committed first. After that **only Hermes adds dependencies** (it needs `ai`, `@ai-sdk/deepseek`, libsql); Claude asks John before any new dep. |
+| Current state, freeze, numbers, banned claims | `STATE.md` |
+| The numbers card, generated | `docs/evidence/judge-summary.md` |
+| The recording runbook | `docs/demo-script.md` |
+| The twelve hardest questions and true answers | `docs/qa-sheet.md` |
+| The architecture picture | `docs/architecture/famILY-architecture.html` |
+| What was built, when, and why | `WORKLOG.backend.md`, `LOG.md`, `RUN-DECISIONS.md` |
+| The frozen interface | `CONTRACT.md`, `src/lib/contract.ts` |
+| Task scope for Topic A | `SPEC.md`, `PRODUCT.md` |
+| Competition rules, judges, dates | `C:\Users\USER\Documents\GitHub\hack-ideation` |
 
-Rules: never edit a path you don't own; if a foreign file must change, say so in one line and work around it. Frontend API route files are STUBS served from `src/lib/mock/` and start with `// STUB — replaced by the real backend at merge. Shape frozen by CONTRACT.md v1.`; the UI must change nothing above `fetch` when stubs are swapped for real handlers (merge: backend's `src/app/api/**` wins).
-**Work logs, append-only, one owner each (so merges never conflict):** frontend → `WORKLOG.frontend.md`, backend → `WORKLOG.backend.md`. One dated line per milestone: what landed, files touched, anything the other side must know. Read the other's log before starting a task.
-**Finding the contract:** it may land on `main` or only on branch `backend`; check `git show backend:CONTRACT.md` as well as the working tree. Never invent it.
-**UI work:** John gave the go 2026-10-20 (comps first: 3 HTML mocks in `.impeccable/comps/`, John picks, then build). UI deadline 21:30 MYT.
-Commit small, on your own branch; never `git add -A` files you don't own; never commit `.env`.
+## Stack, as actually built
+
+Next.js 16.4.2 (App Router), React 19, TypeScript throughout, zod 4, Vitest, Tailwind. The model driver
+is a **plain fetch tool-calling loop** against DeepSeek's OpenAI-compatible endpoint
+(`src/server/agent/llm.ts`), not the AI SDK; a deterministic mock driver is selected by `APP_LLM=mock`.
+Policy engine: `src/server/policy/engine.ts`, pure, no model, no network, one reason code per decision.
+
+## History, one line
+
+Until 2026-11-27 this file described a two-builder split (UI in Claude Code, backend in a Hermes worktree,
+merging at `CONTRACT.md`). That is over: one tree, one contract, and the work now is the recording and
+the deck.
