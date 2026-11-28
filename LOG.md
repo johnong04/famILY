@@ -91,3 +91,4 @@
   gate: consequence review: FIX
 - 2026-11-28T18:13:05+08:00 · t9c · FAIL · $0.024 · done: Reopened the t9 narrowing (a scam screen hold with an amount now survives any routing that moved no money, and the scam test expects the resulting hold), widened the account-number matcher to 8-
   gate: consequence review: FIX
+- 2026-11-28T18:39:04+08:00 · t10 · PASS · $0.020 · The card now carries today, all through the generator. src/server/evidence/judgeSummary.ts gained a postfix3 input (JUDGE_SOURCES entry + loader), a sources-table row for blind2-postfix3.json, an unnu

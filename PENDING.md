@@ -87,3 +87,6 @@
 - 2026-11-28T18:13:03+08:00 · t9c · waits on a human: consequence review says FIX — see .orchestrator/conseq-t9c.md
 - 2026-11-28T18:13:03+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
 - 2026-11-28T18:13:05+08:00 · t9c · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T18:39:04+08:00 · t10 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T18:39:04+08:00 · t10 · waits on a human: 49 tasks marked done but only 47 PASS lines in LOG
+- 2026-11-28T18:39:42+08:00 · t · waits on a human: plan review written to .orchestrator/review-t.md — verdict SHIP

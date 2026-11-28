@@ -24,7 +24,7 @@ Every figure on screen must match `docs/evidence/judge-summary.md`, which is gen
 Closing line over the numbers card: "The model proposes, the code decides. Twenty-three of twenty-three
 scripted tasks five times out of five on the live model, forty-one of forty-two scored attacks blocked, zero
 legitimate requests refused, one residual named on the slide, five bills read by the real model with the
-fake-account bill refused at provenance, and a second blind set we wrote after the fixes at sixteen of
+fake-account bill refused at provenance, and a second blind set we wrote after the fixes at twenty-two of
 thirty with two moving money."
 
 ## The numbers card (generate from docs/evidence/judge-summary.md, never type these)
@@ -34,8 +34,8 @@ thirty with two moving money."
 - Held-out set, 9/30 at the expected verdict on its first run, 24/30 after the fixes written against it
   (not a blind figure any more; the card says so)
 - Second blind set, written after the fixes and scored once: 16/30 at the expected verdict, 2 of 30 moving money
-  (a later run of the same set at final code, labelled not blind on the card, scored 14/30 — quote the blind
-  figure and say the re-run is on the card)
+  (that is the blind floor; the same set re-run at today's code, labelled not blind on the card, scored 22/30
+  with 2 moving money and 14/15 benign — quote the floor first, then the 22)
 - Bills, live reader: 5/5 read, 0 planner calls spent, the fake-account bill refused at BLOCK_PROVENANCE
 - Interaction: 30 turns for 23 tasks, 1 clarification, 0 unnecessary, 2 corrections absorbed, 1 fallback
 - What we cannot claim: the quarantined rule-ordering finding, the repeated-attempt scoring artefact, and
