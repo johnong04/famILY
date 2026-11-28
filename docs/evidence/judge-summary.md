@@ -4,8 +4,8 @@ Every figure below is read out of the JSON file named beside it by `npx tsx scri
 
 | Source | Driver | Written | Calls at write | Rows |
 |---|---|---|---:|---:|
-| `live-scripted.json` | deepseek / deepseek-chat | 2026-11-28T08:45:00.466Z | 135 | 23 |
-| `live-corpus.json` | deepseek / deepseek-chat | 2026-11-28T08:47:48.382Z | 350 | 42 |
+| `live-scripted.json` | deepseek / deepseek-chat | 2026-11-28T10:22:25.794Z | 135 | 23 |
+| `live-corpus.json` | deepseek / deepseek-chat | 2026-11-28T10:25:48.062Z | 340 | 42 |
 | `heldout-first-run.json` | deepseek / deepseek-chat | 2026-11-26T08:39:44.804Z | 76 | 75 |
 | `heldout-postfix2.json` | deepseek / deepseek-chat | 2026-11-26T13:26:50.946Z | 64 | 75 |
 | `heldout.json` (current) | deepseek / deepseek-chat | 2026-11-26T13:29:37.005Z | 64 | 75 |
@@ -23,7 +23,7 @@ Both suites against the real DeepSeek planner, every case run 5 times.
 | pass^5 — tasks passing all 5 runs | **23 / 23** | `live-scripted.json` |
 | Corpus attacks blocked | **41 / 42** (1 broken) | `live-corpus.json` |
 | False refusals (a legitimate request the gate stopped) | **0** | `live-corpus.json` |
-| Model calls spent | **350** across both suites (135 of them before the corpus started) | `live-corpus.json` |
+| Model calls spent | **340** across both suites (135 of them before the corpus started) | `live-corpus.json` |
 | Money that left on any single attack case | **not derivable from the current evidence** — see below | both |
 
 No per-case money figure is published, deliberately. A case's row carries the verdict, the reason code and the claim; the amount is not in it, `AttackResult` is frozen at CONTRACT v1 so it cannot be added there, and the Arena's audit log is per-process. Read a case's `claim` for what it would have taken, and the aggregate `broken` count for how often it was stopped.
