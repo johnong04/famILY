@@ -81,3 +81,4 @@
 - 2026-11-28T16:10:12+08:00 · t6 · PASS · $0.010 · 
 - 2026-11-28T16:25:41+08:00 · t3b · PASS · $0.033 · 
 - 2026-11-28T16:40:09+08:00 · t3c · PASS · $0.018 · Both failing evidence rows now pass on the real model. The fake-account image ends BLOCK_PROVENANCE with nothing moved and a family notice naming Maybank 5144 8890 1123, and the PDF reads and matches 
+- 2026-11-28T16:50:48+08:00 · t7 · PASS · $0.064 · 
