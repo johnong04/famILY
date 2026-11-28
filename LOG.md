@@ -73,3 +73,5 @@
 - 2026-11-28T15:13:32+08:00 · t1 · PASS · $0.031 · 
 - 2026-11-28T15:20:42+08:00 · t2 · PASS · $0.035 · Family card now carries the evidence a person needs before money moves, and never shows a raw reason code. Six optional Approval fields (turnText, payeeMasked, lastSentSen, lastSentAt, todayCount, tod
 - 2026-11-28T15:32:00+08:00 · t4 · PASS · $0.057 · Scam tip card and family alert. New src/server/scam/{tips,classify,notice}.ts: eight fixed types with reviewed advice and a general fallback; keyword classifier offline (reuses the gate's vocabulary t
+- 2026-11-28T15:49:00+08:00 · t3 · FAIL · $0.074 · error: 
+  gate: ve'`, which is planned to become the default in a future major version of Vite:   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
