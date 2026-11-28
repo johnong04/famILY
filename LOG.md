@@ -78,3 +78,4 @@
 - 2026-11-28T15:52:32+08:00 · t3 · FAIL · $0.010 · error: 
   gate: ve'`, which is planned to become the default in a future major version of Vite:   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
 - 2026-11-28T16:03:52+08:00 · t3 · PASS · $0.010 · 
+- 2026-11-28T16:10:12+08:00 · t6 · PASS · $0.010 · 
