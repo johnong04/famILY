@@ -71,3 +71,4 @@
 - 2026-11-28T02:12:24+08:00 · l14 · FAIL · $0.023 · error: 
   gate: gister-B1c7OH6V.cjs:22:2188)     at Module.load (node:internal/modules/cjs/loader:1469:32)     at Module._load (node:internal/modules/cjs/loader:1286:12)     at TracingChannel.traceSync (node:diagnostics_channel:322:14)     at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)  Node.js v24.0.0
 - 2026-11-28T15:13:32+08:00 · t1 · PASS · $0.031 · 
+- 2026-11-28T15:20:42+08:00 · t2 · PASS · $0.035 · Family card now carries the evidence a person needs before money moves, and never shows a raw reason code. Six optional Approval fields (turnText, payeeMasked, lastSentSen, lastSentAt, todayCount, tod
