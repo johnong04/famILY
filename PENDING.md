@@ -76,3 +76,4 @@
 - 2026-11-28T16:50:49+08:00 · t7 · waits on a human: 47 tasks marked done but only 45 PASS lines in LOG
 - 2026-11-28T16:51:22+08:00 · t · waits on a human: plan review written to .orchestrator/review-t.md — verdict FIX
 - 2026-11-28T17:04:54+08:00 · t8 · waits on a human: consequence review says FIX — see .orchestrator/conseq-t8.md
+- 2026-11-28T17:04:56+08:00 · t8 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
