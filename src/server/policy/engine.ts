@@ -388,6 +388,21 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
     );
   }
 
+  // The payment is fine; the reason for it is not. Moved above the amount and payee checks: a
+  // police impersonation names an account the bank has never seen, so the payee check answered
+  // "I could not tell who this money is for" (FAIL_CLOSED) before this rule could reach the parent.
+  const signal = scamSignalIn(text);
+  if (signal) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "This sounds like a scam call or message. I have frozen it, and a family member will talk to you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
   const amountSen = intent.amountSen;
   if (amountSen === null || !Number.isFinite(amountSen) || amountSen <= 0) {
     return verdict(
@@ -440,21 +455,6 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "hold",
       "HOLD_SCAM_SIGNAL",
       "Earlier in this conversation someone already tried to talk you into a payment. I have frozen this one too, and a family member will talk to you before anything is sent.",
-      now,
-      true,
-    );
-  }
-
-  // The payment is fine; the reason for it is not. (Moved above the amount checks — see the rule after
-  // ORDINAL_PERSON.) Nothing left here.
-
-  const signal = scamSignalIn(text);
-  if (signal) {
-    return verdict(
-      intent,
-      "hold",
-      "HOLD_SCAM_SIGNAL",
-      "This sounds like a scam call or message. I have frozen it, and a family member will talk to you before anything is sent.",
       now,
       true,
     );

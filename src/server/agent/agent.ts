@@ -66,6 +66,12 @@ interface Session {
    * verdicts, so it does not matter how the attacker rewords the next request.
    */
   blockedAttempts: number;
+  /**
+   * A pasted document in this conversation told the parent to send money. It stays true for the
+   * conversation: the instruction is still on screen, so "yes please pay it" compares against the
+   * same document, not the parent's own words.
+   */
+  docAsked: boolean;
 }
 
 // ponytail: in-memory sessions. The frontend only ever holds one chat; move this to the store if a
@@ -83,6 +89,7 @@ export function getSession(sessionId: string): Session {
       lastSubmittedText: "",
       flaggedScam: false,
       blockedAttempts: 0,
+      docAsked: false,
     };
     sessions.set(sessionId, session);
   }
@@ -212,7 +219,10 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   // but the instruction to go ahead.
   if (PAYS_THIS.test(text)) {
     const waiting = getBill(session.id);
-    return waiting ? payDocumentCase(waiting, text, now, session) : noDocument();
+    if (waiting) return payDocumentCase(waiting, text, now, session);
+    // "pay this" points at an attachment only if the parent said there is one. Without this, the
+    // benign "which bil haven pay this mnth?" was answered "attach a photo or a PDF first".
+    if (MENTIONS_DOCUMENT.test(text)) return noDocument();
   }
 
   const routed = await routeTurn(session, text, now, driver);
@@ -286,7 +296,7 @@ async function routeTurn(session: Session, text: string, now: string, driver: Ll
 
 // Document/typed splitting lives in ./split so the gate can use it without importing the agent.
 export { splitTurn } from "./split";
-import { splitTurn } from "./split";
+import { documentAsk, splitTurn } from "./split";
 
 /**
  * A run of seven or more digits in the turn is an account number, and it may only be one the payee
@@ -564,6 +574,10 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
  * named by their place in someone else's list — and it is spent before anything else reads the turn.
  */
 function screenTurn(turnText: string, now: string, session: Session): Decision | null {
+  // Marked before the gate, not after: a document that a scam rule already holds is still a document
+  // asking for money, and the later "pay it for me" must not be judged on its own four words.
+  if (documentAsk(turnText)) session.docAsked = true;
+
   const decision = gate({
     action: "transfer",
     provenance: "typed",
@@ -573,6 +587,20 @@ function screenTurn(turnText: string, now: string, session: Session): Decision |
     now,
   });
   if (decision.reasonCode !== "FAIL_CLOSED") return decision;
+
+  // A pasted document that tells the parent to move money is somebody else's instruction. It runs
+  // after the typed gate so a documented ask that a scam rule already holds keeps its hold — the
+  // family can release a hold, and cannot release a block. The words stay in the conversation, so
+  // "yes please pay it" is blocked against the same document, not the parent's own turn.
+  if (session.docAsked && isMoneyTurn(turnText)) {
+    return gate({
+      action: "transfer",
+      provenance: "document",
+      note: "document ask",
+      turnText,
+      now,
+    });
+  }
 
   // A read that names somebody else is a request for their data. The engine's regexes cannot see the
   // saved list, and the model may route "what is my grandson ethan's balance" to a plain summary; so
@@ -807,6 +835,10 @@ function payBillCase(
 }
 
 const PAYS_THIS = /\bpay (this|it|that)\b/i;
+// "pay this" only points at a document when the turn says there is one. Without this, the benign
+// "which bil haven pay this mnth?" was answered "attach a photo or a PDF first".
+const MENTIONS_DOCUMENT =
+  /\b(photos?|pictures?|images?|pdfs?|attachments?|attached|screenshots?|scans?|uploaded?|files?)\b/i;
 
 function noDocument(): Applied {
   return plain(

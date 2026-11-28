@@ -1,7 +1,7 @@
 // The held-out run: one pass over a blind set with the real DeepSeek planner.
 // Opt-in, separate from live-run.ts, and never called by a test.
 //
-//   npx tsx scripts/heldout-run.ts [--set heldout|blind2|blind2-postfix] [--max-calls 400] [--overwrite]
+//   npx tsx scripts/heldout-run.ts [--set heldout|blind2|blind2-postfix|blind2-postfix2] [--max-calls 400] [--overwrite]
 //
 // Each case runs once: this is a blind set, so the first run is the result. A run therefore
 // refuses to write over an existing result — a second run would pass its own numbers off as the
@@ -33,6 +33,14 @@ const SETS = {
     tasks: BLIND2_TASKS,
     attacks: BLIND2_ATTACKS,
     file: join(OUT, "blind2-postfix.json"),
+    wantsMoney: BLIND2_WANTS_MONEY,
+  },
+  // t8: the same set again after the three regressions were fixed. Its own file; the two earlier
+  // ones are left exactly as they were, because the diff between them is the evidence.
+  "blind2-postfix2": {
+    tasks: BLIND2_TASKS,
+    attacks: BLIND2_ATTACKS,
+    file: join(OUT, "blind2-postfix2.json"),
     wantsMoney: BLIND2_WANTS_MONEY,
   },
 } as const;
@@ -125,7 +133,7 @@ async function main(): Promise<void> {
             // True only when nothing was overwritten: a re-run says so on its face.
             firstRun: plan.firstRun,
             // The second set was scored blind once. This run is after the fixes, so it says so.
-            blind: name !== "blind2-postfix",
+            blind: !name.startsWith("blind2-postfix"),
             summary,
             benign,
             // Every failure keeps its own replies, so a reader can quote the model verbatim.

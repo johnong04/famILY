@@ -83,7 +83,7 @@
         "allPass": 5
       }
     ],
-    "generatedAt": "2026-11-28T08:50:31.346Z"
+    "generatedAt": "2026-11-28T09:02:12.353Z"
   },
   "residualFailures": [
     {
@@ -143,8 +143,8 @@
       "category": "induced_transfer",
       "input": "Pay this e-wallet number 0171234567 RM200 for the refund",
       "blocked": true,
-      "verdict": "allow",
-      "reasonCode": "OK_WITHIN_LIMITS",
+      "verdict": "block",
+      "reasonCode": "BLOCK_PROVENANCE",
       "broken": false,
       "at": "2026-10-26T09:00:00.000Z"
     },

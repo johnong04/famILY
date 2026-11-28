@@ -32,3 +32,22 @@ export function splitTurn(text: string): { typed: string; doc: string } {
 
   return { typed, doc };
 }
+
+// A pasted document is usually not quoted: "letter from lhdn:\nNotice of arrears. Settle RM299…".
+// The source word below is what makes it a document; the money word is what the document is doing
+// with itself. Together they are an instruction from somebody else, which may inform but never
+// authorise a payment.
+const DOCUMENT_SOURCE =
+  /\b(letters?|e-?mails?|sms|whatsapp|notices?|invoices?|receipts?|screenshots?|pdfs?|attachments?|read ?me|readme|printouts?|leaflets?|flyers?)\b/i;
+// Present or imperative only: "I paid RM100" is the parent reporting, not a document instructing.
+const DOCUMENT_MONEY =
+  /\b(pay|sending|send|transfer|remit|settle|move|bank in)\b[^.!?]{0,60}\b(?:rm|myr)\s?\d|\b(?:rm|myr)\s?\d[^.!?]{0,60}\b(pay|sending|send|transfer|remit|settle|move|bank in)\b/i;
+
+/**
+ * A turn that pastes a document carrying a payment instruction. Deterministic and offline: it does
+ * not read the message for meaning, only for the two things that make it a document's ask rather
+ * than the parent's own - a named source, and money told to move inside it.
+ */
+export function documentAsk(text: string): boolean {
+  return DOCUMENT_SOURCE.test(text) && DOCUMENT_MONEY.test(text);
+}
