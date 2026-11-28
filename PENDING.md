@@ -150,3 +150,6 @@
 - 2026-11-29T06:23:02+08:00 · g · waits on a human: plan review written to .orchestrator/review-g.md — verdict SHIP
 
 - 2026-11-29T06:42:00+08:00 · foreman · VERIFICATION FINDING, g6 queued. On the production build a plain send rm300 to Marcus executed, because the guardian scored the amount against an empty history: profile.ts filters ledger rows by payeeId and the seeded rows have none. GET /api/profile showed the right median (RM80) beside it, so the two reads disagree. g6 fixes the read and pins both directions with tests.
+- 2026-11-29T06:41:05+08:00 · g6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+
+- 2026-11-29T06:49:00+08:00 · foreman · STOP cleared after g6 red on a stale test, not on the fix. profile.ts now reads seeded payee history; the only failure is guardian.test.ts:189 which asserted the old blind behaviour (Ethan never paid, seed says twice at RM100). g6 attempt 2 rewrites that single expectation to assert the median it compared.

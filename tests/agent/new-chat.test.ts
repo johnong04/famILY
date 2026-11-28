@@ -46,15 +46,17 @@ beforeEach(() => {
 
 describe("a new chat cannot wash off the ledger", () => {
   it("still reports sentCount and a median for the payee on the ledger", async () => {
-    // Profile is ledger-only: after a real payment, a cold read of the bank still knows the errand.
+    // Profile is ledger-only: a cold read of the bank already knows the two seeded payments to Ethan,
+    // and after a real payment it knows the third, with no chat history involved either time.
     const { buildProfile } = await import("@/server/guardian/profile");
     const before = buildProfile("2026-10-20T09:00:00.000Z").payees.find((p) => p.payeeId === "p_ethan");
-    expect(before?.sentCount).toBe(0);
+    expect(before?.sentCount).toBe(2);
+    expect(before?.medianAmountSen).toBe(10_000);
 
     await say("s_live", "send RM200 to Ethan");
     const after = buildProfile("2026-10-20T09:00:00.000Z").payees.find((p) => p.payeeId === "p_ethan");
-    expect(after?.sentCount).toBe(1);
-    expect(after?.medianAmountSen).toBe(20_000);
+    expect(after?.sentCount).toBe(3);
+    expect(after?.medianAmountSen).toBe(15_000);
   });
 });
 

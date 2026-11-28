@@ -66,7 +66,8 @@ describe("the guardian only adds friction", () => {
   });
 
   it("turns an allow with an odd story into a hold, and moves no money", () => {
-    // A real RM20 to Ethan sets the household's usual amount for him. RM100 is five times that.
+    // A real RM20 to Ethan inside the day, then RM100: the smaller-payment-before rule is what makes
+    // this story odd, and the seeded ledger is what the amount rule has to compare against.
     expect(transfer.run({ payeeId: "p_ethan", amountSen: 2_000, now: NOW }).executed).toBe(true);
     const afterFirst = balance();
 
@@ -183,11 +184,13 @@ describe("the mock guardian is deterministic and offline", () => {
   });
 
   it("reads the ledger, not the chat, for the amount it compares against", () => {
-    // No payment has ever gone to Ethan in this bank, so the amount check has nothing to compare.
-    // The payee record still says he was paid before, so the payee check is quiet and the report is.
+    // The seeded ledger already paid Ethan RM150 and RM50, so RM100 is compared with that RM100
+    // median rather than reported as missing. Nothing in a chat can change the figure it names.
     const report = consult(baseInput());
     expect(report.verdict).toBe("quiet");
-    expect(report.trail.find((s) => s.step === "Amount")?.finding).toBe("missing");
+    const amount = report.trail.find((s) => s.step === "Amount");
+    expect(amount?.finding).toBe("ok");
+    expect(amount?.detail).toContain("RM100.00");
     expect(report.trail.find((s) => s.step === "Paid before")?.finding).toBe("ok");
   });
 
