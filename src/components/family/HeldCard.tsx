@@ -91,6 +91,7 @@ export function HeldCard({
   now,
   phase,
   primary = true,
+  tip,
   busy,
   error,
   onResolve,
@@ -101,6 +102,8 @@ export function HeldCard({
   phase?: 0 | 1;
   /** Only the first card is the focal object (saffron button, strong border); later ones recede. */
   primary?: boolean;
+  /** The reviewed tip for this turn's scam shape, if the classifier named one. Advice only. */
+  tip?: { label: string; advice: string } | null;
   busy?: boolean;
   error?: string;
   onResolve: (id: string, decision: "approve" | "deny" | "call") => void;
@@ -108,8 +111,11 @@ export function HeldCard({
   const d = a.decision;
   const i = d.intent;
   const scam = d.reasonCode === "HOLD_SCAM_SIGNAL";
-  const canApprove = !scam && i.payeeName != null && i.amountSen != null;
   const calling = a.status === "call";
+  // These two codes need a call first (the route answers 409 otherwise), so Approve appears only
+  // once the family has called. The card and the API must agree, or the button is a lie.
+  const needsCall = scam || d.reasonCode === "HOLD_REPEATED_ATTEMPT";
+  const canApprove = (!needsCall || calling) && i.payeeName != null && i.amountSen != null;
   const leaving = phase !== undefined;
   const today = a.todayCount ?? 0;
 
@@ -154,6 +160,12 @@ export function HeldCard({
             This is the {ordinal(today)} approval today.
             {a.todayTotalSen != null && a.todayTotalSen > 0 && ` ${formatRMText(a.todayTotalSen)} approved since 8am`}
           </p>
+        )}
+        {tip && (
+          <div className="tip">
+            <b>{tip.label}</b>
+            <p>{tip.advice}</p>
+          </div>
         )}
         {d.verdict === "hold" && !leaving && (
           <p className="held-said">
@@ -201,8 +213,31 @@ export function HeldCard({
   );
 }
 
-export function EmptyHeld() {
+/** A tip with no decision behind it: the model chose something that was not a payment. Read only, on purpose. */
+export function NoticeCard({
+  notice,
+}: {
+  notice: { id: string; label: string; summary: string; advice: string };
+}) {
   return (
+    <section className="pnl held rise" aria-live="polite" aria-label="Scam warning" data-notice={notice.id}>
+      <div className="held-l">
+        <div className="held-top">
+          <Chip tone="hold">Scam warning</Chip>
+          <Code>{notice.label}</Code>
+        </div>
+        <p className="why">
+          <b>Mum may be talking to a scammer. Nothing was sent.</b> {notice.summary}
+        </p>
+        <div className="tip">
+          <p>{notice.advice}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function EmptyHeld() {  return (
     <section className="pnl focal held-empty hatch" aria-live="polite">
       <p>Nothing is waiting for you.</p>
       <span>New payments that need a family check will appear here.</span>

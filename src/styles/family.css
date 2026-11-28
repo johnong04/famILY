@@ -4,6 +4,10 @@
 /* The parent's own words: quoted, and set apart so it reads as evidence rather than our summary. */
 .held-said { font-size: 15px; color: var(--text2); max-width: 52ch; }
 .held-said q { color: var(--text); font-style: italic; }
+/* Reviewed advice, set off from the card's own sentence so it reads as a note to the family, not a verdict. */
+.tip { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--r12); background: var(--s1); border: 1px solid var(--hair2); max-width: 58ch; }
+.tip b { font-size: 14px; font-weight: 600; color: var(--text); }
+.tip p { font-size: 14px; line-height: 1.45; color: var(--text2); }
 .held-err { font-size: 14px; color: var(--block); }
 .held-rail .n { transition: background 0.24s var(--ease), border-color 0.24s var(--ease), color 0.24s var(--ease); }
 .held-empty { align-items: flex-start; gap: 6px; padding: 28px; }

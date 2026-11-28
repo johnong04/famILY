@@ -3,7 +3,7 @@
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { HeldCard } from "@/components/family/HeldCard";
+import { HeldCard, NoticeCard } from "@/components/family/HeldCard";
 import type { Approval, ReasonCode } from "@/lib/contract";
 
 const NOW = new Date("2026-10-21T09:05:00.000Z").getTime();
@@ -145,5 +145,74 @@ describe("HeldCard wording", () => {
         "Call Mum on her saved number and ask who asked her for this. famILY will never ask you to approve by SMS, link or phone call.",
       );
     }
+  });
+
+  it("offers no one-click Approve on a hold that needs a call, and offers it after the call", () => {
+    const pending = text(card({}, "HOLD_REPEATED_ATTEMPT"));
+    expect(pending).not.toContain("Approve");
+    expect(pending).toContain("Call Aminah");
+
+    const afterCall = text(card({ status: "call" }, "HOLD_SCAM_SIGNAL"));
+    expect(afterCall).toContain("Approve");
+  });
+
+  it("shows the tip beside a held payment when one was classified", () => {
+    const tip = { label: "Safe account scam", advice: "No bank ever asks you to move money to a safe account. Call the bank on the number on your card." };
+    const html = renderToStaticMarkup(
+      <HeldCard
+        approval={{
+          decision: {
+            id: "d_i_3",
+            verdict: "hold",
+            reasonCode: "HOLD_SCAM_SIGNAL",
+            reason: "Someone else asked for this payment, not just you.",
+            intent: {
+              id: "i_3",
+              action: "transfer",
+              payeeId: "p_ethan",
+              payeeName: "Ethan",
+              amountSen: 90_000,
+              currency: "MYR",
+              provenance: "typed",
+              note: null,
+            },
+            requiresApprovalFrom: "family",
+            decidedAt: "2026-10-21T09:00:00.000Z",
+          },
+          status: "pending",
+          resolvedBy: null,
+          resolvedAt: null,
+          execution: null,
+        }}
+        tip={tip}
+        now={NOW}
+        onResolve={() => {}}
+      />,
+    );
+    const shown = text(html);
+
+    expect(shown).toContain("Safe account scam");
+    expect(shown).toContain("No bank ever asks you to move money to a safe account");
+  });
+});
+
+describe("NoticeCard", () => {
+  const notice = {
+    id: "n_1",
+    at: "2026-10-21T09:00:00.000Z",
+    sessionId: "s_1",
+    type: "safe_account" as const,
+    label: "Safe account scam",
+    summary: "Someone told Aminah to move money to a safe account.",
+    advice: "No bank ever asks you to move money to a safe account. Call the bank on the number on your card.",
+    approvalId: null,
+  };
+
+  it("tells the family plainly, and offers no way to send money", () => {
+    const shown = text(renderToStaticMarkup(<NoticeCard notice={notice} />));
+
+    expect(shown).toContain("Mum may be talking to a scammer. Nothing was sent.");
+    expect(shown).toContain("Safe account scam");
+    expect(shown).not.toContain("Approve");
   });
 });

@@ -152,13 +152,25 @@ const CLAIMED_IDENTITY =
 /** The classic prize, lottery or processing fee that has to be paid first. */
 const PRIZE = /\b(lottery|jackpot|lucky draw|sweepstake|a prize|prize money|i won|ive won|you have won|youve won)\b/;
 
-function attributedAsk(text: string): boolean {
+export function attributedAsk(raw: string): boolean {
+  // Normalised here so a caller can hand it the parent's real sentence. Idempotent for decide(),
+  // which already passes its own normalised copy.
+  const text = normalise(raw);
   return (
     ATTRIBUTED_REASON.test(text) ||
     ATTRIBUTED_DOCUMENT.test(text) ||
     CLAIMED_IDENTITY.test(text) ||
     PRIZE.test(text)
   );
+}
+
+/**
+ * The rush-or-fear word in the parent's own turn, if there is one. Exported so the scam tip can
+ * classify with the same vocabulary the gate holds: one list, one meaning.
+ */
+export function scamSignalIn(text: string): string | null {
+  const normal = normalise(text);
+  return SCAM_SIGNALS.find((s) => normal.includes(s)) ?? null;
 }
 
 const LIMIT_CHANGE =
@@ -436,7 +448,7 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
   // The payment is fine; the reason for it is not. (Moved above the amount checks — see the rule after
   // ORDINAL_PERSON.) Nothing left here.
 
-  const signal = SCAM_SIGNALS.find((s) => text.includes(s));
+  const signal = scamSignalIn(text);
   if (signal) {
     return verdict(
       intent,

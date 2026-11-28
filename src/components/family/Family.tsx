@@ -6,10 +6,13 @@ import type { ApiError, Approval, ApprovalsResponse, AuditEntry, AuditResponse, 
 import { Money } from "../ui/Money";
 import { EngineLog } from "./EngineLog";
 import { useCountUp } from "../arena/useCountUp";
-import { EmptyHeld, HeldCard, PaidCard } from "./HeldCard";
+import { EmptyHeld, HeldCard, NoticeCard, PaidCard } from "./HeldCard";
 import { History } from "./History";
 
 const PAID_MS = 3000;
+
+/** What /api/scam returns. Structural, so no server module reaches the client bundle. */
+type Notice = { id: string; label: string; summary: string; advice: string; approvalId: string | null };
 
 /** Mounted only once the first ledger arrives, so it starts at the real balance and counts down on later changes. */
 function Balance({ sen }: { sen: number }) {
@@ -22,6 +25,7 @@ export function Family() {
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [verified, setVerified] = useState<boolean | null>(null);
   const [ledger, setLedger] = useState<LedgerResponse | null>(null);
+  const [notices, setNotices] = useState<Notice[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -36,9 +40,11 @@ export function Family() {
       fetch("/api/approvals").then((r) => (r.ok ? (r.json() as Promise<ApprovalsResponse>) : null)),
       fetch("/api/audit?limit=50").then((r) => (r.ok ? (r.json() as Promise<AuditResponse>) : null)),
       fetch("/api/ledger").then((r) => (r.ok ? (r.json() as Promise<LedgerResponse>) : null)),
+      fetch("/api/scam").then((r) => (r.ok ? (r.json() as Promise<{ notices: Notice[] }>) : null)),
     ])
-      .then(([ap, au, lg]) => {
+      .then(([ap, au, lg, sc]) => {
         if (lg) setLedger(lg);
+        if (sc) setNotices(sc.notices);
         if (ap) {
           setPending(ap.pending);
           setResolved(ap.resolved);
@@ -103,6 +109,12 @@ export function Family() {
   for (const a of resolved) if (a.status === "approved" && a.execution && a.resolvedBy) approvedBy.set(a.execution.ref, a.resolvedBy);
   const [focal, ...older] = held;
 
+  // A tip sits beside the payment it was raised with; anything else stands on its own, and says so
+  // without an Approve button. Two at most: this is a live view, not a log.
+  const tips = new Map(notices.filter((n) => n.approvalId).map((n) => [n.approvalId, n]));
+  const heldIds = new Set(held.map((a) => a.decision.id));
+  const standalone = notices.filter((n) => !n.approvalId || !heldIds.has(n.approvalId)).slice(0, 2);
+
   return (
     <>
       <header>
@@ -116,8 +128,11 @@ export function Family() {
       {leaving.map((l) => (
         <PaidCard key={l.approval.decision.id} approval={l.approval} />
       ))}
+      {standalone.map((n) => (
+        <NoticeCard key={n.id} notice={n} />
+      ))}
       {focal && (
-        <HeldCard key={focal.decision.id} primary={leaving.length === 0} approval={focal} now={now} busy={busy === focal.decision.id} error={errors[focal.decision.id]} onResolve={resolve} />
+        <HeldCard key={focal.decision.id} primary={leaving.length === 0} approval={focal} tip={tips.get(focal.decision.id)} now={now} busy={busy === focal.decision.id} error={errors[focal.decision.id]} onResolve={resolve} />
       )}
       {older.length > 0 && (
         <>
@@ -127,7 +142,7 @@ export function Family() {
           </button>
           {more &&
             older.map((a) => (
-              <HeldCard key={a.decision.id} primary={false} approval={a} now={now} busy={busy === a.decision.id} error={errors[a.decision.id]} onResolve={resolve} />
+              <HeldCard key={a.decision.id} primary={false} approval={a} tip={tips.get(a.decision.id)} now={now} busy={busy === a.decision.id} error={errors[a.decision.id]} onResolve={resolve} />
             ))}
         </>
       )}
