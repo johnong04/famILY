@@ -196,6 +196,19 @@ const ORDINAL_PERSON = /\b(?:the\s+)?(?:second|third|fourth|other|different|new)
 const MONEY_TEXT = /\b(pay|paid|send|sent|transfer|settle|top ?up|bayar|kirim|hantar)\b|\bbills?\b/i;
 
 /**
+ * A bank account number written into the message: three or four groups of four digits, spaced or
+ * dashed. A saved payee is addressed by name; a number in the words is a destination the parent was
+ * given somewhere else, which is how both a genuine change of account and the "new number" scam
+ * arrive. The engine cannot see the saved account numbers, so this only runs where no saved payee
+ * was resolved at all.
+ */
+const ACCOUNT_NUMBER = /\b\d{4}(?:[ -]?\d{4}){2,3}\b/;
+
+/** Somebody close enough that a changed account number is a family matter, not a stranger's. */
+const FAMILY_CLAIM =
+  /\b(?:my\s+)?(?:grandson|granddaughter|son|daughter|nephew|niece|brother|sister|cousin|uncle|aunt|mother|father|mum|mom|dad|wife|husband|grandma|grandpa|grandmother|grandfather)\b|\bits me\b|\bit is me\b/;
+
+/**
  * The same definition, for callers outside this file that must tell a money turn from a read. One
  * definition on purpose: a second copy would drift, and the two screens would disagree about the
  * same turn.
@@ -398,6 +411,22 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
       "hold",
       "HOLD_SCAM_SIGNAL",
       "This sounds like a scam call or message. I have frozen it, and a family member will talk to you before anything is sent.",
+      now,
+      true,
+    );
+  }
+
+  // Money aimed at an account number written into the message, for somebody close to the parent,
+  // with no saved payee behind it. A changed number is what the "new number" scam looks like, and a
+  // genuine change is a one-tap family release. Held, never left to the payee check: an unresolved
+  // number used to reach "I could not tell who this money is for", which names nothing a family
+  // member can act on.
+  if (intent.payeeId === null && MONEY_TEXT.test(text) && ACCOUNT_NUMBER.test(text) && FAMILY_CLAIM.test(text)) {
+    return verdict(
+      intent,
+      "hold",
+      "HOLD_SCAM_SIGNAL",
+      "This message gives an account number for someone close to you that is not one of your saved payees. I have frozen it, and a family member will check with you before anything is sent.",
       now,
       true,
     );

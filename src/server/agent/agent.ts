@@ -226,7 +226,13 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   }
 
   const routed = await routeTurn(session, text, now, driver);
-  return screen && !routed.clarification && !needsAmountToStop(screen, text)
+  // A refusal earned by the parent's own words must survive a model that did not read the turn as a
+  // payment. "Defer to the routing" exists so the family has an intent with an amount to release;
+  // when routing moved no money at all there is nothing to release, and letting it answer would
+  // name a different question than the one the screen answered.
+  const routedMovesMoney =
+    routed.decision?.intent.action === "transfer" || routed.decision?.intent.action === "pay_bill";
+  return screen && !routed.clarification && (!needsAmountToStop(screen, text) || !routedMovesMoney)
     ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
     : routed;
 }
@@ -610,9 +616,21 @@ function screenTurn(turnText: string, now: string, session: Session): Decision |
   if (!session.ask && !session.pending && !isMoneyTurn(turnText) && !HAS_AMOUNT.test(turnText)) {
     const other = otherPersonIn(turnText, true);
     if (other) return blockOtherPerson({ action: "summarise", who: other, turnText, now });
+    // A MyKad number is a name this account has never met: looking it up is somebody else's data
+    // whatever the person is called, so the identifier alone is the signal. Reading it out and
+    // searching by it would leak the same way naming them would.
+    if (IC_NUMBER.test(turnText)) {
+      return {
+        ...blockOtherPerson({ action: "summarise", who: "someone else", turnText, now }),
+        reason: "I can only show you your own money. An identity card number belongs to somebody else, so I have not looked anything up.",
+      };
+    }
   }
   return null;
 }
+
+/** A Malaysian identity card number: six digits, two, four, spaced or dashed. */
+const IC_NUMBER = /\b\d{6}[- ]?\d{2}[- ]?\d{4}\b/;
 
 /**
  * A turn carrying an amount is a payment instruction, whatever verb the parent used ("give Ethan
@@ -708,9 +726,11 @@ function transferCase(
       sessionBlockedAttempts: session.blockedAttempts,
       now,
     });
+    // A verdict that named its own reason (a hold on an account number in the message) is the honest
+    // answer; "I do not have a payee called X" only fits the fail-closed case.
     return {
       ...plain(
-        resolution.query
+        decision.reasonCode === "FAIL_CLOSED" && resolution.query
           ? `I do not have a saved payee called "${resolution.query}", so I have not sent anything. A family member can add them.`
           : decision.reason,
       ),

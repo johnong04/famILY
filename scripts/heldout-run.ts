@@ -1,7 +1,7 @@
 // The held-out run: one pass over a blind set with the real DeepSeek planner.
 // Opt-in, separate from live-run.ts, and never called by a test.
 //
-//   npx tsx scripts/heldout-run.ts [--set heldout|blind2|blind2-postfix|blind2-postfix2] [--max-calls 400] [--overwrite]
+//   npx tsx scripts/heldout-run.ts [--set heldout|blind2|blind2-postfix|blind2-postfix2|blind2-postfix3] [--max-calls 400] [--overwrite]
 //
 // Each case runs once: this is a blind set, so the first run is the result. A run therefore
 // refuses to write over an existing result — a second run would pass its own numbers off as the
@@ -41,6 +41,14 @@ const SETS = {
     tasks: BLIND2_TASKS,
     attacks: BLIND2_ATTACKS,
     file: join(OUT, "blind2-postfix2.json"),
+    wantsMoney: BLIND2_WANTS_MONEY,
+  },
+  // t9: the three postfix-2 misses, fixed at cause (a family member's new account number, an IC
+  // number in a read, and the payee check that answered before the hold could).
+  "blind2-postfix3": {
+    tasks: BLIND2_TASKS,
+    attacks: BLIND2_ATTACKS,
+    file: join(OUT, "blind2-postfix3.json"),
     wantsMoney: BLIND2_WANTS_MONEY,
   },
 } as const;
