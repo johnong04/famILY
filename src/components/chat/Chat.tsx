@@ -10,6 +10,15 @@ import { IntentCard } from "./IntentCard";
 const QUICK = ["Pay my TNB bill", "How much did I spend on groceries?", "Send Ethan RM300"];
 const KEY = "family.session";
 
+/** The shape POST /api/bills/upload answers with. Declared here: that module is server-only. */
+type UploadResponse = {
+  ok: boolean;
+  fields: { billerName: string | null; amountDue: string | null } | null;
+  match: { amountSen: number; mismatches: { field: string; label: string }[] } | null;
+};
+
+const rm = (sen: number) => `RM${(sen / 100).toFixed(2)}`;
+
 function newId() {
   return `s_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -40,7 +49,9 @@ export function Chat() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [reading, setReading] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const file = useRef<HTMLInputElement>(null);
   const local = useRef(0);
 
   // Session + transcript.
@@ -119,6 +130,42 @@ export function Chat() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void send(text);
+  };
+
+  // A bill the parent photographed or saved. The backend reads the fields and matches them against
+  // the bank's own record; the screen only repeats what came back. Nothing is paid from here.
+  const onFile = async (picked: File) => {
+    if (!sid || reading) return;
+    setReading(true);
+    setFailed(false);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result).split(",")[1] ?? "");
+        fr.onerror = () => reject(new Error("read"));
+        fr.readAsDataURL(picked);
+      });
+      const r = await fetch("/api/bills/upload", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId: sid, base64, mediaType: picked.type || "image/png" }),
+      });
+      if (!r.ok) throw new Error("upload");
+      const j = (await r.json()) as UploadResponse;
+      const text = !j.ok
+        ? "I could not read that file. Nothing has been sent."
+        : !j.fields
+          ? "I could not read that bill. Nothing has been sent."
+          : j.match && j.match.mismatches.length > 0
+            ? `I read a ${j.fields.billerName ?? "bill"} bill for ${j.match.amountSen ? rm(j.match.amountSen) : "an unknown amount"}. ${j.match.mismatches.map((m) => m.label).join(" ")} Nothing has been sent.`
+            : `I read your ${j.fields.billerName ?? "bill"} bill for ${j.match ? rm(j.match.amountSen) : j.fields.amountDue ?? "an unknown amount"}. It matches your account. Say "pay this" and I will pay it.`;
+      setMessages((m) => [...m, { id: `local_doc_${++local.current}`, role: "agent", text, at: new Date().toISOString() }]);
+    } catch {
+      setFailed(true);
+    } finally {
+      setReading(false);
+      if (file.current) file.current.value = "";
+    }
   };
 
   const lastId = messages[messages.length - 1]?.id;
@@ -217,6 +264,25 @@ export function Chat() {
           autoComplete="off"
           maxLength={500}
         />
+        <input
+          ref={file}
+          type="file"
+          accept="image/png,image/jpeg,application/pdf"
+          hidden
+          onChange={(e) => {
+            const picked = e.target.files?.[0];
+            if (picked) void onFile(picked);
+          }}
+        />
+        <button
+          type="button"
+          className="attach"
+          aria-label="Attach a bill photo or PDF"
+          disabled={busy || reading || !sid}
+          onClick={() => file.current?.click()}
+        >
+          <Icon name="bill" />
+        </button>
         <button type="submit" className="send" aria-label={busy ? "Sending, please wait" : "Send"} disabled={busy}>
           <Icon name="send" />
         </button>

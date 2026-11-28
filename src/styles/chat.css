@@ -40,6 +40,10 @@
 .chat .input input:disabled { color: var(--text3); }
 .chat .input .send { border: 0; }
 .chat .input .send:disabled { opacity: 0.7; cursor: default; }
+/* The bill attach button sits beside send: same circle, quieter fill, so it never reads as the action. */
+.chat .input .attach { width: 44px; height: 44px; border-radius: 50%; background: var(--s3); border: 1px solid var(--hair2); color: var(--text2); display: grid; place-items: center; flex: none; cursor: pointer; }
+.chat .input .attach:hover:not(:disabled) { color: var(--text); }
+.chat .input .attach:disabled { opacity: 0.6; cursor: default; }
 
 .budget { margin: 0; background: var(--s2); border: 1px solid var(--hair); border-radius: var(--r20); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .budget .row { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; align-items: baseline; }
@@ -71,4 +75,5 @@
   .chat .opt { font-size: 17px; min-height: 48px; }
   .chat .input { height: 52px; font-size: 17px; padding-left: 20px; }
   .chat .input .send { width: 42px; height: 42px; }
+  .chat .input .attach { width: 42px; height: 42px; }
 }
