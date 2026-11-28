@@ -1,7 +1,7 @@
 {
-  "session_id": "4c658b8b-6732-49e2-b765-dbc25f84fb95",
-  "tick": 71,
-  "spend_usd": 2.2143,
+  "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
+  "tick": 72,
+  "spend_usd": 2.2385,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "t12",
+  "task": "g1",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -18,13 +18,15 @@
   },
   "sessions": {
     "l": "e15506ff-693e-4641-8f20-60ec168564d9",
-    "t": "4c658b8b-6732-49e2-b765-dbc25f84fb95"
+    "t": "4c658b8b-6732-49e2-b765-dbc25f84fb95",
+    "g": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7"
   },
   "plan_ticks": {
     "l": 6,
-    "t": 8
+    "t": 8,
+    "g": 1
   },
-  "plan": "t",
+  "plan": "g",
   "red_streak": 0,
   "stale_repeats": {
     "docs/evidence/live-corpus.json": 40,
