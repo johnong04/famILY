@@ -40,3 +40,4 @@ tsconfig.tsbuildinfo
 .orchestrator/live-k5.log
 .orchestrator/tick-out.log
 CLAUDE.local.md
+docs/deck/*.pdf
