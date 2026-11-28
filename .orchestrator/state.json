@@ -1,7 +1,7 @@
 {
-  "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 85,
-  "spend_usd": 2.5677,
+  "session_id": "ec34252b-c2d3-44b3-950a-35272668c15b",
+  "tick": 86,
+  "spend_usd": 2.5792,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "g6",
+  "task": "g7",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -19,39 +19,32 @@
   "sessions": {
     "l": "e15506ff-693e-4641-8f20-60ec168564d9",
     "t": "4c658b8b-6732-49e2-b765-dbc25f84fb95",
-    "g": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
+    "g": "ec34252b-c2d3-44b3-950a-35272668c15b",
     "k": "a7007ca3-0c71-45c9-86f2-4fdd63c86ff4"
   },
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 13,
+    "g": 1,
     "k": 1
   },
   "plan": "g",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 53,
-    "docs/evidence/live-scripted.json": 53,
-    "docs/evidence/paraphrase-before-fix.log": 53,
-    "docs/evidence/paraphrase.md": 53,
-    "docs/evidence/heldout.json": 51,
-    "docs/evidence/heldout-first-run.json": 48,
-    "docs/evidence/heldout-postfix2.json": 45,
-    "docs/evidence/blind2.json": 34,
-    "docs/evidence/bills-live.json": 28,
-    "docs/evidence/blind2-postfix.json": 24,
-    "docs/evidence/blind2-postfix2.json": 21,
-    "docs/evidence/blind2-postfix3.json": 21,
-    "docs/evidence/interaction.md": 16,
-    "docs/evidence/judge-summary.md": 16,
-    "docs/evidence/audit-log.jsonl": 6,
-    "docs/evidence/paraphrase.json": 6,
-    "docs/evidence/redteam.md": 6,
-    "docs/evidence/arena-live.json": 4,
-    "docs/evidence/audit-sample.jsonl": 4,
-    "docs/evidence/guardian.json": 4,
-    "docs/evidence/metrics.md": 4,
-    "docs/evidence/scoreboard.json": 4
+    "docs/evidence/live-corpus.json": 54,
+    "docs/evidence/live-scripted.json": 54,
+    "docs/evidence/paraphrase-before-fix.log": 54,
+    "docs/evidence/paraphrase.md": 54,
+    "docs/evidence/heldout.json": 52,
+    "docs/evidence/heldout-first-run.json": 49,
+    "docs/evidence/heldout-postfix2.json": 46,
+    "docs/evidence/blind2.json": 35,
+    "docs/evidence/bills-live.json": 29,
+    "docs/evidence/blind2-postfix.json": 25,
+    "docs/evidence/blind2-postfix2.json": 22,
+    "docs/evidence/blind2-postfix3.json": 22,
+    "docs/evidence/arena-live.json": 5,
+    "docs/evidence/audit-sample.jsonl": 5,
+    "docs/evidence/metrics.md": 5
   }
 }

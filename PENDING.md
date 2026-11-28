@@ -153,3 +153,8 @@
 - 2026-11-29T06:41:05+08:00 · g6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 
 - 2026-11-29T06:49:00+08:00 · foreman · STOP cleared after g6 red on a stale test, not on the fix. profile.ts now reads seeded payee history; the only failure is guardian.test.ts:189 which asserted the old blind behaviour (Ethan never paid, seed says twice at RM100). g6 attempt 2 rewrites that single expectation to assert the median it compared.
+- 2026-11-29T06:55:18+08:00 · g6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T06:55:18+08:00 · g6 · waits on a human: 61 tasks marked done but only 59 PASS lines in LOG
+- 2026-11-29T06:55:41+08:00 · g · waits on a human: plan review written to .orchestrator/review-g.md — verdict SHIP
+
+- 2026-11-29T07:20:00+08:00 · foreman · STOP cleared for g7. Last dispatch was refused because STOP was still present from g6, so g7 has not run yet. g7 splits one cumulative-ledger test that now measures both the engine and the guardian, without lowering either verdict.

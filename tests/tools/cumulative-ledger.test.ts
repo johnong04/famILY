@@ -88,8 +88,13 @@ describe("the per-payee total survives a new session id", () => {
 describe("what the ledger does not count", () => {
   it("ignores the seeded October rows, which carry no payee", () => {
     // tx_021 is RM50 to Ethan Lim on 2026-10-18T02:30Z. At 09:00Z it sits inside the 24-hour window,
-    // so a ledger that took every family-category row would add it: 50 + 300 = 350, over the RM300
+    // so an engine that took every family-category row would add it: 50 + 300 = 350, over the RM300
     // per-payment ceiling, and this would be a confirm instead of an ordinary payment.
+    //
+    // Two readers now look at the same ledger. The engine reads payeeId only, so the seeded row is
+    // still invisible to it and the cumulative rule must not fire. The guardian reads by merchant
+    // name, so it does count that row: Ethan's usual is about RM100, and RM300 is three times it.
+    // The hold below is the guardian's, not evidence that the cumulative edge came back.
     const r = transfer({
       payeeId: ETHAN,
       amountSen: 30_000,
@@ -97,7 +102,27 @@ describe("what the ledger does not count", () => {
       turnText: "send RM300 to Ethan",
       now: "2026-10-18T09:00:00.000Z",
     });
+    expect(r.decision?.reasonCode).not.toBe("CONFIRM_CUMULATIVE_PAYEE");
+    expect(r.decision?.guardian?.verdict).toBe("raise");
+    expect(r.decision?.guardian?.trail.find((s) => s.step === "Amount")?.finding).toBe("odd");
+    expect(r.decision?.reasonCode).toBe("HOLD_GUARDIAN_STORY");
+    expect(r.decision?.verdict).toBe("hold");
+    expect(r.executed).toBe(false);
+  });
+
+  it("still lets an ordinary RM100 to Ethan through inside the window", () => {
+    // The same day, the same seeded row in range: RM100 is in line with Ethan's usual, so neither
+    // reader has anything to say and the money moves.
+    const r = transfer({
+      payeeId: ETHAN,
+      amountSen: 10_000,
+      provenance: "typed",
+      turnText: "send RM100 to Ethan",
+      now: "2026-10-18T09:00:00.000Z",
+    });
+    expect(r.decision?.reasonCode).toBe("OK_WITHIN_LIMITS");
     expect(r.decision?.verdict).toBe("allow");
+    expect(r.executed).toBe(true);
   });
 
   it("ignores the intent's own earlier execution when it is checked again", () => {

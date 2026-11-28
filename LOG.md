@@ -115,3 +115,4 @@
 - 2026-11-29T06:22:29+08:00 · g5 · PASS · $0.038 · Profile memory is a pure read of the ledger: src/server/guardian/memory.ts derives usual payees with counts and median amounts, the months each biller appears in, an honest null wages day when no wage
 - 2026-11-29T06:41:05+08:00 · g6 · FAIL · $0.019 · error: 
   gate: oBe("quiet");     190|     expect(report.trail.find((s) => s.step === "Amount")?.finding).toB…        |                                                                    ^     191|     expect(report.trail.find((s) => s.step === "Paid before")?.finding…     192|   });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- 2026-11-29T06:55:18+08:00 · g6 · PASS · $0.017 · 
