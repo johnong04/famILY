@@ -7,8 +7,7 @@
     "l4": 5,
     "l14": 1,
     "t9": 2,
-    "t9c": 1,
-    "t11b": 1
+    "t9c": 1
   },
   "task": "t11b",
   "last_error": {
@@ -26,7 +25,7 @@
     "t": 7
   },
   "plan": "t",
-  "red_streak": 1,
+  "red_streak": 0,
   "stale_repeats": {
     "docs/evidence/live-corpus.json": 38,
     "docs/evidence/live-scripted.json": 38,

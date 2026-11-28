@@ -1,0 +1,19 @@
+{
+  "status": "done",
+  "summary": "Both clock bugs are fixed at the source this time: /api/spend and /api/approvals now carry asOf (demoNow(), additive on the response object, contract.ts untouched), Family.tsx counts the rail from Date.parse(ap.asOf) instead of Date.now(), and BudgetBar plus the money page compute days left from periodEnd - asOf through a single daysLeftFor helper using calendar days, so both read 10 for the October fixture. Two tests added: both payloads carry the demo clock and follow FAMILY_NOW, and the grocery budget bar reads 10 days left off the real /api/spend payload.",
+  "next_step": "",
+  "question": "",
+  "files": [
+    "src/server/routes/spend.ts",
+    "src/server/routes/approvals.ts",
+    "src/lib/format.ts",
+    "src/components/chat/BudgetBar.tsx",
+    "src/components/family/Family.tsx",
+    "src/components/money/Budgets.tsx",
+    "src/components/money/MoneyView.tsx",
+    "tests/api/clock.test.ts",
+    "tests/ui/budgetbar.test.ts",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx vitest run --reporter=dot: 39 files / 444 tests passed on three consecutive runs; npx tsc --noEmit clean; npx eslint src --max-warnings=0 clean. One earlier run in this tick reported 1 failed / 443 passed and the failing test's name was not captured; it did not reproduce in the three runs after it."
+}

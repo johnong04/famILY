@@ -22,8 +22,8 @@ function request(path: string, init: RequestInit = {}): Request {
   return new Request(`http://localhost${path}`, init);
 }
 
-async function spend(period: "month" | "week"): Promise<SpendSummary> {
-  return (await (await getSpend(request(`/api/spend?period=${period}`))).json()) as SpendSummary;
+async function spend(period: "month" | "week"): Promise<SpendSummary & { asOf: string }> {
+  return (await (await getSpend(request(`/api/spend?period=${period}`))).json()) as SpendSummary & { asOf: string };
 }
 
 beforeEach(() => {
