@@ -11,6 +11,7 @@ const FLAG: Record<string, string> = {
   HOLD_UNUSUAL_BILL: "Unusual bill",
   HOLD_SCAM_SIGNAL: "Scam wording",
   HOLD_REPEATED_ATTEMPT: "Many stopped attempts",
+  HOLD_GUARDIAN_STORY: "The story does not add up",
   CONFIRM_NEW_PAYEE: "New payee",
   CONFIRM_HIGH_VALUE: "High value",
   CONFIRM_DAILY_VELOCITY: "Many payments today",
@@ -154,6 +155,19 @@ export function HeldCard({
             {a.lastSentSen != null && `last sent ${formatRMText(a.lastSentSen)}`}
             {a.lastSentSen != null && a.lastSentAt && ` on ${shortDate(a.lastSentAt)}`}
           </p>
+        )}
+        {a.guardian && a.guardian.trail.length > 0 && (
+          <div className="held-note" data-guardian={a.guardian.verdict}>
+            {a.guardian.verdict === "raise" && <p>{a.guardian.headline}</p>}
+            <ul>
+              {a.guardian.trail.map((s, n) => (
+                <li key={`${s.step}-${n}`} data-finding={s.finding}>
+                  <b>{s.step}</b>: {s.detail}
+                </li>
+              ))}
+            </ul>
+            {a.guardian.question && <p>{a.guardian.question}</p>}
+          </div>
         )}
         {today >= 2 && (
           <p className="held-note">

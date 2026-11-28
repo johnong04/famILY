@@ -1,1 +1,19 @@
-{"status": "done", "summary": "Added the scam playbook (data table keyed by ScamType, engine-imported matcher, no engine change) and a ledger-only guardian profile (per-payee sentCount, median, lastSentAt, gapDays, monthly category totals). Wrote tests/agent/new-chat.test.ts first (import red), then tests/scam/playbook.test.ts; the new-chat ceiling assertion was already satisfied by the existing withLedger ledger merge, so it now pins that behaviour with no assertion weakened.", "next_step": "", "question": "", "files": ["src/server/scam/playbook.ts", "src/server/guardian/profile.ts", "tests/agent/new-chat.test.ts", "tests/scam/playbook.test.ts", "WORKLOG.backend.md"], "tests": "npx vitest run tests/scam tests/agent tests/policy --reporter=dot (136 passed) && npx tsc --noEmit (clean)"}
+{
+  "status": "done",
+  "summary": "The guardian runs after decide() as an additive, deterministic story check with one optional polish call, turning an allow with an odd story into a family hold under HOLD_GUARDIAN_STORY while leaving every block, hold and confirm byte-identical and failing closed when it throws. The trail is carried through approvals, the agent reply and the family card, with the contract mirrored additively in both files.",
+  "next_step": "",
+  "question": "",
+  "files": [
+    "src/lib/contract.ts",
+    "CONTRACT.md",
+    "src/server/guardian/guardian.ts",
+    "src/server/tools/tool.ts",
+    "src/server/approvals/store.ts",
+    "src/server/agent/agent.ts",
+    "src/components/family/HeldCard.tsx",
+    "tests/guardian/guardian.test.ts",
+    "tests/guardian/heldcard.test.tsx",
+    "WORKLOG.backend.md"
+  ],
+  "tests": "npx vitest run --reporter=dot (43 files, 461 tests passed); npx tsc --noEmit; npx eslint src --max-warnings=0"
+}

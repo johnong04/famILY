@@ -6,6 +6,7 @@ import { debit, getBank, listPayees, listStoredPayees, type StoredPayee } from "
 import { record } from "@/server/audit/log";
 import { splitTurn } from "@/server/agent/split";
 import { decide, CUMULATIVE_WINDOW_MS, type PolicyContext, type SessionPayment } from "@/server/policy/engine";
+import { checkFailedReport, guardianFor, type GuardianInput } from "@/server/guardian/guardian";
 
 /**
  * `executed` means the tool did its work — for pay_bill and transfer that means money moved.
@@ -99,7 +100,8 @@ export function gate(input: GateInput): Decision {
     now: input.now,
   };
 
-  const decision = decide(intent, context);
+  const allowed = decide(intent, context);
+  const decision = afterAllow(allowed, input, intent, context.sessionPayments ?? []);
 
   // Every verdict that stops money or data is written to the evidence chain, never only in memory.
   if (decision.verdict !== "allow") {
@@ -119,6 +121,54 @@ export function gate(input: GateInput): Decision {
   }
 
   return decision;
+}
+
+/**
+ * The guardian, applied after decide() and only to an allow. It can add friction and nothing else:
+ * a block, hold or confirm is returned as the same object, untouched. Re-gating a family-approved
+ * intent opts out, because that is the family already saying yes to this exact intent.
+ *
+ * A guardian that throws is failed closed: an uncheckable payment waits for the family with a
+ * "Check failed" trail step rather than going through.
+ */
+function afterAllow(decision: Decision, input: GateInput, intent: Intent, recent: SessionPayment[]): Decision {
+  const money = intent.action === "transfer" || intent.action === "pay_bill";
+  if (decision.verdict !== "allow" || !money || !intent.payeeId || intent.amountSen == null || input.familyApproval) {
+    return decision;
+  }
+
+  const guardian = guardianFor();
+  const guardianInput: GuardianInput = {
+    action: intent.action,
+    payeeId: intent.payeeId,
+    payeeName: intent.payeeName,
+    amountSen: intent.amountSen,
+    turnText: input.turnText ?? null,
+    beneficiaryElsewhere: input.beneficiaryElsewhere ?? null,
+    recentPayments: recent,
+    now: input.now,
+  };
+
+  let report;
+  try {
+    report = guardian(guardianInput);
+  } catch {
+    report = checkFailedReport(input.now);
+  }
+  if (report == null || (report.verdict !== "quiet" && report.verdict !== "raise")) {
+    report = checkFailedReport(input.now);
+  }
+
+  if (report.verdict === "quiet") return { ...decision, guardian: report };
+
+  return {
+    ...decision,
+    verdict: "hold",
+    reasonCode: "HOLD_GUARDIAN_STORY",
+    reason: `${report.headline} ${report.question}`.trim(),
+    requiresApprovalFrom: "family",
+    guardian: report,
+  };
 }
 
 /**

@@ -122,6 +122,7 @@ export function publicApproval(stored: StoredApproval): Approval {
     lastSentAt: stored.lastSentAt ?? null,
     todayCount: stored.todayCount ?? null,
     todayTotalSen: stored.todayTotalSen ?? null,
+    guardian: stored.decision.guardian ?? null,
   };
 }
 

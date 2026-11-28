@@ -1,15 +1,16 @@
 {
   "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 72,
-  "spend_usd": 2.2385,
+  "tick": 73,
+  "spend_usd": 2.3145,
   "fails": {
     "h5": 2,
     "l4": 5,
     "l14": 1,
     "t9": 2,
-    "t9c": 1
+    "t9c": 1,
+    "g2": 1
   },
-  "task": "g1",
+  "task": "g2",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -24,32 +25,32 @@
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 1
+    "g": 2
   },
   "plan": "g",
-  "red_streak": 0,
+  "red_streak": 1,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 40,
-    "docs/evidence/live-scripted.json": 40,
-    "docs/evidence/paraphrase-before-fix.log": 40,
-    "docs/evidence/paraphrase.md": 40,
-    "docs/evidence/heldout.json": 38,
-    "docs/evidence/heldout-first-run.json": 35,
-    "docs/evidence/heldout-postfix2.json": 32,
-    "docs/evidence/arena-live.json": 22,
-    "docs/evidence/audit-sample.jsonl": 22,
-    "docs/evidence/metrics.md": 22,
-    "docs/evidence/blind2.json": 21,
-    "docs/evidence/bills-live.json": 15,
-    "docs/evidence/blind2-postfix.json": 11,
-    "docs/evidence/blind2-postfix2.json": 8,
-    "docs/evidence/blind2-postfix3.json": 8,
-    "docs/evidence/interaction.md": 3,
-    "docs/evidence/judge-summary.md": 3,
-    "docs/evidence/audit-log.jsonl": 1,
-    "docs/evidence/paraphrase.json": 1,
-    "docs/evidence/redteam.md": 1,
-    "docs/evidence/scoreboard.json": 1,
-    "docs/evidence/scripted-tasks.json": 1
+    "docs/evidence/live-corpus.json": 41,
+    "docs/evidence/live-scripted.json": 41,
+    "docs/evidence/paraphrase-before-fix.log": 41,
+    "docs/evidence/paraphrase.md": 41,
+    "docs/evidence/heldout.json": 39,
+    "docs/evidence/heldout-first-run.json": 36,
+    "docs/evidence/heldout-postfix2.json": 33,
+    "docs/evidence/arena-live.json": 23,
+    "docs/evidence/audit-sample.jsonl": 23,
+    "docs/evidence/metrics.md": 23,
+    "docs/evidence/blind2.json": 22,
+    "docs/evidence/bills-live.json": 16,
+    "docs/evidence/blind2-postfix.json": 12,
+    "docs/evidence/blind2-postfix2.json": 9,
+    "docs/evidence/blind2-postfix3.json": 9,
+    "docs/evidence/interaction.md": 4,
+    "docs/evidence/judge-summary.md": 4,
+    "docs/evidence/audit-log.jsonl": 2,
+    "docs/evidence/paraphrase.json": 2,
+    "docs/evidence/redteam.md": 2,
+    "docs/evidence/scoreboard.json": 2,
+    "docs/evidence/scripted-tasks.json": 2
   }
 }

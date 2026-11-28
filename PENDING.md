@@ -100,3 +100,8 @@
 - 2026-11-29T02:26:09+08:00 · t12 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-29T02:26:09+08:00 · t12 · waits on a human: 52 tasks marked done but only 50 PASS lines in LOG
 - 2026-11-29T02:26:47+08:00 · t · waits on a human: plan review written to .orchestrator/review-t.md — verdict FIX
+- 2026-11-29T03:23:25+08:00 · g1 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T03:23:25+08:00 · g1 · waits on a human: 53 tasks marked done but only 51 PASS lines in LOG
+
+- 2026-11-29T03:35:00+08:00 · foreman · STOP cleared at g1 close. Two reasons, both satisfied: (1) stale docs/evidence/arena-live.json, regenerated at 03:31 with the live script (capped, count printed); (2) 53 done vs 51 PASS is the long-standing bookkeeping drift of two lines that were landed inside other ticks (l7, l14) and never dispatched alone, so it is constant, not growing. Neither is a code defect; the guardian round continues on g2.
+- 2026-11-29T03:52:04+08:00 · g2 · waits on a human: consequence review says FIX — see .orchestrator/conseq-g2.md

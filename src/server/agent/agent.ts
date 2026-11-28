@@ -18,6 +18,7 @@ import { clearBill, getBill, type PendingBill } from "@/server/bills/documents";
 import { amountSenOf } from "@/server/bills/read";
 import { raiseNotice } from "@/server/scam/notice";
 import { blockOtherPerson, gate, nextRef, otherPersonIn, rm } from "@/server/tools/tool";
+import { polishReport } from "@/server/guardian/guardian";
 import { isMoneyTurn, nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
@@ -168,6 +169,10 @@ export async function parseTurn(
     session.ask = null;
   }
 
+  // The story check has already stopped the money in the gate. Its wording is polished here, where
+  // an async call is allowed: only the headline and question can change, never the verdict.
+  applied = await polishGuardian(applied, text, now);
+
   const agent: Message = { id: nextRef("m"), role: "agent", text: applied.text, at: now };
   if (applied.decision) agent.decision = applied.decision;
   if (applied.clarification) agent.clarification = applied.clarification;
@@ -192,6 +197,29 @@ export async function parseTurn(
     pending: stopped ? applied.decision : null,
     execution: applied.execution,
     fallback: applied.fallback ?? null,
+  };
+}
+
+/** Rewrite only the wording of a raising report, and the reply that carried the old wording. */
+async function polishGuardian(applied: Applied, turnText: string, now: string): Promise<Applied> {
+  const d = applied.decision;
+  if (!d?.guardian || d.guardian.verdict !== "raise") return applied;
+  const polished = await polishReport(d.guardian, {
+    action: d.intent.action,
+    payeeId: d.intent.payeeId,
+    payeeName: d.intent.payeeName,
+    amountSen: d.intent.amountSen,
+    turnText,
+    beneficiaryElsewhere: null,
+    recentPayments: null,
+    now,
+  });
+  if (polished === d.guardian) return applied;
+  const reason = `${polished.headline} ${polished.question}`.trim();
+  return {
+    ...applied,
+    text: applied.text === d.reason ? reason : applied.text,
+    decision: { ...d, reason, guardian: polished },
   };
 }
 
