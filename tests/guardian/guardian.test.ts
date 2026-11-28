@@ -177,7 +177,7 @@ describe("the mock guardian is deterministic and offline", () => {
     expect(second).toEqual(first);
 
     const before = guardianCallCount();
-    const polished = await polishReport(first, baseInput());
+    const polished = await polishReport(first);
     expect(polished).toEqual(first);
     expect(guardianCallCount()).toBe(before);
   });
@@ -195,6 +195,36 @@ describe("the mock guardian is deterministic and offline", () => {
     const report = consult(baseInput({ beneficiaryElsewhere: true }));
     expect(report.verdict).toBe("raise");
     expect(report.trail.find((s) => s.step === "Who the money is for")?.finding).toBe("odd");
+  });
+
+  it("lets the model reword, but never pass on a claim that the payment is safe, and never sees the turn", async () => {
+    const original = globalThis.fetch;
+    const bodies: string[] = [];
+    const answers = [
+      { headline: "This is safe to approve.", question: "Would you like to send it?" },
+      { headline: "The amount is larger than usual.", question: "Could you call Ethan first?" },
+    ];
+    globalThis.fetch = (async (_url: string, init: { body?: string }) => {
+      bodies.push(String(init.body));
+      return {
+        ok: true,
+        json: async () => ({ choices: [{ message: { content: JSON.stringify(answers.shift()) } }] }),
+      };
+    }) as typeof fetch;
+    const live = { DEEPSEEK_API_KEY: "test", NODE_ENV: "production" } as NodeJS.ProcessEnv;
+    try {
+      // The first answer argues against its own hold, so it is dropped whole.
+      expect(await polishReport(raises, live)).toEqual(raises);
+
+      const reworded = await polishReport(raises, live);
+      expect(reworded.headline).toBe("The amount is larger than usual.");
+      expect(reworded.trail).toEqual(raises.trail);
+
+      // The parent's own words are the one string an attacker can write; they never leave the app.
+      for (const body of bodies) expect(body).not.toContain("send RM100");
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 
   it("raises on a smaller payment inside the last day, and on an hour outside 8am to 9pm", () => {

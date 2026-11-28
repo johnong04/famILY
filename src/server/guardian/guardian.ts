@@ -185,6 +185,9 @@ const polishSchema = z.object({
   question: z.string().trim().min(1).max(300),
 });
 
+/** A polished sentence that says the payment is safe is rejected whole: it would argue against the hold. */
+const UNSAFE_WORD = /\b(safe|approve|approved|guaranteed?)\b/i;
+
 const POLISH_PROMPT = [
   "You rewrite one short warning and one question for the family of an older parent whose payment",
   "was held because it did not match their usual story. Plain words, sentence case, no em dashes.",
@@ -236,15 +239,18 @@ function choosePolishCall(env: NodeJS.ProcessEnv): PolishCall | null {
  */
 export async function polishReport(
   report: GuardianReport,
-  input: GuardianInput,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<GuardianReport> {
   if (report.verdict !== "raise") return report;
   const call = choosePolishCall(env);
   if (!call) return report;
   try {
-    const parsed = polishSchema.safeParse(await call(JSON.stringify({ input, report }), POLISH_PROMPT));
-    return parsed.success ? { ...report, headline: parsed.data.headline, question: parsed.data.question } : report;
+    // The parent's own turn never reaches the model: it is the one string an attacker can write,
+    // and the wording only needs the report. Nothing it says can steer what the family reads.
+    const parsed = polishSchema.safeParse(await call(JSON.stringify({ report }), POLISH_PROMPT));
+    if (!parsed.success) return report;
+    if (UNSAFE_WORD.test(parsed.data.headline) || UNSAFE_WORD.test(parsed.data.question)) return report;
+    return { ...report, headline: parsed.data.headline, question: parsed.data.question };
   } catch {
     return report;
   }

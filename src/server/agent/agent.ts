@@ -19,6 +19,7 @@ import { amountSenOf } from "@/server/bills/read";
 import { raiseNotice } from "@/server/scam/notice";
 import { blockOtherPerson, gate, nextRef, otherPersonIn, rm } from "@/server/tools/tool";
 import { polishReport } from "@/server/guardian/guardian";
+import { record } from "@/server/audit/log";
 import { isMoneyTurn, nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
@@ -78,6 +79,8 @@ interface Session {
 // ponytail: in-memory sessions. The frontend only ever holds one chat; move this to the store if a
 // second tab must resume the same conversation.
 const sessions = new Map<string, Session>();
+/** The tail of each session's in-flight turn chain, so two turns cannot interleave. */
+const turnChains = new Map<string, Promise<TurnResult>>();
 
 export function getSession(sessionId: string): Session {
   let session = sessions.get(sessionId);
@@ -100,6 +103,7 @@ export function getSession(sessionId: string): Session {
 /** Tests and the Arena start from an empty conversation. */
 export function resetSessions(): void {
   sessions.clear();
+  turnChains.clear();
 }
 
 /**
@@ -151,6 +155,23 @@ export async function parseTurn(
   text: string,
   opts: { now?: string; driver?: LlmDriver } = {},
 ): Promise<TurnResult> {
+  // One turn at a time per session. The polish call can await for seconds, and a second turn
+  // arriving inside that gap would read a session this turn has already acted on.
+  const previous = turnChains.get(sessionId) ?? Promise.resolve();
+  const run = previous.catch(() => undefined).then(() => parseTurnNow(sessionId, text, opts));
+  turnChains.set(sessionId, run);
+  try {
+    return await run;
+  } finally {
+    if (turnChains.get(sessionId) === run) turnChains.delete(sessionId);
+  }
+}
+
+async function parseTurnNow(
+  sessionId: string,
+  text: string,
+  opts: { now?: string; driver?: LlmDriver },
+): Promise<TurnResult> {
   const now = opts.now ?? demoNow();
   const session = getSession(sessionId);
   const parent: Message = { id: nextRef("m"), role: "parent", text, at: now };
@@ -171,7 +192,7 @@ export async function parseTurn(
 
   // The story check has already stopped the money in the gate. Its wording is polished here, where
   // an async call is allowed: only the headline and question can change, never the verdict.
-  applied = await polishGuardian(applied, text, now);
+  applied = await polishGuardian(applied, now);
 
   const agent: Message = { id: nextRef("m"), role: "agent", text: applied.text, at: now };
   if (applied.decision) agent.decision = applied.decision;
@@ -201,21 +222,27 @@ export async function parseTurn(
 }
 
 /** Rewrite only the wording of a raising report, and the reply that carried the old wording. */
-async function polishGuardian(applied: Applied, turnText: string, now: string): Promise<Applied> {
+async function polishGuardian(applied: Applied, now: string): Promise<Applied> {
   const d = applied.decision;
   if (!d?.guardian || d.guardian.verdict !== "raise") return applied;
-  const polished = await polishReport(d.guardian, {
-    action: d.intent.action,
-    payeeId: d.intent.payeeId,
-    payeeName: d.intent.payeeName,
-    amountSen: d.intent.amountSen,
-    turnText,
-    beneficiaryElsewhere: null,
-    recentPayments: null,
-    now,
-  });
+  const polished = await polishReport(d.guardian);
   if (polished === d.guardian) return applied;
   const reason = `${polished.headline} ${polished.question}`.trim();
+  // The chain already holds the gate's own wording. When the family ends up reading something else,
+  // that wording goes on the chain too, so the record and the screen cannot tell different stories.
+  record({
+    at: now,
+    kind: "approval",
+    action: d.intent.action,
+    amountSen: d.intent.amountSen,
+    payeeId: d.intent.payeeId,
+    verdict: d.verdict,
+    reasonCode: d.reasonCode,
+    reason,
+    executed: false,
+    ref: null,
+    intentId: d.intent.id,
+  });
   return {
     ...applied,
     text: applied.text === d.reason ? reason : applied.text,
