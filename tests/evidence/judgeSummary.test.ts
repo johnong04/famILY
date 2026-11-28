@@ -85,16 +85,21 @@ describe("every figure comes from the JSON", () => {
   });
 
   it("prints the guardian's totals and its cases from guardian.json", () => {
+    const first = loadJudgeInputs(EVIDENCE).guardian.cases[0];
     const page = renderJudgeSummary(
       withInputs((i) => {
         i.guardian.totals.leaks = 4;
-        i.guardian.totals.leaksFlagged = 1;
+        i.guardian.totals.probesRaised = 3;
+        i.guardian.totals.probesTotal = 6;
         i.guardian.totals.falseAlarms = 2;
-        i.guardian.cases[0].guardianVerdict = "raise";
+        i.guardian.cases[0].preGuardianVerdict = "hold";
+        i.guardian.cases[0].preGuardianReason = "HOLD_TEST_REASON";
       }),
     );
-    expect(page).toContain("**1 of 4** leaks flagged, **2 of");
-    expect(page).toContain(`| \`${loadJudgeInputs(EVIDENCE).guardian.cases[0].id}\` | leak |`);
+    expect(page).toContain("**3 of 6** constructed single-payment probes raised, **2 of");
+    // The before column is the file's verdict with its reason code, never a word the renderer chose.
+    expect(page).toContain(`| \`${first.id}\` | ${first.set} | hold (HOLD_TEST_REASON) |`);
+    expect(page).not.toContain("Old verdict");
   });
 
   it("builds the before/after table from all three held-out runs", () => {

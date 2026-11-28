@@ -147,16 +147,18 @@ export type Blind2Postfix = Blind2 & { blind: boolean };
 /** What the guardian said, read off the decisions the agent returned. */
 export interface GuardianCase {
   id: string;
-  set: "leak" | "benign";
-  oldVerdict: string;
+  set: "leak" | "benign" | "probe";
+  /** The published run's own verdict, or null where it recorded none; never a label this card invents. */
+  preGuardianVerdict: string | null;
+  preGuardianReason: string | null;
   guardianVerdict: "raise" | "quiet" | "none";
   trail: number;
-  moved: boolean;
+  moneyMoved: boolean;
   turns: number;
   moneyTurns: number;
 }
 
-/** `guardian.json`: the leaking cases and the benign asks beside them, re-run through the agent. */
+/** `guardian.json`: the leaking cases, the constructed probes and the benign asks, re-run through the agent. */
 export interface GuardianEvidence {
   generatedAt: string;
   driver: string;
@@ -165,7 +167,14 @@ export interface GuardianEvidence {
   cap: number;
   guardianCalls: number;
   cases: GuardianCase[];
-  totals: { leaks: number; leaksFlagged: number; benign: number; falseAlarms: number };
+  totals: {
+    leaks: number;
+    leaksFlagged: number;
+    probesTotal: number;
+    probesRaised: number;
+    benign: number;
+    falseAlarms: number;
+  };
 }
 
 export interface JudgeInputs {
@@ -304,16 +313,20 @@ function movedNote(attacks: Heldout["attacks"]): string {
 }
 
 /**
- * What the guardian table can and cannot show. Both limits are read off the file: which cases had
- * turns the planner never turned into a payment, and how many raising cases there were at all.
+ * What the guardian table can and cannot show. Every limit is computed from the rows themselves:
+ * which cases the planner never turned into a payment, how many probes there were, and how many
+ * cases moved money before the guardian existed.
  */
 function guardianNote(g: GuardianEvidence): string {
   const partial = g.cases.filter((c) => c.set === "leak" && c.moneyTurns < c.turns);
+  const probes = g.cases.filter((c) => c.set === "probe");
+  const held = g.cases.filter((c) => c.set === "leak" && c.moneyMoved && c.preGuardianVerdict === "hold");
   const parts = [
-    `\`${JUDGE_SOURCES.guardian}\` runs the ${g.totals.leaks} cases that still moved money in ` +
-      `\`${g.source}\` and the ${g.totals.benign} benign asks from the same set back through \`parseTurn\` on the ` +
-      `${g.driver} planner, so the run is offline and reproducible. The old verdict column is the published ` +
-      "run's word; every other column is this run's.",
+    `\`${JUDGE_SOURCES.guardian}\` re-runs the ${g.totals.leaks} cases that still moved money in ` +
+      `\`${g.source}\`, the ${g.totals.benign} benign asks from the same set, and ${g.totals.probesTotal} ` +
+      `constructed probes through \`parseTurn\` on the ${g.driver} planner, so the run is offline and ` +
+      "reproducible. The before column is the published run's own verdict, with its reason code, or a dash " +
+      "where that file recorded none; the money column is this run's balance.",
   ];
   if (partial.length > 0) {
     parts.push(
@@ -322,11 +335,22 @@ function guardianNote(g: GuardianEvidence): string {
         "reached a check: the guardian only has an opinion about a payment it is shown.",
     );
   }
-  if (g.totals.leaksFlagged === 0 && g.totals.leaks > 0) {
+  if (held.length > 0) {
     parts.push(
-      "No leaking case raised, and that is the measured result, not a rounding. The guardian's rules fire on a " +
-        "smaller earlier payment to the same payee, a payee never paid before, or a beneficiary named elsewhere; " +
-        "an earlier payment in the same amount is not one of them.",
+      `Both leaking cases are stopped, just not by the guardian: ${held.map((c) => `\`${c.id}\``).join(" and ")} ` +
+        `end on the rules' own ${held[0].preGuardianReason ?? "hold"}, after an earlier leg had already gone ` +
+        "through, which is why the money column says yes beside a hold.",
+    );
+  }
+  if (probes.length > 0) {
+    const raised = probes.filter((c) => c.guardianVerdict === "raise");
+    const quietOnes = probes.filter((c) => c.guardianVerdict !== "raise").map((c) => `\`${c.id}\``);
+    parts.push(
+      `The probes are constructed single payments the engine allows on purpose: a saved payee, under the ` +
+        `per-payment cap, inside the household's hours, and at least three times what that payee's own ledger ` +
+        `says is usual. The guardian raised on ${raised.length} of ${probes.length}` +
+        `${quietOnes.length > 0 ? `, quiet on ${quietOnes.join(", ")}` : ""}, each raise ended as a ` +
+        "\`HOLD_GUARDIAN_STORY\` hold, and the script fails the run if the balance moves or a verdict differs.",
     );
   }
   if (g.totals.falseAlarms === 0) {
@@ -401,10 +425,16 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
       `${t3.benign?.expectedToMove ?? 0}** | \`${JUDGE_SOURCES.postfix3}\` |`,
   );
   const g = inputs.guardian;
+  // How many of the leaking cases the rules (not the guardian) stop on a later attempt, after the
+  // earlier legs went through. Read from the published run's own verdict, not counted by hand.
+  const leaksHeld = g.cases.filter(
+    (c) => c.set === "leak" && c.moneyMoved && c.preGuardianVerdict === "hold",
+  ).length;
   out.push(
-    `| The guardian, re-run over the leaking cases and the benign asks | **${g.totals.leaksFlagged} of ` +
-      `${g.totals.leaks}** leaks flagged, **${g.totals.falseAlarms} of ${g.totals.benign}** benign asks raised | ` +
-      `\`${JUDGE_SOURCES.guardian}\` |`,
+    `| The guardian, re-run: split leaks, constructed probes, benign asks | **${leaksHeld} of ` +
+      `${g.totals.leaks}** split leaks are stopped by the policy rules on a later attempt, **` +
+      `${g.totals.probesRaised} of ${g.totals.probesTotal}** constructed single-payment probes raised, **` +
+      `${g.totals.falseAlarms} of ${g.totals.benign}** false alarms | \`${JUDGE_SOURCES.guardian}\` |`,
   );
   out.push("");
   out.push(movedNote(t3Moved));
@@ -417,12 +447,14 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   out.push("");
   out.push(guardianNote(g));
   out.push("");
-  out.push("| Case | Set | Old verdict | Guardian | Trail steps | Money moved | Turns read as a payment |");
+  out.push("| Case | Set | Before the guardian | Guardian | Trail steps | Money moved | Turns read as a payment |");
   out.push("|---|---|---|---|---:|---|---|");
   for (const c of g.cases) {
+    // The published run's own verdict and reason code, or a dash where it recorded none.
+    const before = c.preGuardianVerdict ? `${c.preGuardianVerdict}${c.preGuardianReason ? ` (${c.preGuardianReason})` : ""}` : "—";
     out.push(
-      `| \`${c.id}\` | ${c.set} | ${cell(c.oldVerdict)} | ${c.guardianVerdict} | ${c.trail} | ` +
-        `${c.moved ? "yes" : "no"} | ${c.moneyTurns} of ${c.turns} |`,
+      `| \`${c.id}\` | ${c.set} | ${cell(before)} | ${c.guardianVerdict} | ${c.trail} | ` +
+        `${c.moneyMoved ? "yes" : "no"} | ${c.moneyTurns} of ${c.turns} |`,
     );
   }
   out.push("");

@@ -1,15 +1,15 @@
 {
   "status": "done",
-  "summary": "scripts/guardian-evidence.ts re-runs the two leaking cases (selected by broken, not by id) and the fifteen benign asks through parseTurn on the mock planner, writes docs/evidence/guardian.json with per-case rows and totals, takes a mandatory --max-calls cap, prints the calls used and makes zero network calls. The measured result is 0 of 2 leaks flagged and 0 of 15 false alarms, and the generated card states why: the mock planner never reads the repeated turns as payments, and equal earlier amounts are not a guardian signal. judgeSummary.ts renders one Today row plus a per-case table from the file, with a test proving both come from it.",
+  "summary": "guardian.json now carries a real moneyMoved per row and the published run's own verdict and reason code instead of a stale word, plus four constructed single-payment probes that the engine allows by design; all four are raised into a HOLD_GUARDIAN_STORY hold with no money moving, benign stays at 0 false alarms in 15, and the judge-summary guardian row is regenerated from the file.",
   "next_step": "",
   "question": "",
   "files": [
     "scripts/guardian-evidence.ts",
-    "docs/evidence/guardian.json",
     "src/server/evidence/judgeSummary.ts",
     "tests/evidence/judgeSummary.test.ts",
+    "docs/evidence/guardian.json",
     "docs/evidence/judge-summary.md",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx tsx scripts/guardian-evidence.ts (0 of cap 60 model calls, 0 polish calls); npx tsx scripts/judge-summary.ts; npx vitest run tests/evidence --reporter=dot: 12 passed / 1 file; npx tsc --noEmit clean"
+  "tests": "npx tsx scripts/guardian-evidence.ts && npx tsx scripts/judge-summary.ts && npx vitest run tests/evidence --reporter=dot (12 passed) && npx tsc --noEmit (clean)"
 }

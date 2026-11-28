@@ -108,3 +108,5 @@
 - 2026-11-29T05:00:04+08:00 · g0 · PASS · $0.011 · The twice-flaking corpus-identity test is now bounded at 30s, leaves the classifier seam cleared in afterEach, and masks only the id/ref values that advance between the two in-process runs while repor
 - 2026-11-29T05:06:11+08:00 · k1 · PASS · $0.020 · 
 - 2026-11-29T05:19:24+08:00 · g3 · PASS · $0.049 · scripts/guardian-evidence.ts re-runs the two leaking cases (selected by broken, not by id) and the fifteen benign asks through parseTurn on the mock planner, writes docs/evidence/guardian.json with pe
+- 2026-11-29T05:37:01+08:00 · g3b · FAIL · $0.025 · error: 
+  gate: a\Local\npm-cache\_npx\fd45a72a545557e9\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)     at Module.load (node:internal/modules/cjs/loader:1469:32)     at Module._load (node:internal/modules/cjs/loader:1286:12)     at TracingChannel.traceSync (node:diagnostics_channel:322:14)  Node.js v24.0.0

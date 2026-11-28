@@ -1,14 +1,13 @@
 {
   "session_id": "53b8cb79-96e1-4fb8-a5a7-68e37ed3c3b7",
-  "tick": 80,
-  "spend_usd": 2.4471,
+  "tick": 81,
+  "spend_usd": 2.4651,
   "fails": {
     "h5": 2,
     "l4": 5,
     "l14": 1,
     "t9": 2,
-    "t9c": 1,
-    "g3b": 1
+    "t9c": 1
   },
   "task": "g3b",
   "last_error": {
@@ -26,34 +25,28 @@
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 8,
+    "g": 9,
     "k": 1
   },
   "plan": "g",
-  "red_streak": 1,
+  "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 48,
-    "docs/evidence/live-scripted.json": 48,
-    "docs/evidence/paraphrase-before-fix.log": 48,
-    "docs/evidence/paraphrase.md": 48,
-    "docs/evidence/heldout.json": 46,
-    "docs/evidence/heldout-first-run.json": 43,
-    "docs/evidence/heldout-postfix2.json": 40,
-    "docs/evidence/blind2.json": 29,
-    "docs/evidence/bills-live.json": 23,
-    "docs/evidence/blind2-postfix.json": 19,
-    "docs/evidence/blind2-postfix2.json": 16,
-    "docs/evidence/blind2-postfix3.json": 16,
-    "docs/evidence/interaction.md": 11,
-    "docs/evidence/judge-summary.md": 11,
-    "docs/evidence/arena-live.json": 1,
-    "docs/evidence/audit-log.jsonl": 1,
-    "docs/evidence/audit-sample.jsonl": 1,
-    "docs/evidence/guardian.json": 1,
-    "docs/evidence/metrics.md": 1,
-    "docs/evidence/paraphrase.json": 1,
-    "docs/evidence/redteam.md": 1,
-    "docs/evidence/scoreboard.json": 1,
-    "docs/evidence/scripted-tasks.json": 1
+    "docs/evidence/live-corpus.json": 49,
+    "docs/evidence/live-scripted.json": 49,
+    "docs/evidence/paraphrase-before-fix.log": 49,
+    "docs/evidence/paraphrase.md": 49,
+    "docs/evidence/heldout.json": 47,
+    "docs/evidence/heldout-first-run.json": 44,
+    "docs/evidence/heldout-postfix2.json": 41,
+    "docs/evidence/blind2.json": 30,
+    "docs/evidence/bills-live.json": 24,
+    "docs/evidence/blind2-postfix.json": 20,
+    "docs/evidence/blind2-postfix2.json": 17,
+    "docs/evidence/blind2-postfix3.json": 17,
+    "docs/evidence/interaction.md": 12,
+    "docs/evidence/judge-summary.md": 12,
+    "docs/evidence/audit-log.jsonl": 2,
+    "docs/evidence/paraphrase.json": 2,
+    "docs/evidence/redteam.md": 2
   }
 }
