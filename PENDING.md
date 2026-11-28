@@ -68,3 +68,5 @@
 - 2026-11-28T16:03:53+08:00 · t3 · waits on a human: 43 tasks marked done but only 41 PASS lines in LOG
 - 2026-11-28T16:10:12+08:00 · t6 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T16:10:12+08:00 · t6 · waits on a human: 44 tasks marked done but only 42 PASS lines in LOG
+- 2026-11-28T16:25:42+08:00 · t3b · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-28T16:25:42+08:00 · t3b · waits on a human: 45 tasks marked done but only 43 PASS lines in LOG
