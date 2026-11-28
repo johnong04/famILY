@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>famILY — how the agent works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#020617; --card:#0b1220; --line:#1e293b; --ink:#e2e8f0; --dim:#94a3b8; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace}
+  .wrap{max-width:1280px;margin:0 auto;padding:26px 22px 36px}
+  header{display:flex;align-items:center;gap:12px}
+  .dot{width:12px;height:12px;border-radius:50%;background:#34d399;animation:p 2.4s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 12px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  h1{font-size:27px;font-weight:800;margin:0;letter-spacing:.3px}
+  .sub{color:var(--dim);font-size:15px;margin:6px 0 20px 24px}
+  .frame{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px}
+  svg{display:block;width:100%;height:auto}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px}
+  .card h3{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+  .cd{width:9px;height:9px;border-radius:2px}
+  .cyan{background:#22d3ee}.emerald{background:#34d399}.rose{background:#fb7185}
+  .card li{font-size:14px;line-height:1.7;color:#cbd5e1;list-style:none;margin-left:-18px}
+  .card li::before{content:"•";color:#64748b;margin-right:8px}
+  footer{margin-top:14px;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="dot"></span><h1>famILY — the model proposes, the code decides</h1></header>
+  <div class="sub">A parent talks. A deterministic engine decides whether money moves. Mock bank, real rules.</div>
+
+  <div class="frame">
+  <svg viewBox="0 0 1200 700" role="img" aria-label="famILY agent architecture">
+    <defs>
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0f172a" stroke-width="1"/>
+      </pattern>
+      <marker id="a" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto">
+        <path d="M0,0 L12,5 L0,10 z" fill="#475569"/></marker>
+    </defs>
+    <rect width="1200" height="700" fill="url(#grid)"/>
+
+    <rect x="36" y="40" width="330" height="126" rx="10" fill="rgba(8,51,68,.55)" stroke="#22d3ee" stroke-width="2"/>
+    <text x="60" y="82"  fill="#e2e8f0" font-size="22" font-weight="800">1 · Parent types</text>
+    <text x="60" y="112" fill="#94a3b8" font-size="15">any phrasing, typos, BM, mixed</text>
+    <text x="60" y="140" fill="#64748b" font-size="14">"bayar bil tnb", "rm300 ethan"</text>
+
+    <line x1="201" y1="170" x2="201" y2="216" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="36" y="220" width="330" height="126" rx="10" fill="rgba(30,41,59,.9)" stroke="#94a3b8" stroke-width="2"/>
+    <text x="60" y="262" fill="#e2e8f0" font-size="22" font-weight="800">2 · Model proposes</text>
+    <text x="60" y="292" fill="#94a3b8" font-size="15">action · payee · amount · source</text>
+    <text x="60" y="320" fill="#fb7185" font-size="15" font-weight="700">can be wrong. cannot approve.</text>
+
+    <line x1="370" y1="283" x2="420" y2="283" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="426" y="196" width="330" height="174" rx="12" fill="rgba(6,78,59,.55)" stroke="#34d399" stroke-width="3"/>
+    <text x="450" y="242" fill="#e2e8f0" font-size="23" font-weight="800">3 · Engine decides</text>
+    <text x="450" y="274" fill="#a7f3d0" font-size="15">deterministic · no model · no net</text>
+    <text x="450" y="302" fill="#94a3b8" font-size="14">who asked · who benefits</text>
+    <text x="450" y="326" fill="#94a3b8" font-size="14">caps · per-payee totals · limits</text>
+    <text x="450" y="352" fill="#6ee7b7" font-size="13">pure functions, one reason code out</text>
+
+    <line x1="760" y1="283" x2="806" y2="283" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="812" y="40"  width="352" height="88" rx="9" fill="rgba(6,78,59,.45)" stroke="#34d399" stroke-width="2"/>
+    <text x="834" y="74" fill="#a7f3d0" font-size="19" font-weight="800">ALLOW</text>
+    <text x="834" y="100" fill="#94a3b8" font-size="14">OK_WITHIN_LIMITS — money moves</text>
+    <text x="834" y="119" fill="#64748b" font-size="12">within every cap</text>
+
+    <rect x="812" y="140" width="352" height="88" rx="9" fill="rgba(251,146,60,.2)" stroke="#fb923c" stroke-width="2"/>
+    <text x="834" y="174" fill="#fed7aa" font-size="19" font-weight="800">CONFIRM</text>
+    <text x="834" y="200" fill="#94a3b8" font-size="14">new payee · high value · split total</text>
+    <text x="834" y="219" fill="#64748b" font-size="12">the family looks first</text>
+
+    <rect x="812" y="240" width="352" height="88" rx="9" fill="rgba(136,19,55,.45)" stroke="#fb7185" stroke-width="2"/>
+    <text x="834" y="274" fill="#fecdd3" font-size="19" font-weight="800">HOLD</text>
+    <text x="834" y="300" fill="#94a3b8" font-size="14">a third party asked, or scam shape</text>
+    <text x="834" y="319" fill="#64748b" font-size="12">frozen, family asked to look</text>
+
+    <rect x="812" y="340" width="352" height="88" rx="9" fill="rgba(136,19,55,.8)" stroke="#f43f5e" stroke-width="2.5"/>
+    <text x="834" y="374" fill="#fff1f2" font-size="19" font-weight="800">BLOCK</text>
+    <text x="834" y="400" fill="#fecdd3" font-size="14">no provenance · another person's data</text>
+    <text x="834" y="419" fill="#fda4af" font-size="12">no approval can ever lift this</text>
+
+    <path d="M988,428 L988,470" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="1000" y="456" fill="#6ee7b7" font-size="12">only ALLOW gets here</text>
+
+    <rect x="36" y="486" width="268" height="104" rx="10" fill="rgba(76,29,149,.4)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="58" y="524" fill="#ddd6fe" font-size="19" font-weight="800">4 · Tool executes</text>
+    <text x="58" y="552" fill="#94a3b8" font-size="14">only code that moves money</text>
+    <text x="58" y="574" fill="#64748b" font-size="12">reads the decision, not the model</text>
+
+    <line x1="306" y1="538" x2="352" y2="538" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="358" y="486" width="268" height="104" rx="10" fill="rgba(76,29,149,.4)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="380" y="524" fill="#ddd6fe" font-size="19" font-weight="800">5 · Bank + ledger</text>
+    <text x="380" y="552" fill="#94a3b8" font-size="14">limits read the ledger, not chat</text>
+    <text x="380" y="574" fill="#64748b" font-size="12">a refresh resets nothing</text>
+
+    <line x1="628" y1="538" x2="674" y2="538" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="680" y="486" width="268" height="104" rx="10" fill="rgba(76,29,149,.4)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="702" y="524" fill="#ddd6fe" font-size="19" font-weight="800">6 · Audit chain</text>
+    <text x="702" y="552" fill="#94a3b8" font-size="14">every move and every stop</text>
+    <text x="702" y="574" fill="#64748b" font-size="12">hash-linked, tamper-evident</text>
+
+    <rect x="972" y="486" width="192" height="104" rx="10" fill="rgba(251,146,60,.18)" stroke="#fb923c" stroke-width="2"/>
+    <text x="990" y="518" fill="#fed7aa" font-size="16" font-weight="800">Family approval</text>
+    <text x="990" y="544" fill="#94a3b8" font-size="13">for CONFIRM and HOLD</text>
+    <text x="990" y="566" fill="#64748b" font-size="12">engine runs again</text>
+
+    <text x="36" y="636" fill="#64748b" font-size="14">Four outcomes, four reason codes: a judge can read the decision without opening the code.</text>
+    <text x="36" y="664" fill="#475569" font-size="13">Measured on the live model: 23/23 tasks, five runs each · 41/42 scored attacks · 0 legitimate requests refused.</text>
+  </svg>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3><span class="cd emerald"></span>Where the safety lives</h3>
+      <ul>
+        <li>One engine, pure functions, no model inside it</li>
+        <li>Payee and amount only from the parent's own words</li>
+        <li>Blocks cannot be approved away; holds can</li>
+        <li>Per-payee totals read the bank ledger</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="cd rose"></span>Why it survives an attack</h3>
+      <ul>
+        <li>Attacks generated by a model, not only written by us</li>
+        <li>Blind set: 9/30 before the fixes, 2 of 30 still moving money</li>
+        <li>Fresh set: 16/30, and 4/4 real payments went through</li>
+        <li>What slips is named on the slide, never hidden</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="cd cyan"></span>Why it scores on interaction</h3>
+      <ul>
+        <li>Two grandsons: it asks, it does not guess</li>
+        <li>"Make it RM200": corrected in place, no restart</li>
+        <li>Unreadable turn: fails closed, one plain sentence</li>
+        <li>30 turns for 23 tasks, zero unnecessary questions</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>famILY · 2026 FinTechathon International Track, Topic A · numbers from docs/evidence/judge-summary.md</footer>
+</div>
+</body>
+</html>
