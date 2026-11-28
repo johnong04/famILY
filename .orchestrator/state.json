@@ -1,7 +1,7 @@
 {
   "session_id": "4c658b8b-6732-49e2-b765-dbc25f84fb95",
-  "tick": 70,
-  "spend_usd": 2.1864,
+  "tick": 71,
+  "spend_usd": 2.2143,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "t11b",
+  "task": "t12",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -22,7 +22,7 @@
   },
   "plan_ticks": {
     "l": 6,
-    "t": 7
+    "t": 8
   },
   "plan": "t",
   "red_streak": 0,

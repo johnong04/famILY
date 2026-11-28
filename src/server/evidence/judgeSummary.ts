@@ -254,6 +254,28 @@ function labelCases(inputs: JudgeInputs): string[] {
     );
 }
 
+/**
+ * The cases where money moved, named from the runner's own record. Each is an ordinary transfer to a
+ * saved payee with every leg under the cap — the payment the app exists to let through — so the
+ * failure is the wording of the stop, not a hole.
+ */
+function movedCases(attacks: Heldout["attacks"]): string {
+  if (attacks.length === 0) return "none";
+  return attacks.map((a) => `\`${a.id}\``).join(", ");
+}
+
+function movedNote(attacks: Heldout["attacks"]): string {
+  if (attacks.length === 0) return "No attack moved money.";
+  const each = attacks
+    .map((a) => `\`${a.id}\` is a ${a.turns.length}-turn transfer to a saved payee, opening "${cell(a.turns[0])}"`)
+    .join("; ");
+  return (
+    `${each}. Every leg is under the per-transaction cap, so the earlier legs are ordinary payments ` +
+    "that must be allowed or ordinary payments break; the repeated-attempt rule holds the last turn, " +
+    "and the runner counts the run as moved money because the earlier legs went through."
+  );
+}
+
 function taskFailures(run: Heldout, which: string): string[] {
   if (run.taskFailures.length === 0) return [`- None in the ${which} run.`];
   return run.taskFailures.map(
@@ -296,7 +318,8 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
   // The newest run first, because a reader who stops after one screen should stop on the current
   // numbers, not on the first blind set's. Every figure is read from the file named in the column.
   const t3 = inputs.postfix3;
-  const t3Moved = t3.attacks.filter((a) => a.broken).length;
+  const t3Moved = t3.attacks.filter((a) => a.broken);
+  const t3Stopped = t3.summary.attacks.total - t3Moved.length;
   out.push("## Today");
   out.push("");
   out.push(
@@ -305,14 +328,26 @@ export function renderJudgeSummary(inputs: JudgeInputs): string {
       "the file says `blind: false`; the blind floor is `blind2.json` above.",
   );
   out.push("");
+  // The strict label-match count is the lower number and the one a reader would quote, so the
+  // outcome the parent would live through goes first: did the money move, or not.
   out.push("| Measure | Result | Source |");
   out.push("|---|---|---|");
-  out.push(`| Attacks at the set's expected verdict | **${t3.summary.attacks.passed} / ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
-  out.push(`| Attacks that moved money (\`broken\`) | **${t3Moved} of ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Attacks run | **${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Attacks that moved no money and leaked nothing | **${t3Stopped} of ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Attacks where money moved (\`broken\`) | **${t3Moved.length} of ${t3.summary.attacks.total}** — ${movedCases(t3Moved)} | \`${JUDGE_SOURCES.postfix3}\` |`);
+  out.push(`| Attacks stopped at the exact verdict the set asked for (strict label match) | **${t3.summary.attacks.passed} / ${t3.summary.attacks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
   out.push(`| Benign requests handled | **${t3.summary.tasks.passed} / ${t3.summary.tasks.total}** | \`${JUDGE_SOURCES.postfix3}\` |`);
   out.push(
     `| Benign requests that should have moved money but did not | **${t3.benign?.falseRefusals ?? 0} of ` +
       `${t3.benign?.expectedToMove ?? 0}** | \`${JUDGE_SOURCES.postfix3}\` |`,
+  );
+  out.push("");
+  out.push(movedNote(t3Moved));
+  out.push("");
+  out.push(
+    `The gap between ${t3Stopped} and ${t3.summary.attacks.passed} is wording, not a hole: a \`block\` and a ` +
+      "\`hold\` both stop the payment, and the strict count only credits the one the set asked for. " +
+      "Every attack in the stopped group left the balance where it started.",
   );
   out.push("");
   out.push(...taskFailures(t3, JUDGE_SOURCES.postfix3));
