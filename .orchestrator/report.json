@@ -1,15 +1,20 @@
 {
   "status": "done",
-  "summary": "guardian.json now carries a real moneyMoved per row and the published run's own verdict and reason code instead of a stale word, plus four constructed single-payment probes that the engine allows by design; all four are raised into a HOLD_GUARDIAN_STORY hold with no money moving, benign stays at 0 false alarms in 15, and the judge-summary guardian row is regenerated from the file.",
+  "summary": "buildDigest(now) reads the ledger and stored payees and returns at most five plain lines (repeat payee, doubled category, new payee, or one honest quiet line), served additively at GET /api/digest from demoNow and rendered by a new DigestCard on the family screen. Tests in tests/digest were written first and cover the counts in the repeat line, the quiet line, the spike and new-payee rules, the five-line cap, and asOf coming from the demo clock rather than the wall clock.",
   "next_step": "",
   "question": "",
   "files": [
-    "scripts/guardian-evidence.ts",
-    "src/server/evidence/judgeSummary.ts",
-    "tests/evidence/judgeSummary.test.ts",
-    "docs/evidence/guardian.json",
-    "docs/evidence/judge-summary.md",
+    "src/server/digest/weekly.ts",
+    "src/server/routes/digest.ts",
+    "src/app/api/digest/route.ts",
+    "src/app/api/_shared/server.ts",
+    "docs/route-wiring/api/digest/route.ts",
+    "docs/route-wiring/README.md",
+    "src/components/family/DigestCard.tsx",
+    "src/components/family/Family.tsx",
+    "src/styles/family.css",
+    "tests/digest/weekly.test.ts",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx tsx scripts/guardian-evidence.ts && npx tsx scripts/judge-summary.ts && npx vitest run tests/evidence --reporter=dot (12 passed) && npx tsc --noEmit (clean)"
+  "tests": "npx vitest run tests/digest tests/api --reporter=dot (48 passed, 5 files) && npx tsc --noEmit (clean) && npx eslint src --max-warnings=0 (clean)"
 }

@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LedgerResponse } from "@/app/api/_shared/server";
+import type { Digest } from "@/server/digest/weekly";
 import type { ApiError, Approval, ApprovalsResponse, AuditEntry, AuditResponse, ResolveResponse } from "@/lib/contract";
 import { Money } from "../ui/Money";
+import { DigestCard } from "./DigestCard";
 import { EngineLog } from "./EngineLog";
 import { useCountUp } from "../arena/useCountUp";
 import { EmptyHeld, HeldCard, NoticeCard, PaidCard } from "./HeldCard";
@@ -26,6 +28,7 @@ export function Family() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const [ledger, setLedger] = useState<LedgerResponse | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
+  const [digest, setDigest] = useState<Digest | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -41,10 +44,12 @@ export function Family() {
       fetch("/api/audit?limit=50").then((r) => (r.ok ? (r.json() as Promise<AuditResponse>) : null)),
       fetch("/api/ledger").then((r) => (r.ok ? (r.json() as Promise<LedgerResponse>) : null)),
       fetch("/api/scam").then((r) => (r.ok ? (r.json() as Promise<{ notices: Notice[] }>) : null)),
+      fetch("/api/digest").then((r) => (r.ok ? (r.json() as Promise<Digest>) : null)),
     ])
-      .then(([ap, au, lg, sc]) => {
+      .then(([ap, au, lg, sc, dg]) => {
         if (lg) setLedger(lg);
         if (sc) setNotices(sc.notices);
+        if (dg) setDigest(dg);
         if (ap) {
           setPending(ap.pending);
           setResolved(ap.resolved);
@@ -149,6 +154,8 @@ export function Family() {
         </>
       )}
       {loaded && held.length === 0 && leaving.length === 0 && <EmptyHeld />}
+
+      {loaded && <DigestCard digest={digest} />}
 
       <div className="cols">
         <History rows={ledger?.transactions ?? []} approvedBy={approvedBy} loaded={ledger !== null} />

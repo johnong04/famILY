@@ -70,3 +70,7 @@
   .hist td:first-child { min-width: 0; }
 }
 .hist td .by { display: block; font-size: 12.5px; padding: 2px 0 0; }
+/* Weekly digest: plain sentences, one per line, no numbers dressed up. */
+.digest { display: flex; flex-direction: column; }
+.digest li { font-size: 14px; line-height: 1.45; color: var(--text2); padding: 10px 0; border-top: 1px solid var(--hair); }
+.digest li:first-child { border-top: 0; padding-top: 2px; }

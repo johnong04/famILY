@@ -110,3 +110,4 @@
 - 2026-11-29T05:19:24+08:00 · g3 · PASS · $0.049 · scripts/guardian-evidence.ts re-runs the two leaking cases (selected by broken, not by id) and the fifteen benign asks through parseTurn on the mock planner, writes docs/evidence/guardian.json with pe
 - 2026-11-29T05:37:01+08:00 · g3b · FAIL · $0.025 · error: 
   gate: a\Local\npm-cache\_npx\fd45a72a545557e9\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)     at Module.load (node:internal/modules/cjs/loader:1469:32)     at Module._load (node:internal/modules/cjs/loader:1286:12)     at TracingChannel.traceSync (node:diagnostics_channel:322:14)  Node.js v24.0.0
+- 2026-11-29T05:46:06+08:00 · g3b · PASS · $0.018 · guardian.json now carries a real moneyMoved per row and the published run's own verdict and reason code instead of a stale word, plus four constructed single-payment probes that the engine allows by d

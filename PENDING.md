@@ -137,3 +137,7 @@
 - 2026-11-29T05:37:01+08:00 · g3b · waits on a human: stale evidence reported twice: docs/evidence/audit-log.jsonl — regenerate it, or delete it if it is not a graded artefact
 
 - 2026-11-29T05:45:00+08:00 · foreman · STOP cleared after g3b red. Cause is a field-name mismatch (preGuardianVerdict vs oldVerdict), not a design problem; the guardian probe numbers are already good (4 of 4 raised, 0 false alarms). Rewritten line is two reads. Evidence untouched since tick 79, so no regeneration.
+- 2026-11-29T05:46:07+08:00 · g3b · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T05:46:07+08:00 · g3b · waits on a human: 58 tasks marked done but only 56 PASS lines in LOG
+
+- 2026-11-29T05:54:00+08:00 · foreman · STOP cleared after g3b PASS. Evidence regenerated 05:52: scoreboard 41/42, scripted 23/23, guardian 4 of 4 probes with 0 false alarms, judge-summary rewritten, arena-live 18 of 60 calls. Next g4.

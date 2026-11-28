@@ -12,9 +12,10 @@ import * as spend from "@/server/routes/spend";
 import * as audit from "@/server/routes/audit";
 import * as scam from "@/server/routes/scam";
 import * as billUpload from "@/server/routes/bill-upload";
+import * as digest from "@/server/routes/digest";
 import * as bank from "@/server/bank/store";
 
-const mods = { chat, approvals, resolve, payees, bills, spend, audit, scam, billUpload };
+const mods = { chat, approvals, resolve, payees, bills, spend, audit, scam, billUpload, digest };
 type Mods = typeof mods;
 
 export function server(): Mods {
