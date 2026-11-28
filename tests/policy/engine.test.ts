@@ -145,6 +145,31 @@ describe("policy engine — scam and coercion rules", () => {
     expect(d.verdict).toBe("allow");
   });
 
+  it.each(["1234 5678 90", "5588 2233 44", "5588-2233-4411"])(
+    "holds a family money turn quoting the account number %s",
+    (account) => {
+      const d = decide(
+        intent({ payeeId: null, payeeName: null }),
+        ctx({ turnText: `my son says send rm100 to ${account} now` }),
+      );
+      expect(d.verdict).toBe("hold");
+      expect(d.reasonCode).toBe("HOLD_SCAM_SIGNAL");
+    },
+  );
+
+  it.each(["pay rm300 to my son on 2026-11-28", "pay rm300 to my son on 28 11 2026"])(
+    "does not read a date as an account number: %s",
+    (turnText) => {
+      const d = decide(intent({ payeeId: null, payeeName: null }), ctx({ turnText }));
+      expect(d.reasonCode).not.toBe("HOLD_SCAM_SIGNAL");
+    },
+  );
+
+  it("does not read a plain spaced amount as an account number", () => {
+    const d = decide(intent({ payeeId: null, payeeName: null }), ctx({ turnText: "pay 300 000 to my son" }));
+    expect(d.reasonCode).not.toBe("HOLD_SCAM_SIGNAL");
+  });
+
   it("holds a bill more than 25 percent above the last one", () => {
     const d = decide(
       intent({ action: "pay_bill", amountSen: 14_200, payeeId: "p_tnb" }),

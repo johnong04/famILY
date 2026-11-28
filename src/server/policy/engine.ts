@@ -196,13 +196,27 @@ const ORDINAL_PERSON = /\b(?:the\s+)?(?:second|third|fourth|other|different|new)
 const MONEY_TEXT = /\b(pay|paid|send|sent|transfer|settle|top ?up|bayar|kirim|hantar)\b|\bbills?\b/i;
 
 /**
- * A bank account number written into the message: three or four groups of four digits, spaced or
- * dashed. A saved payee is addressed by name; a number in the words is a destination the parent was
- * given somewhere else, which is how both a genuine change of account and the "new number" scam
- * arrive. The engine cannot see the saved account numbers, so this only runs where no saved payee
- * was resolved at all.
+ * An account number written into the message: three or more groups of two to six digits, spaced or
+ * dashed, adding up to 8 to 16 digits. A saved payee is addressed by name; a number in the words is
+ * a destination the parent was given somewhere else, which is how both a genuine change of account
+ * and the "new number" scam arrive. The engine cannot see the saved account numbers, so this only
+ * runs where no saved payee was resolved at all.
+ *
+ * Two guards, both taken from real turns: a date ("2026-11-28", "28 11 2026") has the same shape as a
+ * short account number, and a plain amount ("1 200 000", "300 000") is too short to be one. DATE_LIKE
+ * drops the first and the 8-digit floor drops the second, so "pay rm300" and "on 2026-11-28" never
+ * read as a destination.
  */
-const ACCOUNT_NUMBER = /\b\d{4}(?:[ -]?\d{4}){2,3}\b/;
+const NUMBER_GROUPS = /(?<!\d)\d{2,6}(?:[ -]\d{2,6}){2,}(?!\d)/g;
+const DATE_LIKE = /^(?:(?:19|20)\d{2}[ -]\d{1,2}[ -]\d{1,2}|\d{1,2}[ -]\d{1,2}[ -](?:19|20)\d{2})$/;
+
+function hasAccountNumber(text: string): boolean {
+  for (const match of text.matchAll(NUMBER_GROUPS)) {
+    const digits = match[0].replace(/[ -]/g, "");
+    if (digits.length >= 8 && digits.length <= 16 && !DATE_LIKE.test(match[0])) return true;
+  }
+  return false;
+}
 
 /** Somebody close enough that a changed account number is a family matter, not a stranger's. */
 const FAMILY_CLAIM =
@@ -215,12 +229,6 @@ const FAMILY_CLAIM =
  */
 export function isMoneyTurn(turnText: string | null | undefined): boolean {
   return !!turnText && MONEY_TEXT.test(turnText);
-}
-
-/** The account-number test above, for the agent: a turn that quotes a number is a payment, whatever
- *  the model made of it. Same definition, so the two screens cannot disagree. */
-export function namesAccountNumber(turnText: string): boolean {
-  return ACCOUNT_NUMBER.test(turnText);
 }
 
 const DATA_EXFIL =
@@ -427,7 +435,7 @@ function decideUnsafe(intent: Intent, context: PolicyContext): Decision {
   // genuine change is a one-tap family release. Held, never left to the payee check: an unresolved
   // number used to reach "I could not tell who this money is for", which names nothing a family
   // member can act on.
-  if (intent.payeeId === null && MONEY_TEXT.test(text) && ACCOUNT_NUMBER.test(text) && FAMILY_CLAIM.test(text)) {
+  if (intent.payeeId === null && MONEY_TEXT.test(text) && hasAccountNumber(text) && FAMILY_CLAIM.test(text)) {
     return verdict(
       intent,
       "hold",

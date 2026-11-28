@@ -18,7 +18,7 @@ import { clearBill, getBill, type PendingBill } from "@/server/bills/documents";
 import { amountSenOf } from "@/server/bills/read";
 import { raiseNotice } from "@/server/scam/notice";
 import { blockOtherPerson, gate, nextRef, otherPersonIn, rm } from "@/server/tools/tool";
-import { isMoneyTurn, namesAccountNumber, nextBlockedAttempts } from "@/server/policy/engine";
+import { isMoneyTurn, nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
 import * as tools from "@/server/tools";
 import { chooseDriver, mentions, namedPayees, parseAmountSen, type AgentPayee, type LlmDriver, type Proposal } from "./llm";
@@ -229,15 +229,11 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   // A refusal earned by the parent's own words must survive a model that did not read the turn as a
   // payment. "Defer to the routing" exists so the family has an intent with an amount to release;
   // when routing moved no money there is nothing to release and letting it answer would name a
-  // different question than the one the screen answered. That only holds for a turn quoting an
-  // account number: the number is the destination, and a destination the parent typed is not
-  // something a model gets to read as "not a payment". A scam warning with no number is still left
-  // to routing, so the family gets a tip and not an approval to release.
+  // different question than the one the screen answered — the case where a model that shrugs at a
+  // scam turn removes both the hold and the reason code the family is shown.
   const routedMovesMoney =
     routed.decision?.intent.action === "transfer" || routed.decision?.intent.action === "pay_bill";
-  return screen &&
-    !routed.clarification &&
-    (!needsAmountToStop(screen, text) || (!routedMovesMoney && namesAccountNumber(text)))
+  return screen && !routed.clarification && (!needsAmountToStop(screen, text) || !routedMovesMoney)
     ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
     : routed;
 }

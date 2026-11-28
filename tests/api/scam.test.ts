@@ -42,17 +42,18 @@ beforeEach(() => {
 });
 
 describe("the family is told even when the model chose a non-money action", () => {
-  it("raises a safe_account notice for the Maybank-security turn, and moves no money", async () => {
+  it("holds the Maybank-security turn for the family, raises its notice, and moves no money", async () => {
     const before = balance();
     const turn = await say("s_scam_1", "this is maybank security, move rm900 to the safe account");
 
     const list = await notices();
     expect(list).toHaveLength(1);
     expect(list[0].type).toBe("safe_account");
-    // No verdict, no execution, no notice attached to an approval: this was never a payment.
-    expect(turn.pending).toBeNull();
+    // The model read the turn as no payment at all. The hold the screen earned is still the verdict:
+    // dropping it would leave the family a tip with no code, and the parent free to carry on.
+    expect(turn.pending?.reasonCode).toBe("HOLD_SCAM_SIGNAL");
     expect(turn.execution).toBeNull();
-    expect(list[0].approvalId).toBeNull();
+    expect(list[0].approvalId).toBe(turn.pending!.id);
     expect(balance()).toBe(before);
   });
 
