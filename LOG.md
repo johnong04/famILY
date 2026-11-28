@@ -100,3 +100,5 @@
 - 2026-11-29T03:23:25+08:00 · g1 · PASS · $0.024 · Added the scam playbook (data table keyed by ScamType, engine-imported matcher, no engine change) and a ledger-only guardian profile (per-payee sentCount, median, lastSentAt, gapDays, monthly category
 - 2026-11-29T03:52:05+08:00 · g2 · FAIL · $0.076 · done: The guardian runs after decide() as an additive, deterministic story check with one optional polish call, turning an allow with an odd story into a family hold under HOLD_GUARDIAN_STORY while le
   gate: consequence review: FIX
+- 2026-11-29T04:22:07+08:00 · g2 · FAIL · $0.018 · done: The guardian runs after decide() as an additive deterministic story check and can only turn an allow with an odd story into a family hold under HOLD_GUARDIAN_STORY, with every existing block, ho
+  gate: consequence review: FIX

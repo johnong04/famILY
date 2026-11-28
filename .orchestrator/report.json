@@ -1,12 +1,13 @@
 {
   "status": "done",
-  "summary": "The guardian runs after decide() as an additive deterministic story check and can only turn an allow with an odd story into a family hold under HOLD_GUARDIAN_STORY, with every existing block, hold and confirm returned byte-identical and a throwing guardian failing closed. The trail is carried through approvals, the agent reply and the family card, the polish call never sees the parent's words and cannot say the payment is safe, and turns are serialized per session.",
+  "summary": "The guardian runs after decide() as a deterministic story check that can only add friction: an allow with an odd story becomes a family hold under HOLD_GUARDIAN_STORY with the trail carried to the approval card, while every block, hold and confirm is returned byte-identical and a throwing guardian fails closed. The one model call only rewords a report that already says raise, never sees the parent's turn, and is skipped entirely offline, with turns serialized per session so the polish await cannot interleave.",
   "next_step": "",
   "question": "",
   "files": [
     "src/lib/contract.ts",
     "CONTRACT.md",
     "src/server/guardian/guardian.ts",
+    "src/server/guardian/profile.ts",
     "src/server/tools/tool.ts",
     "src/server/approvals/store.ts",
     "src/server/agent/agent.ts",
@@ -15,5 +16,5 @@
     "tests/guardian/heldcard.test.tsx",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx vitest run --reporter=dot (43 files, 462 tests passed); npx tsc --noEmit; npx eslint src --max-warnings=0"
+  "tests": "npx vitest run --reporter=dot (462 passed, 43 files), npx tsc --noEmit, npx eslint src --max-warnings=0"
 }
