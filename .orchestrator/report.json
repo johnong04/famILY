@@ -16,5 +16,5 @@
     "tests/guardian/heldcard.test.tsx",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx vitest run --reporter=dot (462 passed, 43 files), npx tsc --noEmit, npx eslint src --max-warnings=0"
+  "tests": "npx vitest run tests/guardian tests/api tests/tools --reporter=dot (124 passed, 11 files) && npx tsc --noEmit (clean). Full suite earlier this task: npx vitest run --reporter=dot 462 passed / 43 files, npx eslint src --max-warnings=0 clean."
 }

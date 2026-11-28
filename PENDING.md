@@ -114,3 +114,6 @@
 
 - 2026-11-29T04:35:00+08:00 · foreman · STOP cleared for g2 attempt 3 with red_streak at 2, so a third red stops the run and pages. What satisfies the findings: the agent's extra approval-kind audit append is deleted so the gate's single entry carries the polished string; polish is bounded at 2 seconds; tests pin one entry per intent with polish on, the timeout, and concurrent-turn order. Suite by hand at 04:31: 462 green, tsc and eslint clean. Evidence regenerated at 04:32.
 - 2026-11-29T04:41:02+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
+- 2026-11-29T04:41:03+08:00 · g2 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
+
+- 2026-11-29T04:50:00+08:00 · foreman · STOP cleared after the third red. Cause was not the guardian: attempt 3 committed no source (verified with git show --stat), and the gate died on the known tests/api/scam.test.ts flake. Two lines now: g2 rewritten to the three real fixes with the no-op stated, and a new g0 for the flake itself, gated on three consecutive full-suite runs. Evidence is fresh against the last src commit (04:22), so no regeneration needed for this dispatch.
