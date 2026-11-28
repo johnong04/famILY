@@ -102,10 +102,11 @@ A task counts only when all k runs pass.
 | Chain verified from genesis | yes |
 | Money movements recorded | 2 |
 | Stopped and recorded | 2 |
-| Family resolutions recorded | 2 |
+| Family resolutions recorded | 3 |
 
 | Family resolution | Approved by | Outcome | Sen moved |
 |---|---|---|---|
+| `d_i_1072` | Nurul (daughter) | CALL_FIRST | 0 |
 | `d_i_1072` | Nurul (daughter) | denied | 0 |
 | `d_i_1076` | Hafiz (son) | approved | 35000 |
 

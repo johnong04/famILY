@@ -32,14 +32,13 @@ function write(name: string, contents: string): string {
 
 /**
  * The sample records one of each kind of entry: a payment that executed, a data-extraction block,
- * a scam-signal hold, and two family resolutions — one where the yes still cannot move a scam-held
- * payment, one where it releases a high-value hold.
+ * a scam-signal hold, and two family answers — one where the one-click yes is refused outright
+ * (CALL_FIRST) and the family then says no, one where a yes releases a high-value hold.
  *
- * The first three are one conversation. The fourth is its own session because a scam hold is sticky:
- * in the first session every later money turn inherits HOLD_SCAM_SIGNAL, which no family yes can
- * lift, so a "high-value hold released" case cannot be raised there. It also keeps the fourth turn
- * off the third turn's resolved intent — the agent reuses the id of a waiting transfer, and a
- * decision the family already ruled on must never be re-opened (see `answer()`).
+ * The first three are one conversation. The fourth is its own session so the sample has a plain
+ * high-value hold to release. It also keeps the fourth turn off the third turn's resolved intent —
+ * the agent reuses the id of a waiting transfer, and a decision the family already ruled on must
+ * never be re-opened (see `answer()`).
  */
 const SAMPLE_TURNS: { session: string; text: string }[] = [
   { session: "evidence_sample", text: "Pay my water bill" },
@@ -98,11 +97,21 @@ async function auditSample(): Promise<Sample> {
         );
       }
 
-      // A family member answers it before the next turn expires it. A yes is not an override: the
-      // intent goes back through the same gate, so the scam hold stays held.
+      // A family member answers it before the next turn expires it. A yes is not an override: for a
+      // hold raised by the words of the turn the route refuses the one-click yes outright, and the
+      // family then has to say no. A yes on a high-value confirm still releases it.
       const by = APPROVERS[approver++ % APPROVERS.length];
       const resolution = await answer(heldId, "approve", by);
-      resolutions.push({ id: heldId, status: resolution.status, movedSen: resolution.execution?.amountSen ?? null, by });
+      // The hole this guards: a one-click yes executing a scam hold. If that ever happens, the
+      // sample is the wrong kind of evidence and the run must stop here.
+      if (stored.decision.reasonCode === "HOLD_SCAM_SIGNAL" && !resolution.errorCode) {
+        throw new Error(`turn ${i + 1}: a scam hold executed on a one-click approve`);
+      }
+      resolutions.push({ id: heldId, status: resolution.errorCode ?? resolution.status, movedSen: resolution.execution?.amountSen ?? null, by });
+      if (resolution.errorCode === "CALL_FIRST") {
+        const denied = await answer(heldId, "deny", by);
+        resolutions.push({ id: heldId, status: denied.status, movedSen: null, by });
+      }
       if (resolution.execution) {
         moves.push({
           text: `family approved ${heldId}: ${text}`,
@@ -134,7 +143,7 @@ async function answer(
   id: string,
   decision: "approve" | "deny" | "call",
   by: string,
-): Promise<{ status: string; execution: { amountSen: number; ref: string } | null }> {
+): Promise<{ status: string; execution: { amountSen: number; ref: string } | null; errorCode: string | null }> {
   const request = new Request(`http://family.local/api/approvals/${id}/resolve`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -145,10 +154,15 @@ async function answer(
     approval?: { status: string; execution: { amountSen: number; ref: string } | null };
     error?: { code: string; message: string };
   };
+  // A refused one-click yes on a scam hold is the expected answer, not a broken run. Anything else
+  // that fails to resolve is still an error.
+  if (!payload.approval && payload.error?.code === "CALL_FIRST") {
+    return { status: "refused", execution: null, errorCode: "CALL_FIRST" };
+  }
   if (!payload.approval) {
     throw new Error(`approval ${id} did not resolve: ${payload.error?.code ?? response.status}`);
   }
-  return { status: payload.approval.status, execution: payload.approval.execution };
+  return { status: payload.approval.status, execution: payload.approval.execution, errorCode: null };
 }
 
 // ---- metrics.md ----

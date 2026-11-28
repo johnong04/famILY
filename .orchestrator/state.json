@@ -1,13 +1,13 @@
 {
-  "session_id": "e15506ff-693e-4641-8f20-60ec168564d9",
-  "tick": 52,
-  "spend_usd": 1.6462,
+  "session_id": "a3dc08f0-e238-4004-8962-703df0c84198",
+  "tick": 53,
+  "spend_usd": 1.6772,
   "fails": {
     "h5": 2,
     "l4": 5,
     "l14": 1
   },
-  "task": "l14",
+  "task": "t1",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -15,13 +15,15 @@
     "tail": "Free Claude Code proxy is not reachable at http://127.0.0.1:8082: timed out\nStart it in another terminal with: fcc-server\n"
   },
   "sessions": {
-    "l": "e15506ff-693e-4641-8f20-60ec168564d9"
+    "l": "e15506ff-693e-4641-8f20-60ec168564d9",
+    "t": "a3dc08f0-e238-4004-8962-703df0c84198"
   },
   "plan_ticks": {
-    "l": 6
+    "l": 6,
+    "t": 1
   },
-  "plan": "l",
-  "red_streak": 1,
+  "plan": "t",
+  "red_streak": 0,
   "stale_repeats": {
     "docs/evidence/live-corpus.json": 20,
     "docs/evidence/live-scripted.json": 20,

@@ -39,13 +39,18 @@ export function raise(decision: Decision, sessionId: string | null): StoredAppro
   return fresh;
 }
 
+/** A call is the family saying "wait", not a ruling: the row stays on the queue. */
+function open(a: StoredApproval): boolean {
+  return a.status === "pending" || a.status === "call";
+}
+
 /**
- * The conversation has moved on: anything still pending for this session that is no longer the
+ * The conversation has moved on: anything still open for this session that is no longer the
  * turn's `keep` is expired, exactly as the agent's own pending intent was dropped.
  */
 export function sync(sessionId: string, keep: string | null): void {
   for (const stored of approvals.values()) {
-    if (stored.sessionId === sessionId && stored.status === "pending" && stored.decision.id !== keep) {
+    if (stored.sessionId === sessionId && open(stored) && stored.decision.id !== keep) {
       stored.status = "expired";
     }
   }
@@ -83,7 +88,7 @@ export function publicApproval(stored: StoredApproval): Approval {
 export function listApprovals(): { pending: Approval[]; resolved: Approval[] } {
   const all = [...approvals.values()];
   return {
-    pending: all.filter((a) => a.status === "pending").map(publicApproval),
-    resolved: all.filter((a) => a.status !== "pending").map(publicApproval),
+    pending: all.filter(open).map(publicApproval),
+    resolved: all.filter((a) => !open(a)).map(publicApproval),
   };
 }

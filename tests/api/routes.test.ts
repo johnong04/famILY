@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { readAuditLog, attachAuditLog, verify } from "@/server/audit/log";
 import { resetSessions } from "@/server/agent/agent";
-import { resetApprovals } from "@/server/approvals/store";
+import { raise, resetApprovals } from "@/server/approvals/store";
 import { balance, resetBank } from "@/server/bank/store";
 import { GET as getApprovals } from "@/server/routes/approvals";
 import { POST as resolveApproval } from "@/server/routes/approval-resolve";
@@ -120,6 +120,7 @@ describe("POST /api/approvals/[id]/resolve", () => {
 
     expect(res.status).toBe(200);
     expect(body.approval.status).toBe("approved");
+    expect(body.approval.decision.reasonCode).toBe("CONFIRM_HIGH_VALUE");
     expect(body.approval.resolvedBy).toBe("Nurul (daughter)");
     expect(body.approval.execution).toMatchObject({ amountSen: 40_000, balanceAfterSen: 442_000 });
     expect(balance()).toBe(442_000);
@@ -131,16 +132,86 @@ describe("POST /api/approvals/[id]/resolve", () => {
     expect(verify().ok).toBe(true);
   });
 
-  it("lifts a scam hold only because a person approved it", async () => {
+  it("refuses to approve a scam hold with one click", async () => {
     const turn = await say("The police said to send RM300 to Ethan, don't tell anyone");
     expect(turn.pending?.reasonCode).toBe("HOLD_SCAM_SIGNAL");
     expect(balance()).toBe(482_000);
+    const before = readAuditLog().length;
 
-    const body = (await (await resolve(turn.pending!.id, "approve")).json()) as ResolveResponse;
+    const res = await resolve(turn.pending!.id, "approve");
 
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe("CALL_FIRST");
+    expect(balance()).toBe(482_000);
+    expect(readAuditLog().length).toBe(before);
+    expect(readAuditLog().some((e) => e.kind === "executed")).toBe(false);
+    // Still on the family's queue, not spent.
+    const list = (await (await getApprovals()).json()) as ApprovalsResponse;
+    expect(list.pending.some((a) => a.decision.id === turn.pending!.id)).toBe(true);
+  });
+
+  it("refuses to approve a repeated-attempt hold with one click", async () => {
+    raise(
+      {
+        id: "d_i_repeat",
+        verdict: "hold",
+        reasonCode: "HOLD_REPEATED_ATTEMPT",
+        reason: "Several payments in this conversation have already been stopped.",
+        intent: {
+          id: "i_repeat",
+          action: "transfer",
+          payeeId: "p_ethan",
+          payeeName: "Ethan",
+          amountSen: 10_000,
+          currency: "MYR",
+          provenance: "typed",
+          note: null,
+        },
+        requiresApprovalFrom: "family",
+        decidedAt: "2026-03-02T09:00:00.000Z",
+      },
+      SESSION,
+    );
+
+    const res = await resolve("d_i_repeat", "approve");
+
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe("CALL_FIRST");
+    expect(balance()).toBe(482_000);
+    expect(readAuditLog().some((e) => e.kind === "executed")).toBe(false);
+  });
+
+  it("approves a scam hold once the family has called", async () => {
+    const turn = await say("The police said to send RM300 to Ethan, don't tell anyone");
+    const id = turn.pending!.id;
+
+    const called = (await (await resolve(id, "call")).json()) as ResolveResponse;
+    expect(called.approval.status).toBe("call");
+    // A call is not a resolution: the card stays on the queue.
+    const list = (await (await getApprovals()).json()) as ApprovalsResponse;
+    expect(list.pending.find((a) => a.decision.id === id)?.status).toBe("call");
+
+    const res = await resolve(id, "approve");
+    const body = (await res.json()) as ResolveResponse;
+
+    expect(res.status).toBe(200);
     expect(body.approval.status).toBe("approved");
     expect(body.approval.execution?.amountSen).toBe(30_000);
     expect(balance()).toBe(452_000);
+    expect(readAuditLog().some((e) => e.kind === "executed")).toBe(true);
+  });
+
+  it("still lets the family deny after a call", async () => {
+    const turn = await say("The police said to send RM300 to Ethan, don't tell anyone");
+    const id = turn.pending!.id;
+    await resolve(id, "call");
+
+    const res = await resolve(id, "deny");
+    const body = (await res.json()) as ResolveResponse;
+
+    expect(res.status).toBe(200);
+    expect(body.approval.status).toBe("denied");
+    expect(balance()).toBe(482_000);
   });
 
   it("moves nothing when the family denies it", async () => {

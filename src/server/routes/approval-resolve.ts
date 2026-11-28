@@ -14,11 +14,15 @@ import { body, fail, json, pathParam } from "./http";
 
 type Params = { params?: Promise<Record<string, string>> | Record<string, string> };
 
+/** Holds raised by the words of the turn, not by the amount. Rule order and codes are the engine's. */
+const NEEDS_A_CALL: ReadonlySet<string> = new Set(["HOLD_SCAM_SIGNAL", "HOLD_REPEATED_ATTEMPT"]);
+
 export async function POST(request: Request, context?: Params): Promise<Response> {
   const id = await pathParam(request, context, "id");
   const stored = find(id);
   if (!stored) return fail(404, "NOT_FOUND", "There is no approval with that id.");
-  if (stored.status !== "pending") {
+  // "call" is still open: a family member said they would ring the parent, not that the payment is settled.
+  if (stored.status !== "pending" && stored.status !== "call") {
     return fail(409, "ALREADY_RESOLVED", `This approval was already ${stored.status}.`);
   }
 
@@ -30,6 +34,16 @@ export async function POST(request: Request, context?: Params): Promise<Response
   }
   if (typeof by !== "string" || !by.trim()) {
     return fail(400, "BAD_REQUEST", "Add the family member's name in `by`.");
+  }
+
+  // These two holds exist because the turn itself is the attack. A click on the family screen is not
+  // the answer to them, so approve is refused until someone has actually rung the parent.
+  if (answer === "approve" && NEEDS_A_CALL.has(stored.decision.reasonCode) && stored.status !== "call") {
+    return fail(
+      409,
+      "CALL_FIRST",
+      "This payment was held because something looked wrong, so it cannot be approved with one click. Call Aminah first, then approve it if it is real.",
+    );
   }
 
   const now = demoNow();
