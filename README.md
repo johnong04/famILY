@@ -2,6 +2,8 @@
 
 A money agent for a parent, with the family as the checker. Built for the **2026 Shenzhen International FinTech Competition (FinTechathon)**, International Track, **Topic A** - conversational bookkeeping, budgeting and bill management.
 
+> **Start here, state of the world.** `docs/morning-brief.md` — the headline numbers, what changed most recently, what this deck must not claim, and the known gaps in order. `docs/evidence/judge-summary.md` — every figure, generated from the JSON. `docs/qa-sheet.md` — the twelve hardest judge questions with true answers. `docs/demo-script.md` — the recording shot list. `docs/architecture/` — the one-page diagram for judges. `WORKLOG.backend.md`, `LOG.md` and `RUN-DECISIONS.md` — what was built, when each gate passed, and why each judgement call was made.
+
 ## 1. Overview
 
 A parent chats in plain words - *"pay my TNB bill"*, *"send RM300 to my grandson"*, *"how much did I spend on groceries"*. An agent turns that into a typed intent. A **deterministic policy engine, not the AI, decides whether money moves**, and anything risky is held for a family member to approve. A scammer on the phone cannot move money because the model has no authority to move it.
