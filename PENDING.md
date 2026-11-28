@@ -86,3 +86,4 @@
 - 2026-11-28T17:38:02+08:00 · t9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T18:13:03+08:00 · t9c · waits on a human: consequence review says FIX — see .orchestrator/conseq-t9c.md
 - 2026-11-28T18:13:03+08:00 · RUN · waits on a human: two consecutive red ticks; run stopped
+- 2026-11-28T18:13:05+08:00 · t9c · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact

@@ -89,3 +89,5 @@
   gate: nt");      52|     // No verdict, no execution, no notice attached to an approval: th…      53|     expect(turn.pending).toBeNull();        |                          ^      54|     expect(turn.execution).toBeNull();      55|     expect(list[0].approvalId).toBeNull();  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 - 2026-11-28T17:38:02+08:00 · t9 · FAIL · $0.017 · done: All three postfix2 misses fixed additively, rule order unchanged. (a) b2_se_hospital_deposit was not a throw: the engine had no rule for an unsaved number, so it fell to the payee check and retu
   gate: consequence review: FIX
+- 2026-11-28T18:13:05+08:00 · t9c · FAIL · $0.024 · done: Reopened the t9 narrowing (a scam screen hold with an amount now survives any routing that moved no money, and the scam test expects the resulting hold), widened the account-number matcher to 8-
+  gate: consequence review: FIX
