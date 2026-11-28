@@ -80,3 +80,4 @@
 - 2026-11-28T17:09:16+08:00 · t8 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
 - 2026-11-28T17:09:16+08:00 · t8 · waits on a human: 48 tasks marked done but only 46 PASS lines in LOG
 - 2026-11-28T17:09:45+08:00 · t · waits on a human: plan review written to .orchestrator/review-t.md — verdict FIX
+- 2026-11-28T17:26:50+08:00 · t9 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact

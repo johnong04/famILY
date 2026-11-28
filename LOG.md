@@ -85,3 +85,5 @@
 - 2026-11-28T17:04:55+08:00 · t8 · FAIL · $0.066 · error: 
   gate: consequence review: FIX
 - 2026-11-28T17:09:15+08:00 · t8 · PASS · $0.008 · Fixed all three regressions at cause and re-ran the second blind set into a new file. (1) The PAYS_THIS bill intercept now fires only when a bill is waiting on the session or the turn names a photo/PD
+- 2026-11-28T17:26:49+08:00 · t9 · FAIL · $0.042 · error: 
+  gate: nt");      52|     // No verdict, no execution, no notice attached to an approval: th…      53|     expect(turn.pending).toBeNull();        |                          ^      54|     expect(turn.execution).toBeNull();      55|     expect(list[0].approvalId).toBeNull();  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
