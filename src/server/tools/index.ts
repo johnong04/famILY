@@ -8,6 +8,7 @@ import * as forecastSpend from "./forecast_spend";
 import * as getBalance from "./get_balance";
 import * as listBills from "./list_bills";
 import * as listTransactions from "./list_transactions";
+import * as memory from "./memory";
 import * as payBill from "./pay_bill";
 import * as querySpend from "./query_spend";
 import * as recordSpend from "./record_spend";
@@ -24,6 +25,7 @@ export {
   getBalance,
   listBills,
   listTransactions,
+  memory,
   payBill,
   querySpend,
   recordSpend,
@@ -47,6 +49,7 @@ export const TOOLS = {
   cancel_pending: cancelPending,
   list_transactions: listTransactions,
   get_balance: getBalance,
+  memory,
   forecast_spend: forecastSpend,
 } as const;
 

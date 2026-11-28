@@ -22,6 +22,9 @@ export const ACTIONS = [
   "summarise",
   "list_bills",
   "find_payee",
+  // "who do I usually pay", "what do I usually spend on groceries": a read of the ledger's own habit,
+  // through the same gate every read uses. It carries a category or nothing, never an amount.
+  "recall",
   // Read-only follow-ons a parent asks after the first task: what is left, what did I just pay, how
   // much is coming. None of them can authorise money — they reach the gate like every other tool.
   "get_balance",
@@ -248,6 +251,7 @@ const CANCEL_WORD = /\b(cancel|batal|stop (it|that|the)|forget (it|that)|never ?
 const BALANCE_WORD = /\bbalance\b|\bbaki\b|\bhow much is left\b|\bleft in (my|the) account\b|\bin my account\b/;
 const FORECAST_WORD = /\bforecast\b|\bnext week\b|\bproject\w*\b|\bestimate\b|\bhow much will i (spend|be spending)\b/;
 const TRANSACTIONS_WORD = /\b(transactions?|purchases?|spending history|account history|statement|receipts?)\b/;
+const USUAL_WORD = /\busual\w*\b|\btypical\w*\b|\bnormally\b|\bon average\b|\bbiasa\w*\b/;
 const WHO_PAID_WORD = /\bwho (did|do|have) i (pay|paid|send|sent)\b|\bwho got paid\b/;
 
 const COUNT_WORDS: Record<string, number> = {
@@ -311,6 +315,11 @@ export function mockProposal(input: LlmInput): Proposal[] {
     // No bill id means the turn named nobody: the agent asks which bill rather than picking one.
     return [{ action: "pay_bill", billId: billFor(text, input.bills, input.payees)?.id }];
   }
+
+  // "what do I usually spend on groceries", "who do I usually pay": a question about the habit behind
+  // the rows, not about a total, so it is answered from the ledger's own medians. It sits after the
+  // bill branch so "my usual electric bill" is still a bill, and it never carries an amount.
+  if (amountSen === null && USUAL_WORD.test(t)) return [{ action: "recall", category }];
 
   // "how much did I spend this week" is the weekly summary; "how much did I spend on groceries"
   // is the category query. The difference is whether the parent named a category.

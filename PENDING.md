@@ -141,3 +141,7 @@
 - 2026-11-29T05:46:07+08:00 · g3b · waits on a human: 58 tasks marked done but only 56 PASS lines in LOG
 
 - 2026-11-29T05:54:00+08:00 · foreman · STOP cleared after g3b PASS. Evidence regenerated 05:52: scoreboard 41/42, scripted 23/23, guardian 4 of 4 probes with 0 false alarms, judge-summary rewritten, arena-live 18 of 60 calls. Next g4.
+- 2026-11-29T06:04:57+08:00 · g4 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T06:04:57+08:00 · g4 · waits on a human: 59 tasks marked done but only 57 PASS lines in LOG
+
+- 2026-11-29T06:09:00+08:00 · foreman · STOP cleared after g4 PASS. Digest route and card are in. Evidence regenerated 06:07 (judge-summary carries the digest and guardian rows). Next g5, the last build line.

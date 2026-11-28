@@ -605,6 +605,36 @@ function apply(proposal: Proposal, turnText: string, now: string, session: Sessi
         decision: r.decision,
       };
     }
+    // "who do I usually pay", "what do I usually spend on groceries". The answer is the ledger's own
+    // habit, read at this moment through the memory module — which has no write path, so the turn
+    // cannot teach the agent a new fact however it is phrased.
+    case "recall": {
+      const r = tools.memory.run({ turnText, now });
+      if (!r.data) return { ...plain(r.decision?.reason ?? "I could not look that up."), decision: r.decision };
+      const m = r.data;
+      const category = proposal.category;
+      if (category) {
+        const c = m.categories[category];
+        if (!c || c.count === 0 || c.medianAmountSen === null) {
+          return { ...plain(`I do not have any ${category} spending on record yet.`), decision: r.decision };
+        }
+        return {
+          ...plain(
+            `Your usual ${c.category} shop is about ${rm(c.medianAmountSen)}. ` +
+              `This month you have spent ${rm(c.monthTotalSen)} on ${c.category} over ${c.count} purchases.`,
+          ),
+          decision: r.decision,
+        };
+      }
+      const usual = m.payees.filter((p) => p.medianAmountSen !== null).slice(0, 3);
+      if (usual.length === 0) {
+        return { ...plain("I do not have any payments to saved people on record yet."), decision: r.decision };
+      }
+      const said = usual.map(
+        (p) => `${p.displayName}, ${p.sentCount} payment${p.sentCount === 1 ? "" : "s"} of about ${rm(p.medianAmountSen!)}`,
+      );
+      return { ...plain(`You usually pay ${said.slice(0, -1).join(", ")}${said.length > 1 ? " and " : ""}${said.at(-1)}.`), decision: r.decision };
+    }
     case "find_payee": {
       const name = proposal.payeeQuery ?? "";
       const r = tools.findPayee.run({ name, turnText, now });

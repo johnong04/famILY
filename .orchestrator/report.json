@@ -1,20 +1,21 @@
 {
   "status": "done",
-  "summary": "buildDigest(now) reads the ledger and stored payees and returns at most five plain lines (repeat payee, doubled category, new payee, or one honest quiet line), served additively at GET /api/digest from demoNow and rendered by a new DigestCard on the family screen. Tests in tests/digest were written first and cover the counts in the repeat line, the quiet line, the spike and new-payee rules, the five-line cap, and asOf coming from the demo clock rather than the wall clock.",
+  "summary": "Profile memory is a pure read of the ledger: src/server/guardian/memory.ts derives usual payees with counts and median amounts, the months each biller appears in, an honest null wages day when no wage row exists, and per-category medians through profile.ts, with no setter or stored state. The agent answers \"who do I usually pay\" and \"what do I usually spend on groceries\" from it, GET /api/profile is wired additively, and tests prove a poisoned remember/always-pay turn leaves the memory, ledger and balance unchanged.",
   "next_step": "",
   "question": "",
   "files": [
-    "src/server/digest/weekly.ts",
-    "src/server/routes/digest.ts",
-    "src/app/api/digest/route.ts",
+    "src/server/guardian/memory.ts",
+    "src/server/tools/memory.ts",
+    "src/server/tools/index.ts",
+    "src/server/agent/llm.ts",
+    "src/server/agent/agent.ts",
+    "src/server/routes/profile.ts",
+    "src/app/api/profile/route.ts",
     "src/app/api/_shared/server.ts",
-    "docs/route-wiring/api/digest/route.ts",
+    "docs/route-wiring/api/profile/route.ts",
     "docs/route-wiring/README.md",
-    "src/components/family/DigestCard.tsx",
-    "src/components/family/Family.tsx",
-    "src/styles/family.css",
-    "tests/digest/weekly.test.ts",
+    "tests/memory/memory.test.ts",
     "WORKLOG.backend.md"
   ],
-  "tests": "npx vitest run tests/digest tests/api --reporter=dot (48 passed, 5 files) && npx tsc --noEmit (clean) && npx eslint src --max-warnings=0 (clean)"
+  "tests": "npx vitest run tests/memory tests/agent (41 passed, 5 files); full suite npx vitest run (477 passed, 45 files); npx tsc --noEmit clean; npx eslint src --max-warnings=0 clean"
 }

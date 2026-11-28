@@ -111,3 +111,4 @@
 - 2026-11-29T05:37:01+08:00 · g3b · FAIL · $0.025 · error: 
   gate: a\Local\npm-cache\_npx\fd45a72a545557e9\node_modules\tsx\dist\register-B1c7OH6V.cjs:22:2188)     at Module.load (node:internal/modules/cjs/loader:1469:32)     at Module._load (node:internal/modules/cjs/loader:1286:12)     at TracingChannel.traceSync (node:diagnostics_channel:322:14)  Node.js v24.0.0
 - 2026-11-29T05:46:06+08:00 · g3b · PASS · $0.018 · guardian.json now carries a real moneyMoved per row and the published run's own verdict and reason code instead of a stale word, plus four constructed single-payment probes that the engine allows by d
+- 2026-11-29T06:04:57+08:00 · g4 · PASS · $0.030 · buildDigest(now) reads the ledger and stored payees and returns at most five plain lines (repeat payee, doubled category, new payee, or one honest quiet line), served additively at GET /api/digest fro
