@@ -1,0 +1,17 @@
+{
+  "status": "done",
+  "summary": "Family card now carries the evidence a person needs before money moves, and never shows a raw reason code. Six optional Approval fields (turnText, payeeMasked, lastSentSen, lastSentAt, todayCount, todayTotalSen) are computed in the approval store from the parent's turn, the bank fixtures/ledger and the open queue, never from the model, and passed through publicApproval. CHAT passes the exact turn text to raise(). HeldCard renders the quoted turn truncated at 160 chars, 'Account ****8812, last sent RM300.00 on 1 Sep', and (from the second approval of the day) 'This is the 3rd approval today. RM900.00 approved since 8am'. Two wording bugs fixed: the no-payee note is now gated on payeeName/amountSen actually being null instead of firing on every scam hold, and FLAG gained CONFIRM_CUMULATIVE_PAYEE and HOLD_REPEATED_ATTEMPT with a flag() fallback so no card can render a code. Every HOLD_* card now ends with the fixed 'Call Mum on her saved number...' line. Tests written red first: tests/ui/heldcard.test.tsx (9 cases, renderToStaticMarkup, no new dependency) and two API cases on the stored evidence.",
+  "next_step": "None for t2. Open question for John: HeldCard still offers Approve on HOLD_REPEATED_ATTEMPT, which the API now refuses with CALL_FIRST; the button should probably become Call Aminah for both word-based holds, a one-line change in the same condition.",
+  "question": "",
+  "files": [
+    "src/lib/contract.ts",
+    "src/server/approvals/store.ts",
+    "src/server/routes/chat.ts",
+    "src/components/family/HeldCard.tsx",
+    "src/styles/family.css",
+    "vitest.config.ts",
+    "tests/ui/heldcard.test.tsx",
+    "tests/api/routes.test.ts"
+  ],
+  "tests": "Full gate green: npx vitest run (31 files, 362 tests), npx tsc --noEmit, npx eslint src --max-warnings=0."
+}

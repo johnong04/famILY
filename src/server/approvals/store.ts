@@ -3,6 +3,8 @@
 // ponytail: in memory, like the bank. A restart clears the queue; the audit chain keeps the record.
 
 import type { Approval, Decision, Execution } from "@/server/contract";
+import { demoNow } from "@/server/bank/clock";
+import { getBank, type Transaction } from "@/server/bank/store";
 
 export interface StoredApproval extends Approval {
   /** Which conversation raised it, so a new chat turn can expire what it has moved past. */
@@ -17,26 +19,58 @@ export function resetApprovals(): void {
 }
 
 /**
+ * What the family card shows besides the verdict: the parent's own words, the account the money
+ * would hit, the last time it went to that payee, and how busy today has been. All of it is read
+ * from the bank or this queue, never from the model.
+ */
+function evidence(decision: Decision, turnText: string | null, now: string) {
+  const payeeId = decision.intent.payeeId;
+  const payee = payeeId ? getBank().payees.find((p) => p.id === payeeId) : undefined;
+  // A real payment to this payee beats the fixture, so the card keeps up as the demo runs.
+  const sent = payeeId
+    ? getBank()
+        .transactions.filter((t) => t.payeeId === payeeId)
+        .reduce<Transaction | null>((last, t) => (!last || t.at > last.at ? t : last), null)
+    : null;
+
+  const day = now.slice(0, 10);
+  const raisedToday = [...approvals.values()].filter((a) => a.decision.decidedAt.slice(0, 10) === day);
+  const approvedToday = raisedToday.filter((a) => a.status === "approved" && a.resolvedAt?.slice(0, 10) === day);
+
+  return {
+    turnText,
+    payeeMasked: payee?.accountMasked ?? null,
+    lastSentSen: sent?.amountSen ?? payee?.lastSentSen ?? null,
+    lastSentAt: sent?.at ?? payee?.lastSentAt ?? null,
+    todayCount: raisedToday.length,
+    todayTotalSen: approvedToday.reduce((n, a) => n + (a.execution?.amountSen ?? 0), 0),
+  };
+}
+
+/**
  * Put a stopped decision in front of the family. Idempotent on the decision id, so a corrected
  * amount updates the row the family is already looking at instead of adding a second one.
  * A decision the family has already ruled on is never silently re-opened.
  */
-export function raise(decision: Decision, sessionId: string | null): StoredApproval {
-  const existing = approvals.get(decision.id);
-  if (existing) {
-    if (existing.status === "pending") existing.decision = decision;
-    return existing;
+export function raise(decision: Decision, sessionId: string | null, turnText: string | null = null): StoredApproval {
+  let stored = approvals.get(decision.id);
+  if (!stored) {
+    stored = {
+      decision,
+      status: "pending",
+      resolvedBy: null,
+      resolvedAt: null,
+      execution: null,
+      sessionId,
+    };
+    approvals.set(decision.id, stored);
   }
-  const fresh: StoredApproval = {
-    decision,
-    status: "pending",
-    resolvedBy: null,
-    resolvedAt: null,
-    execution: null,
-    sessionId,
-  };
-  approvals.set(decision.id, fresh);
-  return fresh;
+  if (stored.status === "pending") {
+    stored.decision = decision;
+    // Recomputed on every re-raise: the corrected turn and today's count are what the card reads.
+    Object.assign(stored, evidence(decision, turnText, demoNow()));
+  }
+  return stored;
 }
 
 /** A call is the family saying "wait", not a ruling: the row stays on the queue. */
@@ -82,6 +116,12 @@ export function publicApproval(stored: StoredApproval): Approval {
     resolvedBy: stored.resolvedBy,
     resolvedAt: stored.resolvedAt,
     execution: stored.execution,
+    turnText: stored.turnText ?? null,
+    payeeMasked: stored.payeeMasked ?? null,
+    lastSentSen: stored.lastSentSen ?? null,
+    lastSentAt: stored.lastSentAt ?? null,
+    todayCount: stored.todayCount ?? null,
+    todayTotalSen: stored.todayTotalSen ?? null,
   };
 }
 

@@ -1,6 +1,9 @@
 /* Family checker panel (comp B right-hand side). Focal: .held. Secondary: .quiet recedes. */
 .held-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .held-note { font-size: 15px; color: var(--text2); max-width: 52ch; }
+/* The parent's own words: quoted, and set apart so it reads as evidence rather than our summary. */
+.held-said { font-size: 15px; color: var(--text2); max-width: 52ch; }
+.held-said q { color: var(--text); font-style: italic; }
 .held-err { font-size: 14px; color: var(--block); }
 .held-rail .n { transition: background 0.24s var(--ease), border-color 0.24s var(--ease), color 0.24s var(--ease); }
 .held-empty { align-items: flex-start; gap: 6px; padding: 28px; }

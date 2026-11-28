@@ -1,13 +1,13 @@
 {
   "session_id": "a3dc08f0-e238-4004-8962-703df0c84198",
-  "tick": 53,
-  "spend_usd": 1.6772,
+  "tick": 54,
+  "spend_usd": 1.7123,
   "fails": {
     "h5": 2,
     "l4": 5,
     "l14": 1
   },
-  "task": "t1",
+  "task": "t2",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -20,7 +20,7 @@
   },
   "plan_ticks": {
     "l": 6,
-    "t": 1
+    "t": 2
   },
   "plan": "t",
   "red_streak": 0,

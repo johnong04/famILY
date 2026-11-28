@@ -119,6 +119,13 @@ export interface Approval {
   resolvedBy: string | null;
   resolvedAt: string | null;
   execution: Execution | null;
+  /** Family-card evidence, captured when the approval was raised. Optional: older rows lack it. */
+  turnText?: string | null;
+  payeeMasked?: string | null;
+  lastSentSen?: number | null;
+  lastSentAt?: string | null;
+  todayCount?: number | null;
+  todayTotalSen?: number | null;
 }
 
 export interface AuditEntry {

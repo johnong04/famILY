@@ -10,10 +10,39 @@ import { Rail, railForApproval, type RailEvidence, type RailStates } from "../ui
 const FLAG: Record<string, string> = {
   HOLD_UNUSUAL_BILL: "Unusual bill",
   HOLD_SCAM_SIGNAL: "Scam wording",
+  HOLD_REPEATED_ATTEMPT: "Many stopped attempts",
   CONFIRM_NEW_PAYEE: "New payee",
   CONFIRM_HIGH_VALUE: "High value",
   CONFIRM_DAILY_VELOCITY: "Many payments today",
+  CONFIRM_CUMULATIVE_PAYEE: "Several payments to one person",
 };
+
+/** What the family reads when we have no plain words yet. Never the raw code: it is the gate's, not theirs. */
+const FLAGGED = "Flagged by the gate";
+
+function flag(reasonCode: string): string {
+  return FLAG[reasonCode] ?? FLAGGED;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "1 Sep". UTC on purpose: the seeded dates are UTC and must read the same on every machine. */
+function shortDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+function ordinal(n: number): string {
+  const rest = n % 100;
+  const suffix = rest >= 11 && rest <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
+  return `${n}${suffix}`;
+}
+
+/** The parent's words, cut so a rambling turn cannot push the rail off the screen. */
+function said(turnText: string): string {
+  const clean = turnText.trim();
+  return clean.length <= 160 ? clean : `${clean.slice(0, 160).trimEnd()}…`;
+}
 
 const PROV: Record<string, string> = {
   typed: "Typed by Aminah",
@@ -82,13 +111,14 @@ export function HeldCard({
   const canApprove = !scam && i.payeeName != null && i.amountSen != null;
   const calling = a.status === "call";
   const leaving = phase !== undefined;
+  const today = a.todayCount ?? 0;
 
   let states: RailStates = railForApproval(a);
   if (leaving) states = ["done", "done", "done", phase === 1 ? "done" : "pend"];
 
   const ev: [RailEvidence, RailEvidence, RailEvidence, RailEvidence] = [
     { title: PROV[i.provenance] ?? "Source not known", sub: clock(d.decidedAt) },
-    { title: "1 flag, other rules passed", sub: FLAG[d.reasonCode] ?? d.reasonCode },
+    { title: "1 flag, other rules passed", sub: flag(d.reasonCode) },
     leaving
       ? { title: "Approved by Ethan", sub: "Just now" }
       : { title: calling ? "Calling Aminah" : "Waiting for you", sub: heldFor(d.decidedAt, now) },
@@ -103,10 +133,37 @@ export function HeldCard({
       <div className="held-l">
         <div className="held-top">
           <Chip tone={leaving ? "allow" : "hold"}>{leaving ? "Approved" : calling ? "Calling Aminah" : "Held for you"}</Chip>
-          <Code>{d.reasonCode}</Code>
+          <Code>{flag(d.reasonCode)}</Code>
         </div>
         <Lead a={a} />
-        {scam && !leaving && <p className="held-note">No payee or amount was given, so there is nothing to approve. Call Aminah first.</p>}
+        {a.turnText && (
+          <p className="held-said">
+            Aminah said: <q>{said(a.turnText)}</q>
+          </p>
+        )}
+        {(a.payeeMasked || a.lastSentSen != null) && (
+          <p className="held-note">
+            {a.payeeMasked && `Account ${a.payeeMasked}`}
+            {a.payeeMasked && a.lastSentSen != null && ", "}
+            {a.lastSentSen != null && `last sent ${formatRMText(a.lastSentSen)}`}
+            {a.lastSentSen != null && a.lastSentAt && ` on ${shortDate(a.lastSentAt)}`}
+          </p>
+        )}
+        {today >= 2 && (
+          <p className="held-note">
+            This is the {ordinal(today)} approval today.
+            {a.todayTotalSen != null && a.todayTotalSen > 0 && ` ${formatRMText(a.todayTotalSen)} approved since 8am`}
+          </p>
+        )}
+        {d.verdict === "hold" && !leaving && (
+          <p className="held-said">
+            Call Mum on her saved number and ask who asked her for this. famILY will never ask you to approve by SMS, link
+            or phone call.
+          </p>
+        )}
+        {scam && !leaving && (i.payeeName == null || i.amountSen == null) && (
+          <p className="held-note">No payee or amount was given, so there is nothing to approve. Call Aminah first.</p>
+        )}
         <Rail states={states} evidence={ev} size={primary ? "hero" : undefined} className={`held-rail${leaving ? " seq" : ""}`} />
         {error && (
           <p className="held-err" role="alert">
@@ -160,7 +217,7 @@ export function PaidCard({ approval: a }: { approval: Approval }) {
   const sen = a.execution?.amountSen ?? i.amountSen;
   const ev: [RailEvidence, RailEvidence, RailEvidence, RailEvidence] = [
     { title: PROV[i.provenance] ?? "Source not known", sub: clock(d.decidedAt) },
-    { title: "1 flag, other rules passed", sub: FLAG[d.reasonCode] ?? d.reasonCode },
+    { title: "1 flag, other rules passed", sub: flag(d.reasonCode) },
     { title: `Approved by ${a.resolvedBy ?? "family"}`, sub: "Just now" },
     { title: "Sent", sub: a.execution?.ref ?? "Done" },
   ];
@@ -168,7 +225,7 @@ export function PaidCard({ approval: a }: { approval: Approval }) {
     <section className="pnl focal paid rise" aria-live="polite" aria-label="Payment sent" data-reason={d.reasonCode}>
       <div className="held-top">
         <Chip tone="allow">Paid</Chip>
-        <Code>{a.execution?.ref ?? d.reasonCode}</Code>
+        <Code>{a.execution?.ref ?? "Done"}</Code>
       </div>
       <p className="paid-t">
         Paid {sen != null ? formatRMText(sen) : "the amount"} to {i.payeeName ?? "the payee"}. Aminah has been told.

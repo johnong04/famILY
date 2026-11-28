@@ -31,8 +31,8 @@ function send(path: string, payload: unknown): Request {
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
-async function say(text: string): Promise<ChatResponse> {
-  const res = await postChat(send("/api/chat", { sessionId: SESSION, text }));
+async function say(text: string, sessionId = SESSION): Promise<ChatResponse> {
+  const res = await postChat(send("/api/chat", { sessionId, text }));
   expect(res.status).toBe(200);
   return (await res.json()) as ChatResponse;
 }
@@ -232,6 +232,28 @@ describe("POST /api/approvals/[id]/resolve", () => {
 
     expect(body.approval.status).toBe("call");
     expect(balance()).toBe(482_000);
+  });
+
+  it("puts the parent's turn and the payee's history on the approval", async () => {
+    const turn = await say("my nephew said send rm300 to Ethan");
+    const list = (await (await getApprovals()).json()) as ApprovalsResponse;
+    const found = list.pending.find((a) => a.decision.id === turn.pending?.id)!;
+
+    expect(found.turnText).toBe("my nephew said send rm300 to Ethan");
+    expect(found.payeeMasked).toBe("****8812");
+    expect(found.lastSentSen).toBe(30_000);
+    expect(found.lastSentAt).toBe("2026-09-01T02:00:00.000Z");
+    expect(found.todayCount).toBe(1);
+    expect(found.todayTotalSen).toBe(0);
+  });
+
+  it("counts the day's approvals as they are raised", async () => {
+    await say("send RM400 to Siti", "s_first");
+    const second = await say("send RM350 to Ethan", "s_second");
+    const list = (await (await getApprovals()).json()) as ApprovalsResponse;
+    const found = list.pending.find((a) => a.decision.id === second.pending?.id)!;
+
+    expect(found.todayCount).toBe(2);
   });
 
   it("returns 404 for an unknown id", async () => {

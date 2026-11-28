@@ -19,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // Anything still waiting from an earlier turn in this conversation is no longer the live intent.
   approvals.sync(sessionId, turn.pending?.id ?? null);
-  if (turn.pending) approvals.raise(turn.pending, sessionId);
+  if (turn.pending) approvals.raise(turn.pending, sessionId, text);
 
   const response: ChatResponse = {
     messages: turn.messages,
