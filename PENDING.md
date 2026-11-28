@@ -145,3 +145,8 @@
 - 2026-11-29T06:04:57+08:00 · g4 · waits on a human: 59 tasks marked done but only 57 PASS lines in LOG
 
 - 2026-11-29T06:09:00+08:00 · foreman · STOP cleared after g4 PASS. Digest route and card are in. Evidence regenerated 06:07 (judge-summary carries the digest and guardian rows). Next g5, the last build line.
+- 2026-11-29T06:22:29+08:00 · g5 · waits on a human: stale evidence reported twice: docs/evidence/arena-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T06:22:29+08:00 · g5 · waits on a human: 60 tasks marked done but only 58 PASS lines in LOG
+- 2026-11-29T06:23:02+08:00 · g · waits on a human: plan review written to .orchestrator/review-g.md — verdict SHIP
+
+- 2026-11-29T06:42:00+08:00 · foreman · VERIFICATION FINDING, g6 queued. On the production build a plain send rm300 to Marcus executed, because the guardian scored the amount against an empty history: profile.ts filters ledger rows by payeeId and the seeded rows have none. GET /api/profile showed the right median (RM80) beside it, so the two reads disagree. g6 fixes the read and pins both directions with tests.

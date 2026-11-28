@@ -45,19 +45,39 @@ export function buildProfile(now: string): Profile {
   const month = now.slice(0, 7);
 
   const byPayee = new Map<string, { amountSen: number; at: string }[]>();
+  const byName = new Map<string, { amountSen: number; at: string }[]>();
   const categoryTotalsSen: Record<string, number> = {};
   for (const t of bank.transactions) {
     if (t.at.slice(0, 7) === month) {
       categoryTotalsSen[t.category] = (categoryTotalsSen[t.category] ?? 0) + t.amountSen;
     }
-    if (!t.payeeId) continue;
-    const rows = byPayee.get(t.payeeId) ?? [];
-    rows.push({ amountSen: t.amountSen, at: t.at });
-    byPayee.set(t.payeeId, rows);
+    if (t.payeeId) {
+      const rows = byPayee.get(t.payeeId) ?? [];
+      rows.push({ amountSen: t.amountSen, at: t.at });
+      byPayee.set(t.payeeId, rows);
+    } else {
+      const key = t.merchant.toLowerCase();
+      const rows = byName.get(key) ?? [];
+      rows.push({ amountSen: t.amountSen, at: t.at });
+      byName.set(key, rows);
+    }
   }
 
   const payees: PayeeProfile[] = bank.payees.map((p) => {
-    const rows = (byPayee.get(p.id) ?? []).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    // A payee's history is every ledger row that reaches them: the id the executor wrote, or the
+    // merchant name the bank stores. Every seeded row carries a name and no id, and reading only ids
+    // left every seeded payee with no median, so the guardian's amount rule had nothing to compare
+    // with and RM300 to a payee whose ledger plainly says RM80 went through as normal. When the
+    // ledger has no row for them at all, the payee record's own last payment is the one payment it
+    // keeps, rather than a made-up gap.
+    const named = byName.get(p.displayName.toLowerCase()) ?? [];
+    const history =
+      (byPayee.get(p.id) ?? []).length > 0 || named.length > 0
+        ? [...(byPayee.get(p.id) ?? []), ...named]
+        : p.lastSentSen != null && p.lastSentAt != null
+          ? [{ amountSen: p.lastSentSen, at: p.lastSentAt }]
+          : [];
+    const rows = history.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     const gaps: number[] = [];
     for (let i = 1; i < rows.length; i += 1) {
       const from = Date.parse(rows[i - 1].at);
