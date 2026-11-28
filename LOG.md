@@ -84,3 +84,4 @@
 - 2026-11-28T16:50:48+08:00 · t7 · PASS · $0.064 · 
 - 2026-11-28T17:04:55+08:00 · t8 · FAIL · $0.066 · error: 
   gate: consequence review: FIX
+- 2026-11-28T17:09:15+08:00 · t8 · PASS · $0.008 · Fixed all three regressions at cause and re-ran the second blind set into a new file. (1) The PAYS_THIS bill intercept now fires only when a bill is waiting on the session or the turn names a photo/PD
