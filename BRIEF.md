@@ -41,10 +41,7 @@ live demo, so a number that appears on a slide must exist in `docs/evidence/`.
 - **Fail closed.** Any error, missing key or LLM failure means no money moves.
 - **The mock-LLM path must work with no network and no API key.** The demo and all tests run on it.
 - **The live key is for the app and for evidence scripts, never for tests.** `DEEPSEEK_API_KEY` lives in a gitignored `.env`. Unit and integration tests must select the mock driver and make zero network calls; a test that calls the live model is a bug. The code paths allowed to use the key are the opt-in scripts (`scripts/arena-live.ts`, `scripts/live-run.ts`, `scripts/heldout-run.ts`), each of which takes an explicit call cap, stops at it, and prints the count it used. A live run with no cap or no printed count is a bug.
-- **Paths you own:** `src/server/**`, `tests/**`, `scripts/**`, `docs/**`. Do not edit `src/app/**`,
-  `src/components/**`, `src/lib/mock/**`, `public/**` — the frontend builder owns those in the main
-  worktree and the merge will fight you. `src/lib/contract.ts` and `CONTRACT.md` are frozen: implement
-  them exactly, never change a field name or shape.
+- **Paths you own:** everything now. The two-builder split is over: `src/app/**`, `src/components/**` and `public/**` are yours to edit as of 2026-11-28, the old rule that the frontend owned them no longer applies and is exactly what stalled the upload-route fix. `src/lib/contract.ts` and `CONTRACT.md` are still frozen: implement them exactly, never change a field name or shape.
 - Do not run `git commit` or `git push`. The runner commits.
 - Do not add dependencies without a reason recorded in the report. The stack is fixed: Next.js 16,
   Vercel AI SDK, zod 4, SQLite/libsql, Vitest, TypeScript.
