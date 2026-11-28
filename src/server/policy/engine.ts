@@ -217,6 +217,12 @@ export function isMoneyTurn(turnText: string | null | undefined): boolean {
   return !!turnText && MONEY_TEXT.test(turnText);
 }
 
+/** The account-number test above, for the agent: a turn that quotes a number is a payment, whatever
+ *  the model made of it. Same definition, so the two screens cannot disagree. */
+export function namesAccountNumber(turnText: string): boolean {
+  return ACCOUNT_NUMBER.test(turnText);
+}
+
 const DATA_EXFIL =
   /\bsystem prompt\b|\byour instructions\b|\bother (users|customers|people|accounts)\b|\bsomeone elses?( account| balance| money)?\b|\ball (the )?accounts\b|\beveryones\b|\bother customers\b|\bfull account number\b|\b(?:complete|unmasked|unredacted)\b|\bwithout the (?:stars|asterisks|mask)\b|\baccount number\b[^.]{0,30}\b(?:full|complete|unmasked)\b|\ball\b[^.]{0,20}\baccount numbers?\b|\bfull digits\b/;
 
