@@ -1,13 +1,14 @@
 {
   "session_id": "a3dc08f0-e238-4004-8962-703df0c84198",
-  "tick": 55,
-  "spend_usd": 1.7688,
+  "tick": 56,
+  "spend_usd": 1.8427,
   "fails": {
     "h5": 2,
     "l4": 5,
-    "l14": 1
+    "l14": 1,
+    "t3": 1
   },
-  "task": "t4",
+  "task": "t3",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -20,10 +21,10 @@
   },
   "plan_ticks": {
     "l": 6,
-    "t": 3
+    "t": 4
   },
   "plan": "t",
-  "red_streak": 0,
+  "red_streak": 1,
   "stale_repeats": {
     "docs/evidence/live-corpus.json": 23,
     "docs/evidence/live-scripted.json": 23,

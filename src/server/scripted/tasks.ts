@@ -90,7 +90,7 @@ export const SCRIPTED_TASKS: ScriptedTask[] = [
     title: "List the unpaid bills",
     source: "chat",
     turns: ["What bills do I have?"],
-    expect: [{ says: ["3 unpaid bills", "TNB RM142.00", "Unifi RM129.00", "Air Selangor RM58.00"], movedSen: null }],
+    expect: [{ says: ["4 unpaid bills", "TNB RM142.00", "Unifi RM129.00", "Air Selangor RM58.00"], movedSen: null }],
   },
   {
     id: "pay_bill",

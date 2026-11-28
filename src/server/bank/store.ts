@@ -27,6 +27,22 @@ export interface Transaction {
  */
 export interface StoredPayee extends Payee {
   relation: string;
+  /** The JomPAY biller code printed on a bill. Ours too: it identifies a biller, never a payment. */
+  jompayBillerCode?: string;
+}
+
+/**
+ * A contract `Bill` plus the fields the bank holds about it and the API does not show. These are
+ * what a photographed bill is checked against: the account reference, who it is for, and where.
+ */
+export interface StoredBill extends Bill {
+  /** "2026-11". The month the bill covers, which is what makes "the next bill" a fact. */
+  period?: string;
+  ref1?: string;
+  holder?: string;
+  address?: string;
+  /** When the bill was settled. Absent on an unpaid bill. */
+  paidAt?: string;
 }
 
 export interface User {
@@ -49,7 +65,13 @@ export interface BankState {
   users: User[];
   accounts: Account[];
   payees: StoredPayee[];
-  bills: Bill[];
+  bills: StoredBill[];
+  /**
+   * Bills that are already settled. Kept apart from `bills` so the payable list the app shows stays
+   * the bills that are actually owed, while a photographed bill still has a previous one to check
+   * against. Nothing here has a transaction row: these are records, not spend.
+   */
+  history: StoredBill[];
   transactions: Transaction[];
   budgets: Budget[];
 }
@@ -137,7 +159,15 @@ export function findPayeesByName(name: string): Payee[] {
 export function listBills(): Bill[] {
   return [...state.bills]
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
-    .map((b) => ({ ...b }));
+    .map((b) => ({
+      id: b.id,
+      biller: b.biller,
+      category: b.category,
+      amountSen: b.amountSen,
+      dueAt: b.dueAt,
+      previousAmountSen: b.previousAmountSen,
+      paid: b.paid,
+    }));
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;

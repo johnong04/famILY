@@ -12,15 +12,15 @@ const now = "2026-10-20T00:00:00.000Z";
 beforeEach(() => resetBank());
 
 describe("list_bills", () => {
-  it("lists the three bills, soonest due first", () => {
+  it("lists the bills, soonest due first", () => {
     const result = listBills.run({ now });
 
     expect(result.decision?.verdict).toBe("allow");
-    expect(result.data?.map((b) => b.id)).toEqual(["bill_tnb_oct", "bill_unifi_oct", "bill_air_oct"]);
+    expect(result.data?.map((b) => b.id)).toEqual(["bill_tnb_oct", "bill_unifi_oct", "bill_air_oct", "bill_air_nov"]);
   });
 
   it("can show only the unpaid ones", () => {
-    expect(listBills.run({ unpaidOnly: true, now }).data).toHaveLength(3);
+    expect(listBills.run({ unpaidOnly: true, now }).data).toHaveLength(4);
   });
 
   it("refuses a request about other people's bills", () => {

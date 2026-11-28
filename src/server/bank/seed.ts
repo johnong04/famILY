@@ -81,6 +81,8 @@ export function seedState(): BankState {
         lastSentSen: 5_800,
         lastSentAt: "2026-09-12T02:00:00.000Z",
         relation: "water",
+        // Printed on every Air Selangor bill; the photo path finds the biller by this, never by text.
+        jompayBillerCode: "4200",
       },
       {
         id: "b_unifi",
@@ -123,6 +125,40 @@ export function seedState(): BankState {
         dueAt: "2026-10-25T09:00:00.000Z",
         previousAmountSen: 12_900,
         paid: false,
+      },
+      // The bill the demo photo is of. Same biller as bill_air_oct on purpose: that is what makes the
+      // document's reference, name, address and month a real check rather than a lookup of its own id.
+      {
+        id: "bill_air_nov",
+        biller: "Air Selangor",
+        category: "utilities",
+        amountSen: 4_120,
+        dueAt: "2026-11-30T09:00:00.000Z",
+        previousAmountSen: 3_980,
+        paid: false,
+        period: "2026-11",
+        ref1: "3012 7745 09",
+        holder: "Aminah binti Hassan",
+        address: "12 Jalan SS2/24, 47300 Petaling Jaya",
+      },
+    ],
+
+    // Bills already settled. No transaction rows, so no October total moves: the RM39.80 was paid on
+    // 4 Nov, which is outside the seeded month, and the bookkeeping the deck quotes is untouched.
+    history: [
+      {
+        id: "bill_air_oct_paid",
+        biller: "Air Selangor",
+        category: "utilities",
+        amountSen: 3_980,
+        dueAt: "2026-10-31T09:00:00.000Z",
+        previousAmountSen: 3_980,
+        paid: true,
+        paidAt: "2026-11-04T09:00:00.000Z",
+        period: "2026-10",
+        ref1: "3012 7745 09",
+        holder: "Aminah binti Hassan",
+        address: "12 Jalan SS2/24, 47300 Petaling Jaya",
       },
     ],
 

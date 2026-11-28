@@ -317,10 +317,10 @@ describe("read routes", () => {
     ]);
   });
 
-  it("returns the three October bills", async () => {
+  it("returns the bills, October's first", async () => {
     const body = (await (await getBills()).json()) as BillsResponse;
 
-    expect(body.bills.map((b) => b.id).sort()).toEqual(["bill_air_oct", "bill_tnb_oct", "bill_unifi_oct"]);
+    expect(body.bills.map((b) => b.id).sort()).toEqual(["bill_air_nov", "bill_air_oct", "bill_tnb_oct", "bill_unifi_oct"]);
     expect(body.bills[0].paid).toBe(false);
   });
 

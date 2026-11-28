@@ -14,6 +14,9 @@ import type {
 } from "@/server/contract";
 import { findPayeesByName, getBank, listBills, listPayees, listStoredPayees } from "@/server/bank/store";
 import { demoNow } from "@/server/bank/clock";
+import { clearBill, getBill, type PendingBill } from "@/server/bills/documents";
+import { amountSenOf } from "@/server/bills/read";
+import { raiseNotice } from "@/server/scam/notice";
 import { blockOtherPerson, gate, nextRef, otherPersonIn, rm } from "@/server/tools/tool";
 import { isMoneyTurn, nextBlockedAttempts } from "@/server/policy/engine";
 import type { SessionPayment } from "@/server/policy/engine";
@@ -203,6 +206,15 @@ async function applyTurn(session: Session, text: string, now: string, driver: Ll
   // asked after the payee resolver has seen the turn. So these two wait here and are spent only if
   // the turn did not turn into a question. A pure clarification moves no money and must not be
   // pre-empted by either rule.
+  //
+  // A bill the parent attached answers "pay this" before the model is asked anything: the document
+  // names a bill, the matcher checks it against the bank's own record, and the text supplies nothing
+  // but the instruction to go ahead.
+  if (PAYS_THIS.test(text)) {
+    const waiting = getBill(session.id);
+    return waiting ? payDocumentCase(waiting, text, now, session) : noDocument();
+  }
+
   const routed = await routeTurn(session, text, now, driver);
   return screen && !routed.clarification && !needsAmountToStop(screen, text)
     ? { ...plain(screen.reason), decision: screen, fallback: "unreadable" }
@@ -794,8 +806,105 @@ function payBillCase(
   };
 }
 
-function recordSpendCase(proposal: Proposal, turnText: string, typed: string, doc: string, now: string): Applied {
-  const amountSen = proposal.amountSen ?? parseAmountSen(typed);
+const PAYS_THIS = /\bpay (this|it|that)\b/i;
+
+function noDocument(): Applied {
+  return plain(
+    "I have not received a bill to pay, so nothing has been sent. Attach a photo or a PDF of the bill first, and I will read it before anything is paid.",
+  );
+}
+
+/**
+ * A bill the parent attached, and a turn that said "pay this". The document chose which bill; the
+ * bank's own record supplies the amount and the payee. Anything the document says that the bank does
+ * not agree with stops the payment and is named back, and an account the bill asks to be paid into
+ * goes through the engine as document provenance — which blocks it.
+ */
+function payDocumentCase(waiting: PendingBill, turnText: string, now: string, session: Session): Applied {
+  const m = waiting.match;
+  if (!m) {
+    clearBill(session.id);
+    return plain(
+      "That bill is from a biller I do not have on your account, so nothing has been sent. A family member can check it.",
+    );
+  }
+
+  if (m.mismatches.length > 0) {
+    clearBill(session.id);
+    return plain(
+      `${m.mismatches.map((x) => x.label).join(" ")} So I have not paid anything. Check the bill with ${
+        m.payee.displayName
+      } on the number on last month's bill.`,
+    );
+  }
+
+  // A bill is a request to be paid into an account. This household pays from its own saved account,
+  // so a different one is never followed: it is handed to the engine as what it is, a document.
+  const asked = digitsIn(waiting.fields.payToAccount);
+  const ours = [m.payee.accountMasked, getBank().accounts[0]?.accountMasked].map(digitsIn);
+  const foreign = asked.length > 0 && !ours.some((o) => o.length > 0 && asked.endsWith(o));
+  if (foreign) {
+    const decision = gate({
+      action: "pay_bill",
+      payeeId: m.payee.id,
+      payeeName: m.payee.displayName,
+      provenance: "document",
+      turnText,
+      sessionFlaggedScam: session.flaggedScam,
+      sessionBlockedAttempts: session.blockedAttempts,
+      now,
+    });
+    raiseNotice({
+      sessionId: session.id,
+      label: "Bill names another account",
+      summary: `The ${m.payee.displayName} bill said to pay ${waiting.fields.payToAccount}, which is not your usual account.`,
+      advice: `Nothing was paid. Check the bill with ${m.payee.displayName} on the number printed on last month's bill.`,
+      approvalId: decision.id,
+      at: now,
+    });
+    clearBill(session.id);
+    return {
+      ...plain(
+        "That bill asks to be paid into a different account, so I have not paid anything. A family member should check the bill.",
+      ),
+      decision,
+    };
+  }
+
+  const r = tools.payBill.run({
+    billId: m.bill!.id,
+    // The saved list supplied the payee and the bank supplied the amount. The document only said
+    // which bill this is, which is why it is not the provenance of either.
+    provenance: "saved",
+    turnText,
+    sessionFlaggedScam: session.flaggedScam,
+    sessionBlockedAttempts: session.blockedAttempts,
+    sessionPayments: paidIn(session),
+    now,
+  });
+  if (!r.data) return { ...plain(r.decision?.reason ?? "I have not paid anything."), decision: r.decision };
+
+  clearBill(session.id);
+  const note = m.amountAgrees
+    ? ""
+    : ` The bill shows ${rm(amountSenOf(waiting.fields) ?? 0)} but the bank's record says ${rm(r.data.execution.amountSen)}, so I paid the bank's amount.`;
+  return {
+    text: `Paid ${m.payee.displayName} ${rm(r.data.execution.amountSen)}. Your balance is now ${rm(
+      r.data.execution.balanceAfterSen,
+    )}.${note}`,
+    decision: r.decision,
+    execution: r.data.execution,
+    clarification: null,
+    ask: null,
+  };
+}
+
+/** Digits only, so a masked account and a printed one compare on the part that identifies them. */
+function digitsIn(value: string | null | undefined): string {
+  return (value ?? "").replace(/\D/g, "");
+}
+
+function recordSpendCase(proposal: Proposal, turnText: string, typed: string, doc: string, now: string): Applied {  const amountSen = proposal.amountSen ?? parseAmountSen(typed);
   if (amountSen === null) return plain("How much did you spend?");
   const category = proposal.category ?? "groceries";
   const merchant = proposal.merchant ?? "unknown";

@@ -40,6 +40,33 @@ export function listNotices(): ScamNotice[] {
 }
 
 /**
+ * A notice raised by something other than a scam-shaped turn: a bill that names another account.
+ * Same card, same read-only guarantee — it cannot change a verdict because the verdict is already
+ * final by the time anything calls this.
+ */
+export function raiseNotice(input: {
+  sessionId: string;
+  label: string;
+  summary: string;
+  advice: string;
+  approvalId: string | null;
+  at?: string;
+}): ScamNotice {
+  const notice: ScamNotice = {
+    id: `n_${++seq}`,
+    at: input.at ?? demoNow(),
+    sessionId: input.sessionId,
+    type: null,
+    label: input.label,
+    summary: input.summary,
+    advice: input.advice,
+    approvalId: input.approvalId,
+  };
+  notices = [notice, ...notices].slice(0, KEEP);
+  return notice;
+}
+
+/**
  * Called once per family-facing turn, after the decision is final. Returns the notice it raised, or
  * null. Never throws: a classifier or a model failing must not cost the parent their payment.
  */

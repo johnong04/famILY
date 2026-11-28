@@ -88,9 +88,9 @@ describe("accounts and bills", () => {
     expect(balance()).toBe(480_000);
   });
 
-  it("lists the three October bills, soonest due first, returning copies", () => {
+  it("lists the bills, soonest due first, returning copies", () => {
     const bills = listBills();
-    expect(bills.map((b) => b.id)).toEqual(["bill_tnb_oct", "bill_unifi_oct", "bill_air_oct"]);
+    expect(bills.map((b) => b.id)).toEqual(["bill_tnb_oct", "bill_unifi_oct", "bill_air_oct", "bill_air_nov"]);
     bills[0].paid = true;
     expect(getBank().bills[0].paid).toBe(false);
   });
