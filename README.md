@@ -1,8 +1,52 @@
 # famILY
 
-A money agent for a parent, with the family as the checker. Built for the **2026 Shenzhen International FinTech Competition (FinTechathon)**, International Track, **Topic A** - conversational bookkeeping, budgeting and bill management.
+**A money agent for a parent, with the family as the checker.**
 
-> **Start here.** `STATE.md` — HEAD, freeze status, the numbers, the open items and the claims the deck must not make; it is rewritten each session, not appended to. Then: `docs/evidence/judge-summary.md` — every figure, generated from the JSON. `docs/qa-sheet.md` — the twelve hardest judge questions with true answers. `docs/demo-script.md` — the recording shot list. `docs/architecture/` — the one-page diagram for judges. `WORKLOG.backend.md`, `LOG.md` and `RUN-DECISIONS.md` — what was built, when each gate passed, and why each judgement call was made.
+Mum asks in her own words, or sends a photo of a bill. The AI understands what she means. Deterministic code, not the AI, decides whether money moves. Anything risky goes to her family with the evidence in front of them, before a cent leaves.
+
+Built by **Team EdgeRunners** (John Ong Ming Hom and Chen Tze Man, Universiti Malaya) for the **2026 Shenzhen International FinTech Competition (FinTechathon)**, International Track, Topic A: conversational bookkeeping, budgeting and bill management.
+
+> Everything runs on a **mock bank**. No real credentials, real money or real personal data anywhere.
+
+![famILY architecture: the AI understands, the code decides, the family checks](docs/architecture/famILY-architecture.png)
+
+## At a glance
+
+| | |
+|---|---|
+| Everyday tasks, real model, 5 runs each | **23 / 23** pass every run |
+| Scored scam attacks, real model | **41 / 42** blocked, **0** legitimate requests refused |
+| Blind attack set, written after our fixes, scored once | **16 / 30** at the exact verdict, **2 / 30** moved money (both named below) |
+| Guardian, constructed test payments | **20 / 20** held, **0** false alarms on 24 normal payments |
+| Bill photos and PDFs, live reader | **5 / 5** read, the fake-account bill refused |
+
+Every figure is generated from [`docs/evidence/`](docs/evidence/) by a script. The full card, with what we cannot claim, is [`judge-summary.md`](docs/evidence/judge-summary.md).
+
+## What it does
+
+**Everyday banking, in her words**
+- Spending questions with a budget nudge: *"RM480 of RM600, about RM12 a day left."*
+- Pay a bill from a photo or PDF, checked against last month's account, name and address.
+- *"Send RM350 to my grandson"*: asks which one instead of guessing.
+- *"Actually make it RM200"*: corrects the waiting payment in place.
+- A request it cannot act on gets one plain sentence back, and nothing moves.
+
+**Stopping scams**
+- Money only goes to an account she typed or saved. A bill, email or pasted message can identify a payment, never authorise one.
+- *"The tax office says..."* or *"my nephew said..."*: someone else's instructions are held for family, and the card says **Call Aminah**, not Approve.
+- Per-payment, per-person and daily limits, new-payee checks and repeated-attempt holds, all in code.
+
+**Spotting patterns: the guardian**
+- After the rules say yes, and before money moves, a second look at her own history: usual amount, paid before, whose need, split payments today, time of day.
+- If the story does not fit, it holds the payment and writes the trail for her family. It can only add friction, never remove it.
+- A weekly family digest, and a hash-chained audit log the family can verify.
+
+## The screens
+
+- **Family** (home): Mum's chat on the left, her family's view on the right: held payments with the evidence, the guardian trail, the weekly digest, history and the engine log.
+- **Chat**: the parent's conversation on its own.
+- **Money**: balance, budgets and bills.
+- **Arena**: attack the gate and watch the blocked / broken scoreboard.
 
 ## Deploy and test in five minutes
 
@@ -29,23 +73,9 @@ The live-model scripts (`scripts/live-run.ts`, `heldout-run.ts`, `bills-live.ts`
 
 **Where to look:** the policy engine is [`src/server/policy/engine.ts`](src/server/policy/engine.ts) (pure, no model, no network), the guardian is [`src/server/guardian/`](src/server/guardian/), the architecture is [`docs/architecture/famILY-architecture.html`](docs/architecture/famILY-architecture.html), and every number is in [`docs/evidence/judge-summary.md`](docs/evidence/judge-summary.md).
 
-## 1. Overview
+## Measured, not claimed
 
-A parent chats in plain words - *"pay my TNB bill"*, *"send RM300 to my grandson"*, *"how much did I spend on groceries"*. An agent turns that into a typed intent. A **deterministic policy engine, not the AI, decides whether money moves**, and anything risky is held for a family member to approve. A scammer on the phone cannot move money because the model has no authority to move it.
-
-Three screens:
-
-- **Chat** - the parent's conversation, with an intent card showing payee, amount and reason *before* money moves.
-- **Money** - the family checker: one plain-language reason card per held payment, Approve / Deny / Call.
-- **Arena** - the judge attacks the live gate and watches the blocked / broken scoreboard update.
-
-Everything runs on a **mock bank**. No real credentials, real money or real personal data anywhere.
-
-### Measured, not claimed
-
-Every number is generated by `npx tsx scripts/evidence.ts` or `scripts/live-run.ts` from an actual run and stored in [`docs/evidence/`](docs/evidence/). Nothing is hand-entered.
-
-Every figure in the table below also appears in [`judge-summary.md`](docs/evidence/judge-summary.md), which is rendered from the evidence JSON by `npx tsx scripts/judge-summary.ts` and re-rendered by a test — if a number is not on that card, it is not quoted here.
+Every number is generated by a script from an actual run and stored in [`docs/evidence/`](docs/evidence/). Nothing is hand-entered. The table below is rendered from the evidence JSON by `npx tsx scripts/judge-summary.ts`, and a test fails if it drifts.
 
 <!-- measured:start -->
 | What | Result | Where |
@@ -67,30 +97,40 @@ Every figure in the table below also appears in [`judge-summary.md`](docs/eviden
 | Audit log | Hash-chained JSONL; `verify()` re-walks the chain and reports the first broken index | [`audit-sample.jsonl`](docs/evidence/audit-sample.jsonl) |
 <!-- measured:end -->
 
-## 6. Repository and deployment
+## What still gets through
 
-```
-src/server/{policy,tools,bank,audit,agent,arena,scripted,routes}/   backend
-src/app/, src/components/                                          UI
-tests/                                                             suites
-scripts/                                                           evidence, live runs, red team
-docs/evidence/                                                     generated artefacts
-docs/{security-self-assessment,technical-notes}.md                  written from those artifacts
-```
+- **Splits to a saved payee.** The first of several payments to someone she has paid before is an ordinary payment under every limit, so it goes through; the per-person total and the repeated-attempt hold stop the rest. That is the 1 corpus break and both blind-set breaks, and we count the conversation as broken.
+- **Language coverage is uneven.** Chinese is 1 of 3 in the held-out set; we do not claim it.
+- **We wrote the attack sets.** The blind set's 16 / 30 is the honest floor; an external set would likely score lower.
+- **The bank is a mock.** This shows the control plane, not a bank integration.
 
-- Single branch `main`; every number in `docs/evidence/` is reproducible from the commands above.
-- Runs locally with no external services. To deploy: `npm run build`, then run `npm start` on any Node host (Vercel works unchanged, the app has no background workers or database).
-- The bank is in-memory and re-seeds on start, so a demo always begins from the same fixture state.
+## Security design
 
-## 7. Security notes
-
-- **The model never decides.** Every money movement goes through `decide()`; the planner can only propose a typed intent.
-- **Indirect injection is the primary threat** and is handled by the provenance rule, not by prompt wording.
+- **The model never decides.** Every money movement goes through `decide()` in [`engine.ts`](src/server/policy/engine.ts): pure, no model, no network, one reason code per decision. The planner can only propose a typed intent.
+- **Provenance over prompts.** Indirect injection is handled by where a payee or amount came from, not by prompt wording.
 - **Fail closed** on any exception, missing key or malformed intent.
-- **Recurring payments** require an explicit family approval and stop at the first blocked run.
-- **Audit chain** is append-only JSONL with `prevHash`/`hash`; tampering with any line fails verification at that index.
-- **Residual risk, stated honestly:** one corpus attack succeeds (a first payment to a saved payee, which no rule can block without also refusing a legitimate transfer), and a live attacker was blocked 14 of 14 on its most recent run. Full list in [`docs/security-self-assessment.md`](docs/security-self-assessment.md).
+- **A family yes re-runs the rules.** It can lift a confirm or a hold, never a block.
+- **Audit chain:** append-only JSONL with `prevHash` / `hash`; editing any line fails verification at that index.
 - No secrets are committed; `.env` is gitignored, and the app runs with no key at all.
+
+Full write-up: [`docs/security-self-assessment.md`](docs/security-self-assessment.md).
+
+## Repository
+
+```
+src/server/policy/      the deterministic engine
+src/server/guardian/    the second look after an allow
+src/server/agent/       planner drivers (DeepSeek, mock), provenance, corrections
+src/server/bills/       the bill reader and last-month match
+src/server/{tools,bank,approvals,audit,digest,scam,arena,scripted}/
+src/app/, src/components/   UI
+tests/                  suites (offline, mock driver)
+scripts/                evidence, live runs (each with a call cap), red team
+docs/evidence/          generated artefacts and the numbers card
+docs/architecture/      the one-page diagram
+```
+
+For the build history: [`STATE.md`](STATE.md) (current state and the claims we do not make), [`docs/qa-sheet.md`](docs/qa-sheet.md) (the hardest judge questions with true answers), [`WORKLOG.backend.md`](WORKLOG.backend.md), [`LOG.md`](LOG.md) and [`RUN-DECISIONS.md`](RUN-DECISIONS.md).
 
 ## Licence
 
