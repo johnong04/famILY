@@ -206,7 +206,9 @@ export function Chat() {
               </p>
             );
           }
-          const live = m.decision ? approvals.get(m.decision.id) : undefined;
+          // A correction keeps the intent id, so its decision id matches the old held approval. A turn whose
+          // own decision allowed it already paid; the old approval belongs to the earlier message only.
+          const live = m.decision && m.decision.verdict !== "allow" ? approvals.get(m.decision.id) : undefined;
           const dec = live?.decision ?? m.decision;
           const act = dec?.intent.action;
           const showCard = dec && (act === "transfer" || act === "pay_bill" || dec.verdict === "block");

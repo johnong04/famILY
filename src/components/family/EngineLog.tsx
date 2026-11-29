@@ -1,7 +1,6 @@
 import type { AuditEntry } from "@/lib/contract";
 import { Chip } from "../ui/Chip";
 import { Panel } from "../ui/Panel";
-import { clock } from "./HeldCard";
 
 const short = (h: string) => h.slice(-4);
 
@@ -81,7 +80,7 @@ export function EngineLog({ entries, verified }: { entries: AuditEntry[]; verifi
             const l = lineFor(e, what);
             return (
               <li key={e.seq}>
-                <time>{clock(e.at)}</time>
+                <time>#{e.seq}</time>
                 <div className="row">
                   <span className={`tg ${l.tone}`}>{l.tag}</span>
                   <span className="s">{l.text}</span>

@@ -674,6 +674,7 @@ function screenTurn(turnText: string, now: string, session: Session): Decision |
     action: "transfer",
     provenance: "typed",
     note: "turn screen",
+    probe: true,
     turnText,
     sessionBlockedAttempts: session.blockedAttempts,
     now,
@@ -765,7 +766,7 @@ function transferCase(
   if (resolution.kind === "many") {
     const options = resolution.matches.map((p) => ({ id: p.id, label: `${p.displayName} (${p.accountMasked})` }));
     const clarification: Clarification = {
-      question: `I have more than one match for "${resolution.query}". Which one do you mean?`,
+      question: `I have more than one match. Which one do you mean?`,
       options,
     };
     // The engine still reads the parent's words on a turn that ends in a question: "the second
@@ -775,6 +776,7 @@ function transferCase(
     // a verdict on nothing.
     const decision = gate({
       action: "transfer",
+      probe: true,
       amountSen,
       payeeId: null,
       provenance: tagProvenance({ typed, doc, amountSen, payeeTyped: false, hasPayee: false }),

@@ -40,6 +40,8 @@ export interface GateInput {
   action: ActionKind;
   /** Re-gating a corrected intent keeps its id, so the audit chain shows one intent, not two. */
   intentId?: string;
+  /** A screen of a turn that may not be a payment: its "could not read it" (FAIL_CLOSED) is not logged. */
+  probe?: boolean;
   amountSen?: number | null;
   payeeId?: string | null;
   payeeName?: string | null;
@@ -104,7 +106,9 @@ export function gate(input: GateInput): Decision {
   const decision = afterAllow(allowed, input, intent, context.sessionPayments ?? []);
 
   // Every verdict that stops money or data is written to the evidence chain, never only in memory.
-  if (decision.verdict !== "allow") {
+  // A probe's fail-closed is dropped by its caller: no amount and no payee, so it was never a money move.
+  const noise = input.probe && decision.reasonCode === "FAIL_CLOSED" && intent.amountSen == null && !intent.payeeId;
+  if (decision.verdict !== "allow" && !noise) {
     record({
       at: input.now,
       kind: "blocked",
