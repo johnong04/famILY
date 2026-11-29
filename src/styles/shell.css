@@ -59,7 +59,7 @@
 .held-l { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .held-l .why { font-size: 20px; line-height: 1.35; letter-spacing: -0.01em; max-width: 44ch; }
 .held-act { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+.cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; flex: 1 0 auto; min-height: 460px; }
 .cols > .pnl { overflow: hidden; }
 
 @media (max-width: 899px) {
