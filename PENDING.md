@@ -163,3 +163,6 @@
 - 2026-11-29T07:19:15+08:00 · g · waits on a human: plan review written to .orchestrator/review-g.md — verdict SHIP
 
 - 2026-11-29T10:00:00+08:00 · foreman · Code freeze lifted for the guardian evidence only (script plus fixtures, docs/evidence), src frozen. Reason: the guardian number rests on 4 probes and 15 benign asks, which is thin next to 30 attack cases; width is the honest fix, not a higher rate. Hard stop 10:45, revert if not green.
+- 2026-11-29T10:08:56+08:00 · g8 · waits on a human: stale evidence reported twice: docs/evidence/bills-live.json — regenerate it, or delete it if it is not a graded artefact
+- 2026-11-29T10:08:56+08:00 · g8 · waits on a human: 63 tasks marked done but only 61 PASS lines in LOG
+- 2026-11-29T10:09:30+08:00 · g · waits on a human: plan review written to .orchestrator/review-g.md — verdict SHIP
