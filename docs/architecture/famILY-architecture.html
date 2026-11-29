@@ -54,7 +54,7 @@
   <div class="sub">A money agent for a parent. It reads messy words and bill photos, names a scam when it hears one, and still cannot be talked into moving money: every payment passes a deterministic engine, and anything risky goes to a family member with the evidence in front of them.</div>
 
   <div class="frame">
-  <svg viewBox="0 0 1200 1290" role="img" aria-label="famILY flow: the parent's input goes to the AI layer, which proposes; the engine decides one of four outcomes; only ALLOW reaches the tool; CONFIRM and HOLD go to the family check; BLOCK stops">
+  <svg viewBox="0 0 1200 1420" role="img" aria-label="famILY flow: the parent's input goes to the AI layer, which proposes; the engine decides one of four outcomes; ALLOW gets a second look from the guardian, which can only add a hold, before the tool; CONFIRM and HOLD go to the family check; BLOCK stops">
     <defs>
       <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
         <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0f172a" stroke-width="1"/>
@@ -152,7 +152,7 @@
     <rect x="70" y="758" width="250" height="96" rx="10" fill="rgba(6,78,59,.5)" stroke="#34d399" stroke-width="2"/>
     <text x="90" y="792" fill="#a7f3d0" font-size="19" font-weight="800">ALLOW</text>
     <text x="90" y="818" fill="#94a3b8" font-size="13">within every rule:</text>
-    <text x="90" y="838" fill="#94a3b8" font-size="13">money moves</text>
+    <text x="90" y="838" fill="#94a3b8" font-size="13">then the guardian looks</text>
 
     <rect x="340" y="758" width="250" height="96" rx="10" fill="rgba(251,146,60,.2)" stroke="#fb923c" stroke-width="2"/>
     <text x="360" y="792" fill="#fed7aa" font-size="19" font-weight="800">CONFIRM</text>
@@ -175,18 +175,26 @@
     <line x1="735" y1="856" x2="735" y2="904" stroke="#fb923c" stroke-width="2.5" marker-end="url(#ao)"/>
     <line x1="1005" y1="856" x2="1005" y2="904" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#ar)"/>
 
-    <!-- ALLOW lane: execution chain -->
-    <rect x="70" y="910" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
-    <text x="90" y="942" fill="#ddd6fe" font-size="17" font-weight="800">4 · Tool pays</text>
-    <text x="90" y="968" fill="#94a3b8" font-size="13">only code that moves money</text>
-    <line x1="195" y1="996" x2="195" y2="1020" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
-    <rect x="70" y="1026" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
-    <text x="90" y="1058" fill="#ddd6fe" font-size="17" font-weight="800">5 · Bank ledger</text>
-    <text x="90" y="1084" fill="#94a3b8" font-size="13">a page refresh resets nothing</text>
-    <line x1="195" y1="1112" x2="195" y2="1136" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
-    <rect x="70" y="1142" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
-    <text x="90" y="1174" fill="#ddd6fe" font-size="17" font-weight="800">6 · Audit chain</text>
-    <text x="90" y="1200" fill="#94a3b8" font-size="13">hash-linked, tamper-evident</text>
+    <!-- ALLOW lane: the guardian's second look, then the execution chain -->
+    <rect x="70" y="910" width="250" height="112" rx="10" fill="rgba(120,53,15,.45)" stroke="#fbbf24" stroke-width="2"/>
+    <text x="90" y="940" fill="#fde68a" font-size="17" font-weight="800">4 · Guardian <tspan fill="#fbbf24">*</tspan></text>
+    <text x="90" y="962" fill="#94a3b8" font-size="13">a second look at her history</text>
+    <text x="90" y="980" fill="#94a3b8" font-size="13">usual amount, paid before,</text>
+    <text x="90" y="998" fill="#94a3b8" font-size="13">whose need, split, time</text>
+    <text x="90" y="1015" fill="#fbbf24" font-size="12" font-weight="700">odd story: hold, never looser</text>
+    <line x1="322" y1="966" x2="336" y2="966" stroke="#fb923c" stroke-width="2.5" marker-end="url(#ao)"/>
+    <line x1="195" y1="1024" x2="195" y2="1046" stroke="#34d399" stroke-width="2.5" marker-end="url(#ag)"/>
+    <rect x="70" y="1052" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="90" y="1084" fill="#ddd6fe" font-size="17" font-weight="800">5 · Tool pays</text>
+    <text x="90" y="1110" fill="#94a3b8" font-size="13">only code that moves money</text>
+    <line x1="195" y1="1138" x2="195" y2="1162" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
+    <rect x="70" y="1168" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="90" y="1200" fill="#ddd6fe" font-size="17" font-weight="800">6 · Bank ledger</text>
+    <text x="90" y="1226" fill="#94a3b8" font-size="13">a page refresh resets nothing</text>
+    <line x1="195" y1="1254" x2="195" y2="1278" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
+    <rect x="70" y="1284" width="250" height="84" rx="10" fill="rgba(76,29,149,.45)" stroke="#a78bfa" stroke-width="2"/>
+    <text x="90" y="1316" fill="#ddd6fe" font-size="17" font-weight="800">7 · Audit chain</text>
+    <text x="90" y="1342" fill="#94a3b8" font-size="13">hash-linked, tamper-evident</text>
 
     <!-- CONFIRM + HOLD lane: family check -->
     <rect x="340" y="910" width="520" height="316" rx="12" fill="rgba(251,146,60,.14)" stroke="#fb923c" stroke-width="2"/>
@@ -214,8 +222,8 @@
     <text x="900" y="1128" fill="#fbbf24" font-size="12">scam tip to the son *</text>
 
     <!-- family yes back to engine, along the left edge -->
-    <path d="M600,1228 V1252 H24 V594 H36" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ao)"/>
-    <text x="620" y="1268" fill="#fdba74" font-size="12">family yes: re-checked by the same four questions</text>
+    <path d="M600,1228 V1384 H24 V594 H36" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ao)"/>
+    <text x="620" y="1404" fill="#fdba74" font-size="12">family yes: re-checked by the same four questions</text>
   </svg>
   </div>
 
