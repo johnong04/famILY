@@ -116,3 +116,4 @@
 - 2026-11-29T06:41:05+08:00 · g6 · FAIL · $0.019 · error: 
   gate: oBe("quiet");     190|     expect(report.trail.find((s) => s.step === "Amount")?.finding).toB…        |                                                                    ^     191|     expect(report.trail.find((s) => s.step === "Paid before")?.finding…     192|   });  ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 - 2026-11-29T06:55:18+08:00 · g6 · PASS · $0.017 · 
+- 2026-11-29T07:19:00+08:00 · g7 · PASS · $0.012 · The seed test now asserts the engine still stays clear of CONFIRM_CUMULATIVE_PAYEE while the guardian is the reader that raises HOLD_GUARDIAN_STORY on RM300 from the seeded RM100 median, and a compani

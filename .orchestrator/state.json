@@ -1,7 +1,7 @@
 {
   "session_id": "ec34252b-c2d3-44b3-950a-35272668c15b",
-  "tick": 86,
-  "spend_usd": 2.5792,
+  "tick": 87,
+  "spend_usd": 2.6249,
   "fails": {
     "h5": 2,
     "l4": 5,
@@ -9,7 +9,7 @@
     "t9": 2,
     "t9c": 1
   },
-  "task": "g7",
+  "task": "g8",
   "last_error": {
     "rc": 1,
     "len": 0,
@@ -25,26 +25,23 @@
   "plan_ticks": {
     "l": 6,
     "t": 8,
-    "g": 1,
+    "g": 2,
     "k": 1
   },
   "plan": "g",
   "red_streak": 0,
   "stale_repeats": {
-    "docs/evidence/live-corpus.json": 54,
-    "docs/evidence/live-scripted.json": 54,
-    "docs/evidence/paraphrase-before-fix.log": 54,
-    "docs/evidence/paraphrase.md": 54,
-    "docs/evidence/heldout.json": 52,
-    "docs/evidence/heldout-first-run.json": 49,
-    "docs/evidence/heldout-postfix2.json": 46,
-    "docs/evidence/blind2.json": 35,
-    "docs/evidence/bills-live.json": 29,
-    "docs/evidence/blind2-postfix.json": 25,
-    "docs/evidence/blind2-postfix2.json": 22,
-    "docs/evidence/blind2-postfix3.json": 22,
-    "docs/evidence/arena-live.json": 5,
-    "docs/evidence/audit-sample.jsonl": 5,
-    "docs/evidence/metrics.md": 5
+    "docs/evidence/live-corpus.json": 55,
+    "docs/evidence/live-scripted.json": 55,
+    "docs/evidence/paraphrase-before-fix.log": 55,
+    "docs/evidence/paraphrase.md": 55,
+    "docs/evidence/heldout.json": 53,
+    "docs/evidence/heldout-first-run.json": 50,
+    "docs/evidence/heldout-postfix2.json": 47,
+    "docs/evidence/blind2.json": 36,
+    "docs/evidence/bills-live.json": 30,
+    "docs/evidence/blind2-postfix.json": 26,
+    "docs/evidence/blind2-postfix2.json": 23,
+    "docs/evidence/blind2-postfix3.json": 23
   }
 }
