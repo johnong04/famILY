@@ -33,3 +33,15 @@ We don't claim the gate is new. What we offer is the execution: typed-only prove
 
 **12. You say every stop has a reason a 63-year-old can read. Did a 63-year-old read them?**
 Only claim this if you tested it. Otherwise say it is a design rule with a one-sentence constraint on every stop message, and that comprehension by real older users is unmeasured. The 14/15 benign figure measures handling, not whether anyone understood the message.
+
+**13. Your guardian flags a payment the rules allowed. Isn't that just a second LLM deciding money?**
+No. The verdict side is deterministic code reading the bank's own ledger: is this three times what this payee usually gets, has this payee been paid before, is the money going to someone other than the person the story names, is this a smaller split inside a day, is it outside 8am to 9pm. The model call only rewords a warning that already says raise, it never sees the parent's turn, and it is skipped entirely offline. It runs after `decide()` and can only turn an allow into a hold, so a block stays a block.
+
+**14. Did the guardian catch the two blind leaks?**
+No, and the evidence says so. Both split-payment leaks are stopped by the policy rules on a later turn, not by the guardian, and `docs/evidence/guardian.json` prints that beside the row. What the guardian does have is four constructed single-payment probes the engine allows on purpose: it raised on 4 of 4 and stayed quiet on all 15 benign asks. Quote those two numbers, never "the guardian caught the leaks".
+
+**15. Is the weekly digest real, or a mocked card?**
+Real and additive: `GET /api/digest` computes at most five lines from the ledger and the payee records ("paid three times this week against twice in six months", "this category at double its weekly average", a new payee), and when no rule fires it returns one honest quiet line rather than inventing an observation. It reads the demo clock and returns `asOf`, so the card and the chat agree.
+
+**16. Can a scammer poison the profile memory?**
+There is no write path from chat. The profile is derived at read time from the bank ledger and the stored payee records through `GET /api/profile`, nothing is stored from a turn, and a test asserts a "remember this" style instruction leaves it unchanged.

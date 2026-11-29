@@ -68,6 +68,28 @@ Anything that is not `allow` becomes a `pending` decision and lands in the famil
 `POST /api/approvals/[id]/resolve`. A resolution re-runs the whole chain: a yes can lift a `confirm`
 or `hold`, never a `block`.
 
+## The guardian
+
+A second reader that can only add friction. `decide()` runs first and is untouched; only when it returns
+`allow` on a transfer or a bill does `afterAllow()` in `tools/tool.ts` consult `src/server/guardian/guardian.ts`.
+The report carries one verdict (`quiet` or `raise`), a headline, an optional question and a trail of five
+steps. A raise becomes a `hold` with the new additive reason code `HOLD_GUARDIAN_STORY` and family approval
+required; every block, hold and confirm `decide()` already returned is returned as the same object, which
+`tests/guardian` pins against the whole corpus. A guardian that throws fails closed into a hold with a
+"Check failed" step, never into an allow.
+
+The story check is deterministic and reads `src/server/guardian/profile.ts`, which derives each payee's
+history from the bank's own records (the seeded payee rows carry `lastSentSen`/`lastSentAt`; later rows
+carry a `payeeId`). Five checks: amount at three times that payee's median or more, a payee never paid
+before, money going to a different person than the stated need, a smaller split inside 24 hours, and an
+hour outside 8am to 9pm. The one model call only rewrites the wording of a raise; it is given the structured
+facts, never the parent's turn text, its output is rejected if it claims the payment is safe, and it is
+skipped when `APP_LLM=mock`, under test, or without a key.
+
+The trail reaches the family card (`src/components/family/HeldCard.tsx`) and the chat reply, so the family
+sees what was checked and what was odd, in words, with no raw reason code. Evidence: `scripts/guardian-evidence.ts`
+writes `docs/evidence/guardian.json` (2 leaks, 4 probes, 15 benign asks) and `judge-summary.ts` renders it.
+
 ## The evidence pipeline
 
 `npx tsx scripts/evidence.ts` (offline, no key, no network) produces everything in `docs/evidence/`:
@@ -118,6 +140,8 @@ does not verify, if the sample is empty, or if any scripted task fails.
 | `tests/live` | the live scripts' argument parser, including the mandatory call cap |
 | `tests/evidence` | the numbers card on disk matches a fresh render of the evidence JSON, so no figure is typed by hand |
 | `tests/scripted` | all 23 tasks, turns taken, clarification only where ambiguous, money moved only where expected |
+| `tests/guardian` | allow plus odd story becomes a hold and moves no money; a quiet story still executes; every corpus verdict is byte-identical when a raise is supplied; a throwing guardian fails closed; the amount step names the ledger median |
+| `tests/digest` | three payments in a week against a quiet six months produces the named line with its counts; a quiet week produces the honest line and no invented claim |
 
 Mock driver everywhere. A test that reached the network would be a bug, not a slow test.
 
@@ -159,3 +183,10 @@ Mock driver everywhere. A test that reached the network would be a bug, not a sl
    from `docs/evidence/judge-summary.md`, never from here: it is regenerated from the JSON by
    `scripts/judge-summary.ts`, and `tests/evidence/judgeSummary.test.ts` fails if the page and the
    files disagree.
+
+4. **The guardian's polish step still writes one audit entry of kind `approval` after the gate**
+   (`src/server/agent/agent.ts`). It cannot change a verdict, but a reader of the chain sees an
+   approval-kind entry before any family member acted, and the approval count includes it. The fix is to
+   delete that append and let the gate's own `blocked` entry carry the wording; three attempts to land it
+   came back green with no diff and it is recorded as open in `STATE.md`. The polish call itself is
+   bounded by a four-second fetch timeout and is skipped entirely offline.
