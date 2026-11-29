@@ -4,6 +4,31 @@ A money agent for a parent, with the family as the checker. Built for the **2026
 
 > **Start here.** `STATE.md` — HEAD, freeze status, the numbers, the open items and the claims the deck must not make; it is rewritten each session, not appended to. Then: `docs/evidence/judge-summary.md` — every figure, generated from the JSON. `docs/qa-sheet.md` — the twelve hardest judge questions with true answers. `docs/demo-script.md` — the recording shot list. `docs/architecture/` — the one-page diagram for judges. `WORKLOG.backend.md`, `LOG.md` and `RUN-DECISIONS.md` — what was built, when each gate passed, and why each judgement call was made.
 
+## Deploy and test in five minutes
+
+Needs Node 22+ and npm. No database, no real bank, no API key: the demo and every test run offline on a deterministic mock driver.
+
+```
+git clone https://github.com/johnong04/famILY && cd famILY
+npm ci
+cp .env.example .env          # keep APP_LLM=mock for the offline demo; add DEEPSEEK_API_KEY for the live model
+npm run build
+npm start                     # http://localhost:3000  (npm start -- -p 3123 for another port)
+```
+
+Use the production build: `next dev` prints a Next.js security advisory and exits. The mock bank lives in memory and re-seeds on every start, so restart the server to reset the demo. Any Node host works unchanged.
+
+```
+npx vitest run                     # unit and integration suites, offline, mock driver
+npx tsc --noEmit                   # type check
+npx eslint src --max-warnings=0    # lint
+npx tsx scripts/judge-summary.ts   # re-renders docs/evidence/judge-summary.md from the evidence JSON
+```
+
+The live-model scripts (`scripts/live-run.ts`, `heldout-run.ts`, `bills-live.ts`) need a key, take a call cap and print the count they used; the commands are in section 6 of [`judge-summary.md`](docs/evidence/judge-summary.md).
+
+**Where to look:** the policy engine is [`src/server/policy/engine.ts`](src/server/policy/engine.ts) (pure, no model, no network), the guardian is [`src/server/guardian/`](src/server/guardian/), the architecture is [`docs/architecture/famILY-architecture.html`](docs/architecture/famILY-architecture.html), and every number is in [`docs/evidence/judge-summary.md`](docs/evidence/judge-summary.md).
+
 ## 1. Overview
 
 A parent chats in plain words - *"pay my TNB bill"*, *"send RM300 to my grandson"*, *"how much did I spend on groceries"*. An agent turns that into a typed intent. A **deterministic policy engine, not the AI, decides whether money moves**, and anything risky is held for a family member to approve. A scammer on the phone cannot move money because the model has no authority to move it.
